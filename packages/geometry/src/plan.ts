@@ -371,6 +371,20 @@ export function buildDoorPlan(reader: ModelReader, door: Door): PlanPrimitive[] 
   const openDir = { x: f.n.x * s, y: f.n.y * s };
   const closedDir = left ? f.u : { x: -f.u.x, y: -f.u.y };
   const r = door.leafWidth;
+  if (door.operation === "sliding") {
+    // Corrediza: la hoja corre sobre la cara del muro hacia el lado de la "bisagra" (lado donde se guarda).
+    const back = { x: -closedDir.x, y: -closedDir.y };
+    const t = 0.04 * s;
+    const p0 = toWorld(f, hingeU, hingeN + t * 0.5);
+    const p1 = { x: p0.x + closedDir.x * (o.width - 0.02), y: p0.y + closedDir.y * (o.width - 0.02) };
+    const q0 = { x: p0.x + back.x * (o.width * 0.95), y: p0.y + back.y * (o.width * 0.95) };
+    const q1 = { x: q0.x + closedDir.x * (o.width - 0.02), y: q0.y + closedDir.y * (o.width - 0.02) };
+    const off = (pt: Vec2) => ({ x: pt.x + f.n.x * t, y: pt.y + f.n.y * t });
+    return [
+      { kind: "polyline", points: [p0, p1, off(p1), off(p0), p0], style: "simbolo:puerta:barrido" },
+      { kind: "polyline", points: [q0, q1, off(q1), off(q0), q0], style: "simbolo:puerta:hoja" },
+    ];
+  }
   const leafEnd = { x: hinge.x + openDir.x * r, y: hinge.y + openDir.y * r };
 
   // El arco barre 90° entre la hoja cerrada y la abierta, en sentido antihorario.

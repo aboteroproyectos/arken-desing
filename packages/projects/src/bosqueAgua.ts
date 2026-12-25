@@ -212,7 +212,6 @@ export function buildBosqueAgua(): BimModel {
   const Wsoc = b.wall(humedo, v(13.5, 6.0), v(X1, 6.0), h, {}, "Muro baño social");
   const Wx63 = b.wall(humedo, v(6.3, 6.0), v(6.3, 10.5), h, {}, "Muro circulación – baño alcobas y oficina");
   b.wall(humedo, v(6.3, 8.0), v(9.0, 8.0), h);
-  b.wall(humedo, v(8.4, 6.0), v(8.4, 8.0), h);
   b.wall(interior, v(9.0, 6.0), v(9.0, 10.5), h, {}, "Muro TV y chimenea en piedra");
 
   // ─── Puertas ──────────────────────────────────────────────────
@@ -220,17 +219,17 @@ export function buildBosqueAgua(): BimModel {
   b.door(F1, v(X1, 2.06), 0.9, v(14.2, 2.06), v(X1, 1.7), "P-2 Puerta de servicio hall–parqueadero, aluminio y vidrio templado");
   b.door(F1, v(X1, 3.01), 0.8, v(15.6, 3.01), v(X1, 2.65), "P-3 Puerta cuarto técnico, lámina con rejilla de ventilación");
   b.door(Wx5, v(5.0, 9.5), 0.9, v(4.0, 9.5), v(5.0, 9.1), "P-4 Puerta alcoba 2, madera de roble, 0.90");
-  b.door(Wx5, v(5.0, 8.5), 0.9, v(4.0, 8.5), v(5.0, 8.1), "P-5 Puerta alcoba 3, madera de roble, 0.90");
+  b.door(Wx5, v(5.0, 8.47), 0.9, v(4.0, 8.47), v(5.0, 8.9), "P-5 Puerta alcoba 3, madera de roble, 0.90");
   b.door(Wy6, v(5.65, 6.0), 1.0, v(5.65, 5.0), v(5.12, 6.0), "P-6 Puerta suite principal, madera de roble, 1.00");
   b.door(Wx5, v(5.0, 5.4), 1.0, v(4.0, 5.4), v(5.0, 5.85), "P-7 Puerta alcoba principal, madera de roble, 1.00");
-  b.door(Wy2, v(6.23, 2.0), 0.9, v(6.23, 1.0), v(5.75, 2.0), "P-8 Puerta baño principal, corrediza en roble");
-  b.door(Wy12, v(7.45, 1.2), 0.7, v(7.45, 0.6), v(7.08, 1.2), "P-9 Puerta sanitario baño principal");
-  b.door(Wx63, v(6.3, 7.0), 0.8, v(7.0, 7.0), v(6.3, 7.4), "P-10 Puerta baño alcobas");
+  b.door(Wy2, v(6.23, 2.0), 0.9, v(6.23, 1.0), v(5.75, 2.0), "P-8 Puerta baño principal, corrediza en roble", { corrediza: true });
+  b.door(Wy12, v(7.5, 1.2), 0.62, v(7.5, 0.6), v(8.3, 1.2), "P-9 Puerta sanitario baño principal, corrediza embutida", { corrediza: true });
+  b.door(Wx63, v(6.3, 6.55), 0.8, v(7.0, 6.55), v(6.3, 6.1), "P-10 Puerta baño alcobas");
   b.door(Wsoc, v(13.95, 6.0), 0.8, v(13.95, 5.2), v(13.55, 6.0), "P-11 Puerta baño social");
   b.door(Wsv, v(9.7, 1.21), 0.7, v(9.7, 1.6), v(10.05, 1.21), "P-12 Puerta baño de servicio");
-  b.door(Was, v(10.85, 1.7), 0.8, v(10.85, 1.0), v(10.45, 1.7), "P-13 Puerta alcoba de servicio");
+  b.door(Was, v(10.6, 1.7), 0.8, v(10.6, 1.0), v(10.2, 1.7), "P-13 Puerta alcoba de servicio");
   b.door(Wx135, v(13.5, 2.06), 0.8, v(14.2, 2.06), v(13.5, 2.45), "P-14 Puerta ropas–hall de servicio");
-  b.door(Wutil, v(14.2, 1.61), 0.7, v(14.2, 1.0), v(13.85, 1.61), "P-15 Puerta cuarto útil");
+  b.door(Wutil, v(13.95, 1.61), 0.7, v(13.95, 1.0), v(13.6, 1.61), "P-15 Puerta cuarto útil");
   b.door(Wcoc, v(9.55, 2.9), 0.9, v(9.55, 2.3), v(9.1, 2.9), "P-16 Puerta cocina–circulación de servicio");
 
   // ─── Ventanería: vidrio de piso a techo en las fachadas 1, 2 y 3; fachada 4 cerrada ─────
@@ -257,14 +256,14 @@ export function buildBosqueAgua(): BimModel {
   b.space("1.04", "Alacena", rect(7.575, 2.075, 8.925, 5.925), { piso: social, lux_objetivo: 200, etiqueta_x: 8.45, etiqueta_y: 4.0, etiqueta_rot: true });
   b.space("1.05", "Hall y circulación", [v(5.075, 6.075), v(6.225, 6.075), v(6.225, 10.5), v(8.925, 10.5), v(8.925, 10.5), v(9.075, 10.5), v(9.075, i1y), v(5.075, i1y)], { piso: social, lux_objetivo: 150, etiqueta_x: 5.7, etiqueta_y: 8.6, etiqueta_rot: true });
   b.space("1.06", "Oficina", rect(6.375, 8.075, 8.925, 10.5), { piso: madera, lux_objetivo: 500, etiqueta_x: 7.65, etiqueta_y: 9.7 });
-  b.space("1.07", "Baño alcobas", rect(6.375, 6.075, 8.325, 7.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.3, etiqueta_y: 7.0 });
+  b.space("1.07", "Baño alcobas", rect(6.375, 6.075, 8.925, 7.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.65, etiqueta_y: 7.15 });
   b.space("1.08", "Alcoba 2", rect(i0, 9.075, 4.925, i1y), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 11.45 });
   b.space("1.09", "Alcoba 3", rect(i0, 6.075, 4.925, 8.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 8.4 });
   b.space("1.10", "Alcoba principal", rect(i0, 2.075, 4.925, 5.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 5.3 });
   b.space("1.11", "Vestier principal", rect(5.075, 2.075, 7.425, 5.925), { piso: madera, lux_objetivo: 300, etiqueta_x: 6.3, etiqueta_y: 3.7, etiqueta_rot: true });
   b.space("1.12", "Baño principal", [v(i0, i0), v(6.815, i0), v(6.815, 1.275), v(8.325, 1.275), v(8.325, 1.925), v(i0, 1.925)], { piso: bano, lux_objetivo: 250, etiqueta_x: 4.4, etiqueta_y: 1.45 });
   b.space("1.13", "WC suite", rect(6.965, i0, 8.015, 1.125), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.85, etiqueta_y: 0.62, etiqueta_rot: true });
-  b.space("1.14", "Baño social", rect(13.575, 3.585, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 14.2, etiqueta_y: 5.0 });
+  b.space("1.14", "Baño social", rect(13.575, 3.585, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 13.95, etiqueta_y: 5.0 });
   b.space("1.15", "Cto. técnico", rect(13.575, 2.585, i1x, 3.435), { piso: servicio, lux_objetivo: 300, etiqueta_x: 14.2, etiqueta_y: 3.25 });
   b.space("1.16", "Hall serv.", rect(13.575, 1.685, i1x, 2.435), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 2.3 });
   b.space("1.17", "Cto. útil", rect(13.575, i0, i1x, 1.535), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 1.2 });
@@ -295,10 +294,11 @@ export function buildBosqueAgua(): BimModel {
   A("mueble", v(5.75, i0), 0, { ancho_m: 1.6, fondo_m: 0.5, rotulo: "MAQUILLAJE" }, "Mueble de maquillaje con espejo iluminado");
   A("wc", v(7.49, i0), 0);
   // Baño alcobas
-  A("lavamanos", v(7.2, 6.075), 0, { ancho_m: 0.9 });
-  A("wc", v(8.325, 6.5), R_E);
-  A("ducha", v(7.7, 7.925), R_N, { ancho_m: 1.2, fondo_m: 0.9 });
-  A("mueble", v(8.475, 7.0), R_W, { ancho_m: 1.85, fondo_m: 0.5, tipo: "alto", rotulo: "LINOS" }, "Mueble de linos");
+  // Puerta contra el muro sur; ducha al fondo izquierdo, sanitario fuera del eje de la puerta, lavamanos con espejo al frente
+  A("ducha", v(6.975, 7.925), R_N, { ancho_m: 1.2, fondo_m: 0.9 }, "Ducha con mampara");
+  A("lavamanos", v(8.04, 7.925), R_N, { ancho_m: 0.75 }, "Mueble lavamanos suspendido");
+  A("wc", v(7.55, 6.075), 0, {}, "Sanitario suspendido");
+  A("mueble", v(8.925, 6.725), R_E, { ancho_m: 1.3, fondo_m: 0.5, tipo: "alto", rotulo: "LINOS" }, "Mueble de linos");
   // Oficina abierta hacia la fachada 2
   A("mueble", v(7.65, 8.075), 0, { ancho_m: 1.8, fondo_m: 0.7, rotulo: "ESCRITORIO" });
   A("mueble", v(6.375, 9.3), R_W, { ancho_m: 2.2, fondo_m: 0.35, tipo: "alto", rotulo: "BIBLIOTECA" });
@@ -316,8 +316,9 @@ export function buildBosqueAgua(): BimModel {
   A("mueble", v(7.575, 4.0), R_W, { ancho_m: 3.8, fondo_m: 0.45, tipo: "alto", rotulo: "ALACENA" });
   A("mueble", v(9.075, 3.75), R_W, { ancho_m: 1.2, fondo_m: 0.65, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
   // Servicios
-  A("wc", v(14.85, 4.25), R_E);
-  A("lavamanos", v(14.25, 3.585), 0, { ancho_m: 0.8 });
+  // Baño social: sanitario al fondo, fuera de la vista desde la puerta; mueble lavamanos con espejo en el muro oriente
+  A("wc", v(14.25, 3.585), 0, {}, "Sanitario suspendido");
+  A("lavamanos", v(i1x, 4.9), R_E, { ancho_m: 0.8 }, "Mueble lavamanos en piedra");
   A("wc", v(8.6, i0), 0);
   A("lavamanos", v(9.1, i0), 0, { ancho_m: 0.5 });
   A("ducha", v(9.6, i0), 0, { ancho_m: 0.8, fondo_m: 0.9 });
@@ -457,7 +458,7 @@ export function buildBosqueAgua(): BimModel {
   addRun("C6", "TG", E("C6", "toma-gfci", [[v(10.1, 4.95), 0.9], [v(12.4, 4.95), 0.9], [v(11.25, 4.35), 0.3, "Encendido cubierta de cocción"]], 500));
   addRun7(E("C7", "toma", [[v(0.9, 9.2), 0.5], [v(3.9, 9.2), 0.5], [v(2.4, 11.7), 0.8], [v(4.8, 9.9), 0.3], [v(0.8, 6.2), 0.5], [v(3.8, 6.2), 0.5], [v(4.8, 8.5), 0.3], [v(2.3, 8.8), 0.3]], 180));
   addRun("C8", "TG", E("C8", "toma", [[v(1.15, 2.2), 0.5], [v(3.65, 2.2), 0.5], [v(2.4, 5.8), 0.3], [v(0.3, 5.3), 0.3], [v(4.8, 3.5), 0.3], [v(6.25, 2.2), 1.1], [v(6.25, 5.8), 0.3]], 180));
-  addRun("C9", "TG", E("C9", "toma-gfci", [[v(3.0, 0.3), 1.1], [v(4.5, 0.3), 1.1], [v(5.75, 0.3), 1.1, "Mueble de maquillaje"], [v(7.2, 6.2), 1.1], [v(14.25, 3.7), 1.1], [v(9.1, 0.3), 1.1]], 180));
+  addRun("C9", "TG", E("C9", "toma-gfci", [[v(3.0, 0.3), 1.1], [v(4.5, 0.3), 1.1], [v(5.75, 0.3), 1.1, "Mueble de maquillaje"], [v(8.04, 7.8), 1.1], [v(14.85, 5.4), 1.1], [v(9.1, 0.3), 1.1]], 180));
   addRun("C10", "TG", [
     ...E("C10", "toma-gfci", [[v(12.0, 0.3), 1.1, "Lavadora"]], 1000),
     ...E("C10", "toma", [[v(12.65, 0.3), 1.1, "Secadora a gas (motor)"]], 300),
@@ -473,9 +474,9 @@ export function buildBosqueAgua(): BimModel {
   addRun("C18", "TG", E("C18", "toma-ip", [[v(1.0, 12.2), 0.4], [v(6.0, 12.2), 0.4], [v(10.0, 12.2), 0.4], [v(15.2, 5.0), 0.4], [v(-0.2, 3.5), 0.4]], 180));
   addRun("C19", "TR", E("C19", "toma-especial", [[v(13.7, 3.0), 0.5, "Rack de comunicaciones (UPS)"]], 800, {}, "TR"));
   addRun("C20", "TG", E("C20", "toma-240", [[v(2.5, 1.8), 1.8, "Calentador eléctrico baño principal 9.5 kW"]], 9500), "ELE", "2#6+1#10T");
-  addRun("C21", "TG", E("C21", "toma-240", [[v(6.45, 7.8), 1.8, "Calentador eléctrico baño alcobas 9.5 kW"]], 9500), "ELE", "2#6+1#10T");
+  addRun("C21", "TG", E("C21", "toma-240", [[v(8.7, 7.85), 1.8, "Calentador eléctrico baño alcobas 9.5 kW"]], 9500), "ELE", "2#6+1#10T");
   addRun("C22", "TG", E("C22", "toma-240", [[v(9.95, 1.0), 1.8, "Calentador eléctrico baño de servicio 7.2 kW"]], 7200), "ELE", "2#8+1#10T");
-  addRun("C23", "TG", E("C23", "toma-240", [[v(13.7, 3.7), 0.4, "Calentador eléctrico baño social 3.5 kW"]], 3500), "ELE", "2#12+1#12T");
+  addRun("C23", "TG", E("C23", "toma-240", [[v(14.85, 4.9), 0.4, "Calentador eléctrico baño social 3.5 kW"]], 3500), "ELE", "2#12+1#12T");
   addRun("C24", "TG", E("C24", "toma-240", [[v(10.5, 3.1), 0.4, "Calentador eléctrico cocina 5.5 kW"]], 5500), "ELE", "2#10+1#10T");
   addRun("C25", "TG", E("C25", "toma-especial", [[v(9.2, 9.35), 0.3, "Chimenea a gas (ventilador y encendido)"]], 100));
   addRun("C27", "TG", E("C27", "toma-240", [[v(12.8, 13.1), 0.5, "Salida jacuzzi futuro (caja IP66, diferencial 30 mA)"]], 7500), "ELE", "2#6+1#10T");
@@ -499,7 +500,7 @@ export function buildBosqueAgua(): BimModel {
   c1.push(...I("C1", "downlight", [v(8.25, 2.7), v(8.25, 4.0), v(8.25, 5.3)], L18));
   c1.push(...I("C1", "downlight", [v(5.65, 7.2), v(5.65, 9.0), v(6.2, 11.2), v(8.0, 11.2)], L12));
   c1.push(...I("C1", "downlight-ip", [v(14.2, 4.7)], L12IP));
-  c1.push(...I("C1", "aplique-espejo", [v(14.25, 3.7)], { w: 15, va: 15, lm: 1000, descripcion: "Luminaria de espejo 15 W" }, 1.9));
+  c1.push(...I("C1", "aplique-espejo", [v(14.8, 4.9)], { w: 15, va: 15, lm: 1000, descripcion: "Luminaria de espejo 15 W" }, 1.9));
   c1.push(...I("C1", "extractor", [v(14.5, 5.5), v(14.5, 3.0), v(10.85, 1.0), v(9.0, 0.7)], { w: 15, va: 15, lm: 0 }));
   c1.push(...I("C1", "downlight", [v(14.2, 3.0), v(14.2, 2.06), v(14.2, 0.85), v(10.85, 0.9)], L12));
   c1.push(...I("C1", "downlight", [v(12.1, 0.9), v(13.0, 0.9), v(12.1, 2.2), v(13.0, 2.2), v(9.6, 2.45), v(10.9, 2.3)], L18));
@@ -516,8 +517,8 @@ export function buildBosqueAgua(): BimModel {
   c2.push(...I("C2", "downlight-ip", [v(0.6, 1.05), v(1.8, 0.9), v(3.55, 1.2), v(5.75, 1.2), v(7.5, 0.65), v(7.6, 1.6)], L12IP));
   c2.push(...I("C2", "aplique-espejo", [v(3.0, 0.3), v(4.1, 0.3), v(5.75, 0.3)], { w: 15, va: 15, lm: 1000 }, 1.9));
   c2.push(...I("C2", "extractor", [v(4.6, 1.6), v(7.8, 0.9)], { w: 15, va: 15, lm: 0 }));
-  c2.push(...I("C2", "downlight-ip", [v(7.0, 6.6), v(7.7, 7.45)], L12IP));
-  c2.push(...I("C2", "aplique-espejo", [v(7.2, 6.2)], { w: 15, va: 15, lm: 1000 }, 1.9));
+  c2.push(...I("C2", "downlight-ip", [v(7.4, 6.8), v(6.975, 7.45)], L12IP));
+  c2.push(...I("C2", "aplique-espejo", [v(8.04, 7.85)], { w: 15, va: 15, lm: 1000 }, 1.9));
   c2.push(...I("C2", "extractor", [v(8.0, 7.6)], { w: 15, va: 15, lm: 0 }));
   c2.push(...I("C2", "lineal", [v(7.65, 8.9), v(7.65, 9.8)], { w: 36, va: 36, lm: 3600, largo_m: 1.8, descripcion: "Luminaria lineal suspendida de oficina 4000 K, 500 lx" }, 2.4));
   c2.push(...I("C2", "downlight", [v(6.8, 10.2), v(8.5, 10.2)], L12));
@@ -551,7 +552,7 @@ export function buildBosqueAgua(): BimModel {
   const cort: [Vec2, number, string?][] = [[v(14.7, 9.95), 3.0, "Cortina sala oriente"], [v(11.95, 11.7), 3.0, "Cortina sala norte"], [v(2.45, 11.7), 2.6, "Cortina alcoba 2 norte"], [v(0.3, 10.45), 2.6, "Cortina alcoba 2"], [v(0.3, 7.4), 2.6, "Cortina alcoba 3"], [v(0.3, 4.0), 2.6, "Cortina alcoba principal"], [v(7.05, 11.7), 2.8, "Cortina hall y oficina"]];
   for (const [p, hh, name] of cort) b.device("DOM", "cortina", p, hh, { circuito: "C25", tablero: "TG", va: 100, ocultar_rotulo: true }, name ? { name } : {});
   bus.push(...cort.map((c) => c[0]));
-  bus.push(...D("fuga-agua", [[v(11.0, 3.2), 0.05], [v(12.0, 0.5), 0.05], [v(2.5, 1.6), 0.05], [v(7.2, 6.4), 0.05], [v(14.25, 4.0), 0.05], [v(9.6, 0.6), 0.05], [v(13.8, 2.8), 0.05]]));
+  bus.push(...D("fuga-agua", [[v(11.0, 3.2), 0.05], [v(12.0, 0.5), 0.05], [v(2.5, 1.6), 0.05], [v(7.6, 7.2), 0.05], [v(14.6, 4.3), 0.05], [v(9.6, 0.6), 0.05], [v(13.8, 2.8), 0.05]]));
   bus.push(...D("detector-gas", [[v(11.25, 5.4), 2.8, "Cocina (isla)"], [v(12.65, 0.4), 2.5, "Ropas (secadora)"], [v(9.25, 10.0), 2.5, "Sala (chimenea)"]]));
   bus.push(...D("magnetico", [[v(14.7, 6.3), 2.2, "Puerta principal"], [v(14.7, 1.7), 2.2, "Puerta de servicio"], [v(14.7, 2.7), 2.2, "Puerta cuarto técnico"], [v(11.95, 11.7), 2.2, "Ventanal sala"], [v(0.3, 4.0), 2.2, "Ventanal alcoba principal"]]));
   bus.push(...D("valvula-motorizada", [[v(22.7, 3.6), 0.3, "Electroválvula corte de agua"]]));
@@ -596,9 +597,9 @@ export function buildBosqueAgua(): BimModel {
   H("filtro", v(22.0, 5.4), 0.3, {}, "Filtro de sedimentos + carbón activado");
   const heaters: [Vec2, number, string][] = [
     [v(2.5, 1.8), 1.8, "Calentador eléctrico de paso 9.5 kW, baño principal (ducha, bañera, lavamanos)"],
-    [v(6.45, 7.8), 1.8, "Calentador eléctrico de paso 9.5 kW, baño alcobas"],
+    [v(8.7, 7.85), 1.8, "Calentador eléctrico de paso 9.5 kW, baño alcobas"],
     [v(9.95, 1.0), 1.8, "Calentador eléctrico de paso 7.2 kW, baño de servicio"],
-    [v(13.7, 3.7), 0.4, "Calentador eléctrico de paso 3.5 kW bajo lavamanos, baño social"],
+    [v(14.85, 4.9), 0.4, "Calentador eléctrico de paso 3.5 kW bajo lavamanos, baño social"],
     [v(10.5, 3.1), 0.4, "Calentador eléctrico de paso 5.5 kW bajo mesón, cocina"],
   ];
   for (const [at, hh, name] of heaters) H("calentador", at, hh, { uc_ac: 0, tipo: "electrico" }, name);
@@ -608,11 +609,11 @@ export function buildBosqueAgua(): BimModel {
     ["punto-afac", v(3.0, 0.3), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos 1 baño principal"],
     ["punto-afac", v(4.1, 0.3), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos 2 baño principal"],
     ["punto-af", v(7.49, 0.3), 0.2, { uc_af: 3 }, "Sanitario baño principal"],
-    ["punto-afac", v(7.2, 6.2), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño alcobas"],
-    ["punto-af", v(8.2, 6.5), 0.2, { uc_af: 3 }, "Sanitario baño alcobas"],
-    ["punto-afac", v(7.7, 7.8), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño alcobas"],
-    ["punto-af", v(14.7, 4.25), 0.2, { uc_af: 3 }, "Sanitario baño social"],
-    ["punto-afac", v(14.25, 3.7), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño social"],
+    ["punto-afac", v(8.04, 7.8), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño alcobas"],
+    ["punto-af", v(7.55, 6.2), 0.2, { uc_af: 3 }, "Sanitario baño alcobas"],
+    ["punto-afac", v(6.975, 7.8), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño alcobas"],
+    ["punto-af", v(14.25, 3.7), 0.2, { uc_af: 3 }, "Sanitario baño social"],
+    ["punto-afac", v(14.85, 4.9), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño social"],
     ["punto-af", v(8.6, 0.3), 0.2, { uc_af: 3 }, "Sanitario baño de servicio"],
     ["punto-af", v(9.1, 0.3), 0.55, { uc_af: 0.75 }, "Lavamanos baño de servicio"],
     ["punto-afac", v(9.6, 0.3), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño de servicio"],
@@ -637,9 +638,9 @@ export function buildBosqueAgua(): BimModel {
   AF("T-2 Ø40", [v(15.3, 2.06), v(13.4, 2.06), v(13.4, 2.4), v(10.4, 2.4)], { tramo: "T-2 Registro general → servicios", uc: 39.75, di_mm: 33, diametro: "Multicapa 40" });
   AF("Ø20", [v(13.4, 2.06), v(13.4, 0.85), v(13.3, 0.85)]);
   AF("Ø20", [v(13.4, 1.2), v(12.0, 1.2), v(12.0, 0.3)]);
-  AF("T-3 Ø25", [v(13.4, 2.4), v(13.6, 2.4), v(13.6, 4.7), v(13.7, 4.7), v(13.7, 3.7)], { tramo: "T-3 Ramal baño social", uc: 3.75, di_mm: 20, diametro: "Multicapa 25" });
+  AF("T-3 Ø25", [v(13.4, 2.4), v(13.6, 2.4), v(13.6, 3.66), v(14.85, 3.66), v(14.85, 4.9)], { tramo: "T-3 Ramal baño social", uc: 3.75, di_mm: 20, diametro: "Multicapa 25" });
   AF("Ø16", [v(13.6, 4.25), v(14.7, 4.25)]);
-  AF("Ø16", [v(13.7, 3.7), v(14.25, 3.7)]);
+  AF("Ø16", [v(14.25, 3.66), v(14.25, 3.7)]);
   AF("T-4 Ø25", [v(10.4, 2.4), v(10.4, 3.1), v(12.95, 3.1)], { tramo: "T-4 Ramal cocina", uc: 5, di_mm: 20, diametro: "Multicapa 25" });
   AF("Ø16", [v(10.4, 3.1), v(10.5, 3.1)]);
   AF("T-5 Ø25", [v(10.4, 2.4), v(9.95, 2.4), v(9.95, 1.0)], { tramo: "T-5 Ramal baño de servicio", uc: 5.25, di_mm: 20, diametro: "Multicapa 25" });
@@ -649,7 +650,7 @@ export function buildBosqueAgua(): BimModel {
   AF("T-7 Ø25", [v(5.65, 1.9), v(2.5, 1.9), v(2.5, 1.8)], { tramo: "T-7 Baño principal → calentador", uc: 8, di_mm: 20, diametro: "Multicapa 25" });
   AF("Ø16", [v(5.65, 1.9), v(5.65, 1.4), v(7.49, 1.4), v(7.49, 0.3)]);
   AF("Ø16", [v(2.5, 1.9), v(0.6, 1.9), v(0.6, 0.3)]);
-  AF("T-8 Ø25", [v(5.65, 1.95), v(5.65, 6.6), v(6.25, 6.6), v(6.25, 7.8), v(6.45, 7.8)], { tramo: "T-8 Ramal baño alcobas", uc: 5.25, di_mm: 20, diametro: "Multicapa 25" });
+  AF("T-8 Ø25", [v(5.65, 1.95), v(5.65, 6.6), v(6.25, 6.6), v(6.25, 6.15), v(8.38, 6.15), v(8.38, 7.85), v(8.7, 7.85)], { tramo: "T-8 Ramal baño alcobas", uc: 5.25, di_mm: 20, diametro: "Multicapa 25" });
   AF("Ø16", [v(6.25, 7.5), v(8.2, 7.5), v(8.2, 6.5)]);
   AF("Ø20", [v(5.65, 6.6), v(5.65, 11.95), v(7.5, 11.95), v(7.5, 16.2)]);
   AF("Ø20", [v(7.5, 13.3), v(12.8, 13.3)]);
@@ -660,10 +661,10 @@ export function buildBosqueAgua(): BimModel {
   ACr("Ø16", [v(1.8, 1.7), v(1.8, 0.3)]);
   ACr("Ø16", [v(2.5, 1.7), v(2.5, 0.45), v(4.1, 0.45), v(4.1, 0.3)]);
   ACr("Ø16", [v(3.0, 0.45), v(3.0, 0.3)]);
-  ACr("Ø16", [v(6.45, 7.8), v(6.45, 6.35), v(7.2, 6.35), v(7.2, 6.2)], { tramo: "AC-2 Calentador baño alcobas", uc: 2.25, di_mm: 12, diametro: "Multicapa 16 aislada" });
-  ACr("Ø16", [v(6.45, 7.65), v(7.7, 7.65), v(7.7, 7.8)]);
+  ACr("Ø16", [v(8.7, 7.85), v(8.04, 7.85), v(8.04, 7.8)], { tramo: "AC-2 Calentador baño alcobas", uc: 2.25, di_mm: 12, diametro: "Multicapa 16 aislada" });
+  ACr("Ø16", [v(8.04, 7.85), v(6.975, 7.85), v(6.975, 7.8)]);
   ACr("Ø16", [v(9.95, 1.0), v(9.6, 1.0), v(9.6, 0.3)], { tramo: "AC-3 Calentador baño de servicio", uc: 1.5, di_mm: 12, diametro: "Multicapa 16 aislada" });
-  ACr("Ø16", [v(13.7, 3.7), v(14.25, 3.8)]);
+  ACr("Ø16", [v(14.85, 4.85), v(14.85, 4.95)]);
   ACr("Ø16", [v(10.5, 3.1), v(10.5, 3.2), v(11.0, 3.2), v(11.0, 3.1)], { tramo: "AC-5 Calentador cocina", uc: 1.5, di_mm: 12, diametro: "Multicapa 16 aislada" });
 
   // ─── SANITARIA: aguas negras ─────────────────────────────────
@@ -675,11 +676,11 @@ export function buildBosqueAgua(): BimModel {
   S("sifon", v(4.1, 0.4), { ud: 1 }, "Lavamanos 2 baño principal");
   S("sifon", v(0.6, 1.04), { ud: 2 }, "Desagüe bañera");
   S("rejilla", v(1.8, 0.9), { ud: 2 }, "Rejilla lineal ducha baño principal");
-  S("salida-sanitario", v(7.98, 6.5), { ud: 4 }, "Sanitario baño alcobas");
-  S("sifon", v(7.2, 6.35), { ud: 1 }, "Lavamanos baño alcobas");
-  S("rejilla", v(7.7, 7.45), { ud: 2 }, "Rejilla ducha baño alcobas");
-  S("salida-sanitario", v(14.45, 4.25), { ud: 4 }, "Sanitario baño social");
-  S("sifon", v(14.25, 3.8), { ud: 1 }, "Lavamanos baño social");
+  S("salida-sanitario", v(7.55, 6.3), { ud: 4 }, "Sanitario baño alcobas");
+  S("sifon", v(8.04, 7.65), { ud: 1 }, "Lavamanos baño alcobas");
+  S("rejilla", v(6.975, 7.45), { ud: 2 }, "Rejilla ducha baño alcobas");
+  S("salida-sanitario", v(14.25, 3.9), { ud: 4 }, "Sanitario baño social");
+  S("sifon", v(14.75, 4.9), { ud: 1 }, "Lavamanos baño social");
   S("salida-sanitario", v(8.6, 0.55), { ud: 4 }, "Sanitario baño de servicio");
   S("sifon", v(9.1, 0.4), { ud: 1 }, "Lavamanos baño de servicio");
   S("rejilla", v(9.6, 0.6), { ud: 2 }, "Rejilla ducha baño de servicio");
@@ -722,12 +723,12 @@ export function buildBosqueAgua(): BimModel {
   AN("Ø3\"", [v(13.25, 0.85), v(13.25, -1.6)]);
   AN("Ø2\"", [v(12.6, 0.45), v(12.6, -1.6)]);
   AN("R-4 Ø4\" S=2%", [v(11.5, -1.6), v(14.4, -1.6)], { tramo: "R-4 CI-3 → CI-4", ud: 27, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 2 });
-  AN("Ø4\"", [v(14.45, 4.25), v(14.45, 3.85), v(14.25, 3.85), v(14.25, 3.8)]);
-  AN("R-5 Ø4\" S=2%", [v(14.45, 4.25), v(15.6, 4.25), v(15.6, -1.2), v(14.4, -1.2), v(14.4, -1.6)], { tramo: "R-5 Baño social → CI-4", ud: 5, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
+  AN("Ø2\"", [v(14.75, 4.9), v(14.75, 3.9), v(14.25, 3.9)]);
+  AN("R-5 Ø4\" S=2%", [v(14.25, 3.9), v(15.6, 3.9), v(15.6, -1.2), v(14.4, -1.2), v(14.4, -1.6)], { tramo: "R-5 Baño social → CI-4", ud: 5, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
   // Baño alcobas: sale por la fachada 3 a CI-6 y rodea al sur
-  AN("Ø4\"", [v(7.98, 6.5), v(7.98, 6.35), v(7.2, 6.35)]);
-  AN("Ø2\"", [v(7.7, 7.45), v(7.98, 7.45), v(7.98, 6.5)]);
-  AN("R-6 Ø4\" S=2%", [v(7.2, 6.35), v(5.65, 6.35), v(5.65, 7.0), v(-1.6, 7.0)], { tramo: "R-6 Baño alcobas → CI-6 (bajo placa)", ud: 7, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
+  AN("Ø2\"", [v(8.04, 7.65), v(7.85, 7.65), v(7.85, 6.35), v(7.55, 6.35)]);
+  AN("Ø2\"", [v(6.975, 7.45), v(6.6, 7.45), v(6.6, 6.35)]);
+  AN("R-6 Ø4\" S=2%", [v(7.55, 6.35), v(5.65, 6.35), v(5.65, 7.0), v(-1.6, 7.0)], { tramo: "R-6 Baño alcobas → CI-6 (bajo placa)", ud: 7, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
   AN("R-7 Ø4\" S=2%", [v(-1.6, 7.0), v(-1.6, -1.6), v(3.0, -1.6)], { tramo: "R-7 CI-6 → CI-1", ud: 7, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
   AN("R-8 Ø4\" S=2%", [v(14.4, -1.6), v(16.0, -1.6)], { tramo: "R-8 CI-4 → CI-5 (bajo el parqueadero)", ud: 39, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 4 });
   AN("R-9 Ø4\" S=2%", [v(16.0, -1.6), v(16.0, -3.0), v(16.7, -3.0)], { tramo: "R-9 CI-5 → pozo séptico", ud: 39, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 4 });

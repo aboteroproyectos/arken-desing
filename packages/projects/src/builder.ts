@@ -80,7 +80,7 @@ export class ProjectBuilder {
     const dS = Math.hypot(hingeNear.x - jambStart.x, hingeNear.y - jambStart.y);
     const dE = Math.hypot(hingeNear.x - jambEnd.x, hingeNear.y - jambEnd.y);
     const cmd = this.run(
-      insertDoor({ wallId, offsetAlongAxis: offset, width, height: 2.4, swingSide: dS <= dE ? "left" : "right", swingDirection: side < 0 ? "inward" : "outward" }),
+      insertDoor({ wallId, offsetAlongAxis: offset, width, height: 2.4, swingSide: dS <= dE ? "left" : "right", swingDirection: side < 0 ? "inward" : "outward", ...(props?.corrediza ? { operation: "sliding" as const } : {}) }),
     );
     if (name || props) {
       const d = getOfKind(this.store, cmd.doorId, "Door")!;
