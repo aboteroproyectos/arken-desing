@@ -681,6 +681,7 @@ const TABLES: Record<string, (r: ModelReader, levelId: Id) => Table> = {
   "cuadro-gas": (r, l) => gasTable(r, l),
   "cuadro-solar": (r) => solarTable(r),
   "cuadro-acabados": (r) => finishesTable(r),
+  "cuadro-materiales": (r) => materialsTable(r),
   "cuadro-pisos": (r, l) => floorFinishTable(r, l),
 };
 
@@ -780,5 +781,5 @@ export function buildSheet(reader: ModelReader, sheet: Sheet): SheetGeometry {
   };
   return { primitives: p.out, paper: box(0, 0, paper.w, paper.h), viewport: box(vp.x, vp.y, vp.w, vp.h), k };
 }
-import { drawDoorSchedule, drawFurniture, drawRiserDiagram, drawSections, drawStyledElevations, drawWindowSchedule, finishesTable, floorFinishTable } from "./details";
+import { drawDoorSchedule, drawFurniture, drawRiserDiagram, drawSections, drawStyledElevations, drawWindowSchedule, finishesTable, floorFinishTable, materialsTable } from "./details";
 export { LOGO_ARKEN_DISENO, LOGO_ASPECT } from "./logo";

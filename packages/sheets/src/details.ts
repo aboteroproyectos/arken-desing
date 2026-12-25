@@ -879,6 +879,21 @@ export function finishesTable(reader: ModelReader): Table {
   return { title: "CUADRO GENERAL DE ACABADOS", columns: ["N.º", "ESPACIO", "PISO", "GUARDAESCOBA", "MUROS Y PINTURA", "ENCHAPES Y ESPECIALES", "CIELO", "H. CIELO"], widths: [0.45, 1.5, 3.1, 1.7, 2.4, 2.4, 2.5, 0.55], rows };
 }
 
+/** Materialidad por elemento: `materiales` del proyecto, lista JSON de [elemento, material, acabado / referencia]. */
+export function materialsTable(reader: ModelReader): Table {
+  let rows: { cells: string[] }[] = [];
+  for (const e of reader.entities())
+    if (e.kind === "Project") {
+      try {
+        const raw = JSON.parse(String(e.properties?.["materiales"] ?? "[]")) as string[][];
+        rows = raw.map((r, i) => ({ cells: [String(i + 1), r[0] ?? "", r[1] ?? "", r[2] ?? ""] }));
+      } catch {
+        /* sin cuadro de materiales */
+      }
+    }
+  return { title: "CUADRO DE MATERIALES POR ELEMENTO", columns: ["N.º", "ELEMENTO", "MATERIAL", "ACABADO Y REFERENCIA"], widths: [0.35, 2.2, 4.2, 4.2], rows };
+}
+
 export function floorFinishTable(reader: ModelReader, levelId: string): Table {
   const rows = spacesSorted(reader, levelId).map((s) => ({ cells: [s.number, s.name ?? "", str(s.properties ?? {}, "piso", ""), fmt(polygonArea(s.boundary))] }));
   return { title: "ACABADOS DE PISO", columns: ["N.º", "ESPACIO", "PISO", "m²"], widths: [0.7, 2.6, 2.2, 0.8], rows };

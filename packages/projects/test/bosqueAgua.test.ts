@@ -56,9 +56,9 @@ describe("Casa Bosque de Agua (DWG del cliente)", () => {
     expect(bad.map((r) => `${r.circuit.number}: ${r.issues.join(", ")}`)).toEqual([]);
   });
 
-  it("genera los 14 planos con el rótulo de Soluciones Integrales", () => {
+  it("genera los 15 planos con el rótulo de Soluciones Integrales", () => {
     const sheets = allSheets(store);
-    expect(sheets.map((s) => s.number)).toEqual(["A-01", "A-02", "A-03", "A-04", "A-05", "ES-01", "E-01", "E-02", "E-03", "D-01", "H-01", "S-01", "G-01", "FV-01"]);
+    expect(sheets.map((s) => s.number)).toEqual(["A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "ES-01", "E-01", "E-02", "E-03", "D-01", "H-01", "S-01", "G-01", "FV-01"]);
     for (const s of sheets) {
       const g = buildSheet(store, s);
       expect(g.primitives.length).toBeGreaterThan(50);

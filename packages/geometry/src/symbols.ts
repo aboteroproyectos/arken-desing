@@ -379,6 +379,27 @@ const LIST: SymbolDef[] = [
     },
   },
   {
+    key: "sillon",
+    discipline: "ARQ",
+    name: "Sillón",
+    realSize: true,
+    draw: (b, c) => {
+      const w = num(c.props["ancho_m"], 0.85);
+      const d = num(c.props["fondo_m"], 0.85);
+      b.rect(-w / 2, 0, w, d, W).rect(-w / 2, 0, w, 0.18).rect(-w / 2, 0, 0.12, d).rect(w / 2 - 0.12, 0, 0.12, d);
+    },
+  },
+  {
+    key: "fogata",
+    discipline: "ARQ",
+    name: "Chimenea-fogata a gas",
+    realSize: true,
+    draw: (b, c) => {
+      const r = num(c.props["ancho_m"], 1.2) / 2;
+      b.circle(0, r, r, W).circle(0, r, r - 0.18).circle(0, r, r * 0.3);
+    },
+  },
+  {
     key: "mesa",
     discipline: "ARQ",
     name: "Mesa con sillas",

@@ -107,6 +107,7 @@ export function buildBosqueAgua(): BimModel {
         longitud: -75.485231,
         fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · SALA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA (SUR)" }),
         // Estilo de la imagen de referencia: cubierta negra, volumen en piedra gris, madera y vidrio con marco negro.
+        materiales: JSON.stringify([["Estructura principal", "Pórticos en acero estructural: columnas HSS 150×150×6 mm y vigas IPE / HSS", "Pintura anticorrosiva epóxica + esmalte poliuretano negro mate"], ["Cimentación", "Zapatas en concreto reforzado 1.00 × 1.00 × 0.40 m y vigas de amarre 0.30 × 0.30 m", "Concreto 28 MPa, acero fy 420 MPa"], ["Muros", "Mampostería / sistema liviano de 15 cm de espesor (todos los muros)", "Ver acabados por fachada y por espacio"], ["Fachada 1 (oriente) y fachada 4 (sur, cerrada)", "Enchape en piedra laja gris natural sobre muro", "Juntas finas, sello hidrofugante mate"], ["Fachadas 2 y 3 (norte y occidente)", "Madera termotratada (pino o fresno) en listones verticales y vidrio piso-techo", "Aceite protector UV, tono miel"], ["Cubierta", "Panel sándwich termoacústico e = 75 mm a una agua (10 %), lámina negra mate", "Flanches y goteros en lámina galvanizada cal. 22; sin alero sobre el lindero sur"], ["Alero y cielo exterior", "Listones de madera termotratada", "Aceite protector UV"], ["Cielos interiores", "Drywall en placa de yeso, inclinado siguiendo la cubierta (RH en baños y servicios)", "Pintura blanca mate; listones de madera en la sala"], ["Ventanería", "Perfilería de aluminio arquitectónico negro mate, corrediza y fija", "Vidrio laminado de seguridad 6+6 mm claro (esmerilado en baños)"], ["Puerta principal", "Puerta pivotante 1.20 m en madera maciza con alma estructural", "Cerradura inteligente, manija vertical en acero negro"], ["Puertas interiores", "Puertas batientes en MDF lacado de piso a cielo, marco oculto", "Laca poliuretano blanca mate, bisagras ocultas, manija negra"], ["Puertas cuarto útil y técnico", "Puerta metálica en lámina cold rolled cal. 18 con rejilla de ventilación", "Pintura electrostática negra"], ["Pisos zona social", "Porcelanato 120 × 60 mate tono piedra clara", "Junta 2 mm, emboquillado epóxico"], ["Pisos alcobas", "Madera de roble ingenierizada", "Acabado aceitado mate"], ["Pisos baños", "Porcelanato 60 × 120 símil mármol", "Junta 2 mm"], ["Pisos servicios", "Porcelanato 60 × 60", "Junta 3 mm"], ["Cocina", "Muebles en MDF RH 18 mm laca mate y chapa de roble; isla de 2.50 m", "Mesón e isla en cuarzo blanco calacatta 20 mm; herrajes de cierre lento"], ["Clósets y vestier", "MDF RH 18 mm con chapa de roble natural", "Perfilería negra, luz LED lineal, herrajes de cierre lento"], ["Baños: lavamanos y mesones", "Cuarzo calacatta y piedra natural (baño social)", "Grifería negra mate empotrada"], ["Aparatos sanitarios", "Sanitarios suspendidos en porcelana vitrificada", "Placa de descarga negra mate"], ["Duchas", "Ducha de lluvia y teléfono, rejilla lineal en acero", "Mampara en vidrio templado 10 mm"], ["Bañera", "Bañera exenta en solid surface blanco", "Grifería de piso negra mate"], ["Chimenea de la sala", "Chimenea a gas de cámara estanca en muro de piedra laja", "Marco en acero negro"], ["Pérgola", "Vigas HSS 200 × 100 negras y listones de teca 50 × 150 c/0.45", "Teca aceitada; acero con pintura poliuretano negra"], ["Terraza", "Deck en madera teca inmunizada sobre estructura metálica", "Aceite de teca"], ["Jacuzzi empotrado", "Casco en concreto impermeabilizado, 2.40 × 2.40 m, 6 puestos", "Enchape en piedra; borde en piedra al nivel del deck; bomba, blower y calefactor"], ["Sala exterior", "Plataforma en piedra laja gris sobre placa", "Sofás y sillones en teca con tela exterior acrílica (solution-dyed)"], ["Chimenea-fogata exterior", "Anillo en piedra con quemador a gas 15 kW", "Cama de vidrio volcánico negro"], ["Parqueadero", "Adoquín de concreto sobre base granular; cubierta en lámina negra", "Columnas HSS en acero negro"], ["Senderos", "Piedra laja gris", "Junta en grava"]]),
         estilo: "contemporaneo",
         estilo_nombre: "Contemporáneo piedra, madera y vidrio",
         estilo_muro: "piedra",
@@ -263,28 +264,59 @@ export function buildBosqueAgua(): BimModel {
   const bano = "Porcelanato 60×120 símil mármol";
   const servicio = "Porcelanato 60×60";
   const i0 = 0.15, i1x = 15 - 0.15, i1y = 12 - 0.15;
-  b.space("1.01", "Sala", rect(9.075, 8.2, i1x, i1y), { piso: social, lux_objetivo: 200, etiqueta_x: 11.3, etiqueta_y: 9.4 });
-  b.space("1.02", "Comedor", [v(9.075, 6.0), v(i1x, 6.0), v(i1x, 8.2), v(9.075, 8.2), v(9.075, 7.925), v(8.475, 7.925), v(8.475, 6.075), v(9.075, 6.075)], { piso: social, lux_objetivo: 200, etiqueta_x: 13.6, etiqueta_y: 7.2 });
-  b.space("1.03", "Cocina", [v(9.075, 2.585), v(12.425, 2.585), v(12.425, 3.385), v(13.425, 3.385), v(13.425, 6.0), v(9.075, 6.0), v(9.075, 5.925), v(7.575, 5.925), v(7.575, 5.075), v(9.075, 5.075)], { piso: social, lux_objetivo: 300, etiqueta_x: 12.3, etiqueta_y: 3.9 });
-  b.space("1.04", "Alacena", rect(7.575, 3.375, 8.925, 4.925), { piso: social, lux_objetivo: 200, etiqueta_x: 8.2, etiqueta_y: 4.15, etiqueta_rot: true });
-  b.space("1.05", "Hall y circulación", [v(5.075, 7.275), v(6.225, 7.275), v(6.225, 10.5), v(8.925, 10.5), v(9.075, 10.5), v(9.075, i1y), v(5.075, i1y)], { piso: social, lux_objetivo: 150, etiqueta_x: 5.7, etiqueta_y: 9.0, etiqueta_rot: true });
-  b.space("1.06", "Oficina", rect(6.375, 8.075, 8.925, 10.5), { piso: madera, lux_objetivo: 500, etiqueta_x: 7.65, etiqueta_y: 9.7 });
-  b.space("1.07", "Baño alcobas", rect(6.375, 6.075, 8.325, 7.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.3, etiqueta_y: 7.0 });
-  b.space("1.08", "Alcoba 2", rect(i0, 9.075, 4.925, i1y), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 11.45 });
-  b.space("1.09", "Alcoba 3", rect(i0, 6.075, 4.925, 8.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 8.4 });
-  b.space("1.10", "Alcoba principal", rect(i0, 2.075, 4.325, 5.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.2, etiqueta_y: 5.3 });
-  b.space("1.11", "Vestier principal", [v(4.475, 2.0), v(6.825, 2.0), v(6.825, 2.075), v(7.425, 2.075), v(7.425, 5.925), v(6.225, 5.925), v(6.225, 7.125), v(5.075, 7.125), v(5.075, 5.925), v(4.325, 5.925), v(4.325, 4.875), v(4.475, 4.875)], { piso: madera, lux_objetivo: 300, etiqueta_x: 5.95, etiqueta_y: 4.9 });
-  b.space("1.12", "Baño principal", [v(i0, i0), v(6.825, i0), v(6.825, 2.0), v(4.475, 2.0), v(4.475, 1.925), v(i0, 1.925)], { piso: bano, lux_objetivo: 250, etiqueta_x: 3.5, etiqueta_y: 1.45 });
-  b.space("1.13", "WC suite", rect(6.975, i0, 8.025, 1.125), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.5, etiqueta_y: 0.85 });
-  b.space("1.14", "Vestier 2", [v(6.975, 1.275), v(8.925, 1.275), v(8.925, 3.225), v(7.575, 3.225), v(7.575, 2.0), v(6.975, 2.0)], { piso: madera, lux_objetivo: 300, etiqueta_x: 8.05, etiqueta_y: 2.4, etiqueta_rot: true });
-  b.space("1.15", "Baño social", rect(13.575, 4.375, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 14.05, etiqueta_y: 5.0 });
-  b.space("1.16", "Cto. técnico", rect(13.575, 2.585, i1x, 4.225), { piso: servicio, lux_objetivo: 300, etiqueta_x: 14.2, etiqueta_y: 3.85 });
-  b.space("1.17", "Cto. útil", rect(13.575, i0, i1x, 2.435), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 1.4 });
-  b.space("1.18", "Zona de ropas", [v(11.675, i0), v(13.425, i0), v(13.425, 3.235), v(12.575, 3.235), v(12.575, 2.435), v(11.675, 2.435)], { piso: servicio, lux_objetivo: 300, etiqueta_x: 12.55, etiqueta_y: 1.6 });
-  b.space("1.19", "Alc. servicio", [v(10.175, i0), v(11.525, i0), v(11.525, 2.435), v(9.075, 2.435), v(9.075, 1.275), v(10.175, 1.275)], { piso: servicio, lux_objetivo: 150, etiqueta_x: 10.3, etiqueta_y: 2.1 });
-  b.space("1.20", "B. servicio", rect(8.175, i0, 10.025, 1.125), { piso: servicio, lux_objetivo: 200, etiqueta_x: 9.1, etiqueta_y: 0.95 });
-  b.space("2.01", "Parqueadero cubierto", rect(15.0, 0, 21.0, 6.0), { piso: "Adoquín de concreto sobre base granular", exterior: true, etiqueta_x: 18.0, etiqueta_y: 3.0 });
-  b.space("2.02", "Terraza bajo pérgola", [v(0, 12.0), v(15.0, 12.0), v(15.0, 16.0), v(14.0, 16.0), v(14.0, 13.6), v(11.6, 13.6), v(11.6, 16.0), v(0, 16.0)], { piso: "Deck en madera teca inmunizada", exterior: true, etiqueta_x: 7.5, etiqueta_y: 15.3 });
+  // Materialidad por espacio (cuadro general de acabados). El cielo de toda la casa sigue la pendiente de la cubierta.
+  const cieloInc = "Drywall en placa de yeso, pintura blanca mate, inclinado siguiendo la cubierta (3.00 → 4.35 m)";
+  const cieloRH = "Drywall RH (resistente a humedad), pintura epóxica blanca, inclinado siguiendo la cubierta";
+  const murInt = "Estuco plástico y pintura acrílica tipo 1 lavable, color blanco hueso";
+  const gEsc = "Guardaescoba en el mismo material del piso, h = 8 cm, al ras";
+  const FIN: Record<string, Props> = {
+    "1.01": { acabado_guardaescoba: "Guardaescoba en aluminio negro embutido, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Muro de TV en piedra laja gris con chimenea; ventanería piso-techo con marco negro", acabado_cielo: "Listones de madera termotratada sobre drywall, inclinado siguiendo la cubierta" },
+    "1.02": { acabado_guardaescoba: "Guardaescoba en aluminio negro embutido, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Mueble de linos en roble natural", acabado_cielo: cieloInc },
+    "1.03": { acabado_guardaescoba: gEsc, acabado_muros: murInt, acabado_enchape: "Salpicadero en cuarzo blanco 20 mm; mesón e isla en cuarzo blanco calacatta 20 mm; muebles laca mate y roble", acabado_cielo: cieloInc },
+    "1.04": { acabado_guardaescoba: gEsc, acabado_muros: murInt, acabado_enchape: "Estantería en roble y laca", acabado_cielo: cieloInc },
+    "1.05": { acabado_guardaescoba: "Guardaescoba en aluminio negro embutido, h = 8 cm", acabado_muros: murInt, acabado_enchape: "—", acabado_cielo: cieloInc },
+    "1.06": { acabado_guardaescoba: "Guardaescoba en roble, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Biblioteca y escritorio en roble natural", acabado_cielo: cieloInc },
+    "1.07": { acabado_guardaescoba: "—", acabado_muros: "Porcelanato 60×120 símil mármol a 2.40 m en ducha y muro húmedo", acabado_enchape: "Mesón flotante en cuarzo; ducha con mampara en vidrio templado 10 mm y grifería negra mate", acabado_cielo: cieloRH },
+    "1.08": { acabado_guardaescoba: "Guardaescoba en roble, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Cabecero tapizado; clóset en roble", acabado_cielo: cieloInc },
+    "1.09": { acabado_guardaescoba: "Guardaescoba en roble, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Cabecero tapizado; clóset en roble", acabado_cielo: cieloInc },
+    "1.10": { acabado_guardaescoba: "Guardaescoba en roble, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Muro de cabecero en panel de roble con luz indirecta", acabado_cielo: cieloInc },
+    "1.11": { acabado_guardaescoba: "Guardaescoba en roble, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Clósets abiertos en roble con perfilería negra y luz LED", acabado_cielo: cieloInc },
+    "1.12": { acabado_guardaescoba: "—", acabado_muros: "Porcelanato 60×120 símil mármol piso a cielo", acabado_enchape: "Mesón de 3.40 m en cuarzo calacatta con 2 lavamanos; bañera exenta en solid surface; grifería negra mate", acabado_cielo: cieloRH },
+    "1.13": { acabado_guardaescoba: "—", acabado_muros: "Porcelanato 60×120 símil mármol a 1.20 m y pintura epóxica", acabado_enchape: "Sanitario suspendido con placa negra mate", acabado_cielo: cieloRH },
+    "1.14": { acabado_guardaescoba: "Guardaescoba en roble, h = 8 cm", acabado_muros: murInt, acabado_enchape: "Clóset en roble", acabado_cielo: cieloInc },
+    "1.15": { acabado_guardaescoba: "—", acabado_muros: "Piedra laja gris en muro de lavamanos; resto porcelanato 60×120", acabado_enchape: "Lavamanos en piedra; espejo retroiluminado", acabado_cielo: cieloRH },
+    "1.16": { acabado_guardaescoba: gEsc, acabado_muros: "Pintura epóxica gris claro", acabado_enchape: "Tablero de equipos en madera ignífuga", acabado_cielo: "Drywall RF (resistente al fuego), pintura blanca" },
+    "1.17": { acabado_guardaescoba: gEsc, acabado_muros: "Pintura epóxica blanca", acabado_enchape: "Estantería metálica", acabado_cielo: cieloRH },
+    "1.18": { acabado_guardaescoba: gEsc, acabado_muros: "Porcelanato 60×60 a 1.50 m y pintura epóxica", acabado_enchape: "Lavadero en cuarzo con mueble laca", acabado_cielo: cieloRH },
+    "1.19": { acabado_guardaescoba: gEsc, acabado_muros: murInt, acabado_enchape: "Clóset en laca blanca", acabado_cielo: cieloInc },
+    "1.20": { acabado_guardaescoba: "—", acabado_muros: "Porcelanato 60×60 a 2.10 m", acabado_enchape: "Ducha con división en vidrio templado", acabado_cielo: cieloRH },
+    "2.01": { acabado_guardaescoba: "—", acabado_muros: "Fachada 1 en piedra laja gris", acabado_enchape: "Cubierta en lámina negra sobre perfilería metálica", acabado_cielo: "Cielo en listones de madera termotratada" },
+    "2.02": { acabado_guardaescoba: "—", acabado_muros: "Fachada 2 en madera termotratada y vidrio", acabado_enchape: "Jacuzzi empotrado con borde en piedra; barra BBQ en piedra y cuarzo", acabado_cielo: "Pérgola: vigas HSS negras y listones de teca 50×150" },
+    "2.03": { acabado_guardaescoba: "—", acabado_muros: "—", acabado_enchape: "Fogata a gas en piedra con vidrio volcánico; muebles en teca y tela exterior", acabado_cielo: "A cielo abierto" },
+  };
+  const spc = (n: string, name: string, poly: Vec2[], props: Props) => b.space(n, name, poly, { ...props, ...(FIN[n] ?? {}) });
+  spc("1.01", "Sala", rect(9.075, 8.2, i1x, i1y), { piso: social, lux_objetivo: 200, etiqueta_x: 11.3, etiqueta_y: 9.4 });
+  spc("1.02", "Comedor", [v(9.075, 6.0), v(i1x, 6.0), v(i1x, 8.2), v(9.075, 8.2), v(9.075, 7.925), v(8.475, 7.925), v(8.475, 6.075), v(9.075, 6.075)], { piso: social, lux_objetivo: 200, etiqueta_x: 13.6, etiqueta_y: 7.2 });
+  spc("1.03", "Cocina", [v(9.075, 2.585), v(12.425, 2.585), v(12.425, 3.385), v(13.425, 3.385), v(13.425, 6.0), v(9.075, 6.0), v(9.075, 5.925), v(7.575, 5.925), v(7.575, 5.075), v(9.075, 5.075)], { piso: social, lux_objetivo: 300, etiqueta_x: 12.3, etiqueta_y: 3.9 });
+  spc("1.04", "Alacena", rect(7.575, 3.375, 8.925, 4.925), { piso: social, lux_objetivo: 200, etiqueta_x: 8.2, etiqueta_y: 4.15, etiqueta_rot: true });
+  spc("1.05", "Hall y circulación", [v(5.075, 7.275), v(6.225, 7.275), v(6.225, 10.5), v(8.925, 10.5), v(9.075, 10.5), v(9.075, i1y), v(5.075, i1y)], { piso: social, lux_objetivo: 150, etiqueta_x: 5.7, etiqueta_y: 9.0, etiqueta_rot: true });
+  spc("1.06", "Oficina", rect(6.375, 8.075, 8.925, 10.5), { piso: madera, lux_objetivo: 500, etiqueta_x: 7.65, etiqueta_y: 9.7 });
+  spc("1.07", "Baño alcobas", rect(6.375, 6.075, 8.325, 7.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.3, etiqueta_y: 7.0 });
+  spc("1.08", "Alcoba 2", rect(i0, 9.075, 4.925, i1y), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 11.45 });
+  spc("1.09", "Alcoba 3", rect(i0, 6.075, 4.925, 8.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 8.4 });
+  spc("1.10", "Alcoba principal", rect(i0, 2.075, 4.325, 5.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.2, etiqueta_y: 5.3 });
+  spc("1.11", "Vestier principal", [v(4.475, 2.0), v(6.825, 2.0), v(6.825, 2.075), v(7.425, 2.075), v(7.425, 5.925), v(6.225, 5.925), v(6.225, 7.125), v(5.075, 7.125), v(5.075, 5.925), v(4.325, 5.925), v(4.325, 4.875), v(4.475, 4.875)], { piso: madera, lux_objetivo: 300, etiqueta_x: 5.95, etiqueta_y: 4.9 });
+  spc("1.12", "Baño principal", [v(i0, i0), v(6.825, i0), v(6.825, 2.0), v(4.475, 2.0), v(4.475, 1.925), v(i0, 1.925)], { piso: bano, lux_objetivo: 250, etiqueta_x: 3.5, etiqueta_y: 1.45 });
+  spc("1.13", "WC suite", rect(6.975, i0, 8.025, 1.125), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.5, etiqueta_y: 0.85 });
+  spc("1.14", "Vestier 2", [v(6.975, 1.275), v(8.925, 1.275), v(8.925, 3.225), v(7.575, 3.225), v(7.575, 2.0), v(6.975, 2.0)], { piso: madera, lux_objetivo: 300, etiqueta_x: 8.05, etiqueta_y: 2.4, etiqueta_rot: true });
+  spc("1.15", "Baño social", rect(13.575, 4.375, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 14.05, etiqueta_y: 5.0 });
+  spc("1.16", "Cto. técnico", rect(13.575, 2.585, i1x, 4.225), { piso: servicio, lux_objetivo: 300, etiqueta_x: 14.2, etiqueta_y: 3.85 });
+  spc("1.17", "Cto. útil", rect(13.575, i0, i1x, 2.435), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 1.4 });
+  spc("1.18", "Zona de ropas", [v(11.675, i0), v(13.425, i0), v(13.425, 3.235), v(12.575, 3.235), v(12.575, 2.435), v(11.675, 2.435)], { piso: servicio, lux_objetivo: 300, etiqueta_x: 12.55, etiqueta_y: 1.6 });
+  spc("1.19", "Alc. servicio", [v(10.175, i0), v(11.525, i0), v(11.525, 2.435), v(9.075, 2.435), v(9.075, 1.275), v(10.175, 1.275)], { piso: servicio, lux_objetivo: 150, etiqueta_x: 10.3, etiqueta_y: 2.1 });
+  spc("1.20", "B. servicio", rect(8.175, i0, 10.025, 1.125), { piso: servicio, lux_objetivo: 200, etiqueta_x: 9.1, etiqueta_y: 0.95 });
+  spc("2.01", "Parqueadero cubierto", rect(15.0, 0, 21.0, 6.0), { piso: "Adoquín de concreto sobre base granular", exterior: true, etiqueta_x: 18.0, etiqueta_y: 3.0 });
+  spc("2.02", "Terraza bajo pérgola", [v(0, 12.0), v(15.0, 12.0), v(15.0, 16.0), v(14.0, 16.0), v(14.0, 13.6), v(11.6, 13.6), v(11.6, 16.0), v(0, 16.0)], { piso: "Deck en madera teca inmunizada", exterior: true, etiqueta_x: 7.5, etiqueta_y: 15.3 });
 
   // ─── Mobiliario y aparatos (planta amoblada) ─────────────────
   const A = (sym: string, at: Vec2, rot: number, props: Props = {}, name?: string) => b.device("ARQ", sym, at, 0, props, name ? { rot, name } : { rot });
@@ -344,7 +376,7 @@ export function buildBosqueAgua(): BimModel {
   A("mueble", v(14.2, i0), 0, { ancho_m: 1.2, fondo_m: 0.45, tipo: "alto", rotulo: "" }, "Estantería cuarto útil");
   A("carro", v(18.0, 1.5), 0);
   A("carro", v(18.0, 4.5), 0);
-  b.space("2.03", "Sala exterior con fogata", rect(-6.0, 12.6, -0.6, 18.4), { piso: "Piedra laja gris sobre placa", exterior: true, etiqueta_x: -3.3, etiqueta_y: 18.0 });
+  spc("2.03", "Sala exterior con fogata", rect(-6.0, 12.6, -0.6, 18.4), { piso: "Piedra laja gris sobre placa", exterior: true, etiqueta_x: -3.3, etiqueta_y: 18.0 });
   // Terraza bajo la pérgola
   A("mesa", v(4.0, 13.4), 0, { ancho_m: 2.2, fondo_m: 1.0, sillas_lado: 3 }, "Comedor exterior");
   A("sofa", v(9.0, 15.7), R_N, { ancho_m: 2.4, fondo_m: 0.9 }, "Sala exterior");
@@ -889,46 +921,51 @@ export function buildBosqueAgua(): BimModel {
     { type: "muebles", x: 34, y: 20, w: 611, h: 275 },
     { type: "cuadro-acabados", x: col.x, y: 112, w: col.w, h: 430 },
   ], v(1000, 1000), { escala: "Indicada" });
-  sheet(6, "ES-01", "Estructura: cimentación, zapatas 1.00 × 1.00 y columnas", level, ["EST"], ["ARQ"], [
+  sheet(6, "A-06", "Materialidad: cuadro de materiales y acabados", level, [], [], [
+    { type: "cuadro-materiales", x: 34, y: 20, w: 611, h: 330 },
+    { type: "cuadro-acabados", x: 34, y: 356, w: 611, h: 219 },
+    { type: "notas", x: col.x, y: 112, w: col.w, h: 430, lines: NOTES.MAT },
+  ], v(1000, 1000), { escala: "Sin escala" });
+  sheet(7, "ES-01", "Estructura: cimentación, zapatas 1.00 × 1.00 y columnas", level, ["EST"], ["ARQ"], [
     { type: "notas", x: col.x, y: 112, w: col.w, h: 430, lines: NOTES.EST },
   ], v(11.2, 7.6));
-  sheet(7, "E-01", "Instalaciones eléctricas: tomas, fuerza, calentadores y cargadores EV", level, ["ELE", "SOL"], ["ARQ", "EST"], [
+  sheet(8, "E-01", "Instalaciones eléctricas: tomas, fuerza, calentadores y cargadores EV", level, ["ELE", "SOL"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 345, w: col.w, h: 200 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 228, lines: NOTES.ELE },
   ]);
-  sheet(8, "E-02", "Instalaciones eléctricas: iluminación", level, ["ILU"], ["ARQ", "EST"], [
+  sheet(9, "E-02", "Instalaciones eléctricas: iluminación", level, ["ILU"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 440, w: col.w, h: 105 },
     { type: "cuadro-iluminacion", x: col.x, y: 275, w: col.w, h: 160 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 158, lines: NOTES.ILU },
   ], v(10.3, 7.4));
-  sheet(9, "E-03", "Diagrama unifilar, cuadros de cargas y acometida", level, [], [], [
+  sheet(10, "E-03", "Diagrama unifilar, cuadros de cargas y acometida", level, [], [], [
     { type: "unifilar", x: 34, y: 20, w: 260, h: 555 },
     { type: "cuadro-cargas-TG", x: 300, y: 300, w: 345, h: 275 },
     { type: "cuadro-cargas-TR", x: 300, y: 160, w: 345, h: 135 },
     { type: "cuadro-acometida", x: 300, y: 20, w: 345, h: 135 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 430, lines: NOTES.UNI },
   ], v(1000, 1000), { escala: "Sin escala" });
-  sheet(10, "D-01", "Domótica, seguridad y telecomunicaciones", level, ["DOM"], ["ARQ", "EST"], [
+  sheet(11, "D-01", "Domótica, seguridad y telecomunicaciones", level, ["DOM"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 300, w: col.w, h: 245 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 183, lines: NOTES.DOM },
   ], v(10.3, 7.4));
-  sheet(11, "H-01", "Instalaciones hidráulicas: agua fría y caliente", level, ["HID"], ["ARQ", "EST"], [
+  sheet(12, "H-01", "Instalaciones hidráulicas: agua fría y caliente", level, ["HID"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 425, w: col.w, h: 120 },
     { type: "cuadro-hidraulico", x: col.x, y: 260, w: col.w, h: 160 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 143, lines: NOTES.HID },
   ], v(10.3, 7.4));
-  sheet(12, "S-01", "Instalaciones sanitarias y aguas lluvias", level, ["SAN"], ["ARQ", "EST"], [
+  sheet(13, "S-01", "Instalaciones sanitarias y aguas lluvias", level, ["SAN"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 445, w: col.w, h: 100 },
     { type: "cuadro-sanitario", x: col.x, y: 300, w: col.w, h: 140 },
     { type: "cuadro-lluvias", x: col.x, y: 235, w: col.w, h: 60 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 118, lines: NOTES.SAN },
   ], v(10.3, 5.0));
-  sheet(13, "G-01", "Instalaciones de gas", level, ["GAS"], ["ARQ", "EST"], [
+  sheet(14, "G-01", "Instalaciones de gas", level, ["GAS"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 460, w: col.w, h: 85 },
     { type: "cuadro-gas", x: col.x, y: 330, w: col.w, h: 125 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 213, lines: NOTES.GAS },
   ], v(10.3, 7.0));
-  sheet(14, "FV-01", "Sistema solar fotovoltaico", roof, ["SOL"], ["ARQ"], [
+  sheet(15, "FV-01", "Sistema solar fotovoltaico", roof, ["SOL"], ["ARQ"], [
     { type: "convenciones", x: col.x, y: 470, w: col.w, h: 75 },
     { type: "cuadro-solar", x: col.x, y: 385, w: col.w, h: 80 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 268, lines: NOTES.SOL },
@@ -1016,6 +1053,13 @@ const NOTES: Record<string, string[]> = {
     "Audio multizona (7 zonas): matriz con streaming y amplificador en el rack; parlantes de cielo 6.5\" en interiores, línea de 70 V para pérgola y jardín; teclado de audio por zona.",
     "Control: pantallas táctiles KNX 7\" en cocina y suite principal, y aplicación móvil con acceso remoto seguro (VPN).",
     "Protección técnica: sensores de inundación que cierran la electroválvula de agua; detectores de gas que cierran la de gas.",
+  ],
+  MAT: [
+    "Materialidad de cada elemento diseñado, en concordancia con la presentación al cliente.",
+    "Acabados de lujo: piedra laja gris natural, madera termotratada, roble, cuarzo calacatta, porcelanato de gran formato y vidrio piso-techo.",
+    "Todo el cielo interior es inclinado y sigue la pendiente de la cubierta (N+3.00 en la fachada 3 a N+4.35 junto a la fachada 1).",
+    "Las referencias comerciales finales se aprueban con muestras físicas antes de compra.",
+    "Maderas exteriores con aceite protector UV; mantenimiento cada 12 meses.",
   ],
   HID: [
     "Diseño según NTC 1500. Caudales probables por el método de Hunter con las unidades de consumo de cada aparato.",
