@@ -73,7 +73,9 @@ export function planTour(info: HouseInfo, perRoom: number): TourShot[] {
     },
   });
   // 3. Espacios: interiores por número y después los exteriores.
-  const rooms = [...info.rooms].sort((a, z) => Number(a.exterior) - Number(z.exterior) || a.num.localeCompare(z.num, "es", { numeric: true }));
+  // Los espacios pequeños o de servicio no se recorren: en cámara se ven estrechos y no aportan.
+  const small = (r: (typeof info.rooms)[number]) => !r.exterior && (r.area < 5 || /[úu]til|t[ée]cnico|servicio|alacena|ropas|cto\.|b\. serv|alc\. serv/i.test(r.name));
+  const rooms = [...info.rooms].filter((r) => !small(r)).sort((a, z) => Number(a.exterior) - Number(z.exterior) || a.num.localeCompare(z.num, "es", { numeric: true }));
   for (const r of rooms) {
     const s0 = r.shots[0]!, s3 = r.shots[3]!, s2 = r.shots[2]!;
     const mid = lerpV(s0.eye, s2.eye, 0.5);

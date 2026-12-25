@@ -21,6 +21,8 @@ export interface SceneOptions {
   furniture: boolean;
   interiorLights: boolean;
   ground: "cesped" | "grava";
+  /** Exportación (Blender): una malla por elemento y material, con nombre ("Muros · ext"). */
+  groups?: boolean;
 }
 
 export interface HouseInfo {
@@ -130,7 +132,7 @@ type Props = Record<string, unknown>;
 const num = (p: Props, k: string, d: number) => (typeof p[k] === "number" && Number.isFinite(p[k]) ? (p[k] as number) : d);
 const str = (p: Props, k: string, d: string) => (typeof p[k] === "string" && p[k] ? (p[k] as string) : d);
 
-interface Vol { x0: number; y0: number; x1: number; y1: number; floors: number; type: string; high: "S" | "N" | "E" | "W"; galeria: boolean }
+interface Vol { x0: number; y0: number; x1: number; y1: number; floors: number; type: string; high: "S" | "N" | "E" | "W"; galeria: boolean; eaves?: Partial<Record<"N" | "S" | "E" | "W", number>> }
 
 function volumesOf(pr: Props, walls: { a: Vec2; b: Vec2 }[], floors: number): Vol[] {
   const pend = num(pr, "cubierta_pendiente_pct", 0);
@@ -138,7 +140,7 @@ function volumesOf(pr: Props, walls: { a: Vec2; b: Vec2 }[], floors: number): Vo
   try {
     const raw = JSON.parse(str(pr, "volumenes", "")) as Partial<Vol>[];
     if (Array.isArray(raw) && raw.length)
-      return raw.map((r) => ({ x0: r.x0 ?? 0, y0: r.y0 ?? 0, x1: r.x1 ?? 1, y1: r.y1 ?? 1, floors: r.floors ?? 1, type: r.galeria ? "plana" : r.type ?? type, high: r.high ?? "W", galeria: !!r.galeria }));
+      return raw.map((r) => ({ x0: r.x0 ?? 0, y0: r.y0 ?? 0, x1: r.x1 ?? 1, y1: r.y1 ?? 1, floors: r.floors ?? 1, type: r.galeria ? "plana" : r.type ?? type, high: r.high ?? "W", galeria: !!r.galeria, ...(r.eaves ? { eaves: r.eaves } : {}) }));
   } catch {
     /* una sola barra */
   }
@@ -184,13 +186,26 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   const roofT = num(pr, "cubierta_espesor_m", 0.25);
 
   // ─── Materiales ───────────────────────────────────────────
-  const accs = new Map<string, { acc: Acc; mat: Material }>();
+  const accs = new Map<string, { acc: Acc; mat: Material; key: string; grp: string }>();
+  const mats = new Map<string, { mat: Material; tile: number }>();
+  // Grupo actual (solo cuenta con `o.groups`): separa la geometría por elemento para exportarla.
+  let grp = "";
+  const setGroup = (g: string) => {
+    grp = o.groups ? g : "";
+  };
   const use = (key: string, make: () => { mat: Material; tile?: number }): Acc => {
-    let e = accs.get(key);
+    const k = grp ? `${grp}|${key}` : key;
+    let e = accs.get(k);
     if (!e) {
-      const m = make();
-      e = { acc: new Acc(m.tile ?? 1), mat: m.mat };
-      accs.set(key, e);
+      let m = mats.get(key);
+      if (!m) {
+        const mm = make();
+        mm.mat.name = key;
+        m = { mat: mm.mat, tile: mm.tile ?? 1 };
+        mats.set(key, m);
+      }
+      e = { acc: new Acc(m.tile), mat: m.mat, key, grp };
+      accs.set(k, e);
     }
     return e.acc;
   };
@@ -276,7 +291,22 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     }
     return cap === -Infinity ? Infinity : cap;
   };
+  // Cielo inclinado (`cielo_inclinado`): el cielo y los muros interiores siguen la pendiente de la cubierta.
+  const sloped = pr["cielo_inclinado"] === true;
+  const underRoof = (x: number, y: number): number | undefined => {
+    for (const v of vols) {
+      if (v.galeria || v.type !== "una-agua") continue;
+      if (x < v.x0 - 0.01 || x > v.x1 + 0.01 || y < v.y0 - 0.01 || y > v.y1 + 0.01) continue;
+      const xAxis = v.high === "W" || v.high === "E";
+      const span = xAxis ? v.x1 - v.x0 : v.y1 - v.y0;
+      const d = v.high === "W" ? x - v.x0 : v.high === "E" ? v.x1 - x : v.high === "S" ? y - v.y0 : v.y1 - y;
+      return z00 + v.floors * fh + slope * (span - d);
+    }
+    return undefined;
+  };
+  const CEIL_GAP = 0.12;
   for (const wall of walls) {
+    setGroup("Muros");
     const f = buildWallFrame(reader, wall);
     if (f.thickness <= 0 || f.length < 0.01) continue;
     const z0w = elevOf(wall.id) + wall.baseOffset;
@@ -315,6 +345,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     let u = -half;
     const uEnd = f.length + half;
     for (const op of ops) {
+      setGroup("Muros");
       const a = Math.max(-half, op.offsetAlongAxis);
       const b = Math.min(uEnd, op.offsetAlongAxis + op.width);
       piece(u, a, zb, zt, true);
@@ -327,6 +358,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       const fid = reader.indices.fillingOfOpening(op.id);
       const fill = fid ? reader.getEntity(fid) : undefined;
       const nMid = facade ? f.faceExt - Math.min(0.08, f.thickness * 0.3) : (f.faceExt + f.faceInt) / 2;
+      if (fill) setGroup(`${fill.kind === "Window" ? "Ventana" : "Puerta"} · ${fill.name ?? fill.id}`);
       if (fill?.kind === "Window") glazing(a, b, s0, s1, nMid, (fill as Window).operation, false);
       else if (fill?.kind === "Door") {
         const d = fill as Door;
@@ -349,7 +381,24 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
         }
       }
     }
+    setGroup("Muros");
     piece(u, uEnd, zb, zt, true);
+    // Remate del muro hasta el cielo inclinado (los de fachada ya los cierran las culatas).
+    if (sloped && !facade && Number.isFinite(zt)) {
+      const pa = at(-half, 0), pb = at(uEnd, 0);
+      const za = underRoof(pa.x, pa.y), zbb = underRoof(pb.x, pb.y);
+      if (za !== undefined && zbb !== undefined && Math.max(za, zbb) - CEIL_GAP > zt + 0.01) {
+        const ta = za - CEIL_GAP + 0.02, tb = zbb - CEIL_GAP + 0.02;
+        const c = [at(-half, f.faceInt), at(uEnd, f.faceInt), at(uEnd, f.faceExt), at(-half, f.faceExt)];
+        const zt0 = (k: number) => (k === 0 || k === 3 ? ta : tb);
+        const nrm = (i: number) => { const a2 = c[i]!, b2 = c[(i + 1) % 4]!; const mx = (a2.x + b2.x) / 2 - (c[0]!.x + c[2]!.x) / 2, my = (a2.y + b2.y) / 2 - (c[0]!.y + c[2]!.y) / 2; return W([mx, my, 0]).sub(W([0, 0, 0])); };
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          intAcc.poly([W([c[i]!.x, c[i]!.y, zt]), W([c[j]!.x, c[j]!.y, zt]), W([c[j]!.x, c[j]!.y, zt0(j)]), W([c[i]!.x, c[i]!.y, zt0(i)])], nrm(i));
+        }
+        intAcc.poly(c.map((q, k) => W([q.x, q.y, zt0(k)])), new Vector3(0, 1, 0));
+      }
+    }
 
     function glazing(a: number, b: number, s0: number, s1: number, n: number, op: string, isDoor: boolean): void {
       const fw = 0.05; // ancho de perfil
@@ -376,6 +425,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   let living: Space | undefined;
   let livingArea = 0;
   for (const sp of spaces) {
+    setGroup(`Piso · ${sp.name ?? sp.id}`);
     const z = elevOf(sp.id);
     const ext = sp.properties?.["exterior"] === true || /parqueadero|terraza y corredor/i.test(sp.name ?? "");
     const fm = floorMat(sp);
@@ -385,18 +435,35 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       if (z > (floorsLv[0]?.elevation ?? 0) + 0.01) prism(sp.boundary as Vec2[], z - 0.3, z - 0.03, M.slab(), M.slab());
       else prism(sp.boundary as Vec2[], z - 0.16, z - 0.03, M.slab(), M.slab());
       const ch = Math.min(2.7, fh - 0.3);
-      if (!/escalera|vac[íi]o|doble altura/i.test(sp.name ?? "")) prism(sp.boundary as Vec2[], z + ch, z + ch + 0.02, M.ceiling(), M.ceiling());
+      const cxy = sp.boundary.reduce((a, q) => ({ x: a.x + q.x / sp.boundary.length, y: a.y + q.y / sp.boundary.length }), { x: 0, y: 0 });
+      const slopedHere = sloped && underRoof(cxy.x, cxy.y) !== undefined;
+      setGroup(`Cielo · ${sp.name ?? sp.id}`);
+      if (slopedHere) slopedCeiling(sp.boundary as Vec2[], M.ceiling());
+      else if (!/escalera|vac[íi]o|doble altura/i.test(sp.name ?? "")) prism(sp.boundary as Vec2[], z + ch, z + ch + 0.02, M.ceiling(), M.ceiling());
+      setGroup(`Piso · ${sp.name ?? sp.id}`);
       // Luminaria: panel cálido en el cielo (solo se ve encendido si se pide).
       const xs = sp.boundary.map((p) => p.x), ys = sp.boundary.map((p) => p.y);
       const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
       const r = Math.min(0.35, (Math.max(...xs) - Math.min(...xs)) / 6, (Math.max(...ys) - Math.min(...ys)) / 6);
-      if (o.interiorLights && r > 0.05) aabb(M.lamp(), cx - r, cy - r, cx + r, cy + r, z + ch - 0.03, z + ch - 0.005);
+      const zl = slopedHere ? (underRoof(cx, cy) ?? z + ch) - CEIL_GAP : z + ch;
+      if (o.interiorLights && r > 0.05) aabb(M.lamp(), cx - r, cy - r, cx + r, cy + r, zl - 0.03, zl - 0.005);
       const area = Math.abs(ShapeUtils.area(sp.boundary.map((p) => new Vector2(p.x, p.y))));
       if (/^(sala|estar|sala-comedor)/i.test(sp.name ?? "") && z <= (floorsLv[0]?.elevation ?? 0) + 0.01 && area > livingArea) (living = sp), (livingArea = area);
     }
   }
 
+  function slopedCeiling(poly: Vec2[], acc: Acc): void {
+    const pts = poly.map((q) => new Vector2(q.x, q.y));
+    if (ShapeUtils.isClockWise(pts)) pts.reverse();
+    const zc = (q: Vector2) => (underRoof(q.x, q.y) ?? z00 + fh) - CEIL_GAP;
+    for (const [a, b2, c] of ShapeUtils.triangulateShape(pts, [])) {
+      const A = pts[a!]!, B = pts[b2!]!, C = pts[c!]!;
+      acc.tri(W([A.x, A.y, zc(A)]), W([B.x, B.y, zc(B)]), W([C.x, C.y, zc(C)]), new Vector3(0, -1, 0));
+    }
+  }
+
   // ─── Cubiertas ─────────────────────────────────────────────
+  setGroup("Cubierta");
   for (const v of vols) roof(v);
   function roof(v: Vol): void {
     const H = z00 + v.floors * fh;
@@ -413,7 +480,8 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       return;
     }
     const e = v.type === "plana" ? 0 : eave;
-    const X0 = v.x0 - e, X1 = v.x1 + e, Y0 = v.y0 - e, Y1 = v.y1 + e;
+    const ev = (k: "N" | "S" | "E" | "W") => (v.type === "plana" ? 0 : v.eaves?.[k] ?? e);
+    const X0 = v.x0 - ev("W"), X1 = v.x1 + ev("E"), Y0 = v.y0 - ev("S"), Y1 = v.y1 + ev("N");
     if (v.type === "plana") {
       aabb(M.slab(), v.x0, v.y0, v.x1, v.y1, H - 0.05, H + 0.35, R);
       const p = 0.15;
@@ -494,6 +562,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   }
 
   // ─── Parqueadero cubierto y terrazas cubiertas ─────────────
+  setGroup("Cubierta parqueadero");
   if (typeof pr["parqueadero_xmin"] === "number") {
     const x0 = num(pr, "parqueadero_xmin", 0), x1 = num(pr, "parqueadero_xmax", 0), y0 = num(pr, "parqueadero_ymin", 0), y1 = num(pr, "parqueadero_ymax", 0);
     const h = z00 + num(pr, "parqueadero_altura_m", 2.8);
@@ -501,8 +570,10 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     const houseE = num(pr, "casa_xmax", NaN);
     const east = Number.isFinite(houseE) && x0 >= houseE - 0.2;
     const ox0 = east ? x0 - 0.05 : x0 - 0.3, ox1 = east ? x1 + 0.3 : x1 + 0.05;
-    aabb(M.roof(), ox0, y0 - 0.3, ox1, y1 + 0.3, h, h + 0.18, M.roof());
-    aabb(M.soffit(), ox0, y0 - 0.3, ox1, y1 + 0.3, h - 0.01, h, M.soffit());
+    // Alero sur en 0 cuando ese costado es lindero (`parqueadero_alero_sur_m`).
+    const oy0 = y0 - num(pr, "parqueadero_alero_sur_m", 0.3);
+    aabb(M.roof(), ox0, oy0, ox1, y1 + 0.3, h, h + 0.18, M.roof());
+    aabb(M.soffit(), ox0, oy0, ox1, y1 + 0.3, h - 0.01, h, M.soffit());
     const cxs = east ? x1 - 0.1 : x0 + 0.1;
     const posts: (readonly [number, number])[] = [[cxs, y0 + 0.1], [cxs, y1 - 0.1]];
     if (y1 - y0 > 5.5) posts.push([cxs, (y0 + y1) / 2]);
@@ -510,6 +581,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   }
 
   // ─── Pérgola (acero negro + listones de teca) ──────────────
+  setGroup("Pérgola");
   try {
     const pg = JSON.parse(str(pr, "pergola", "")) as { x0: number; y0: number; x1: number; y1: number; h?: number; paso_m?: number };
     if (pg && typeof pg.x0 === "number") {
@@ -541,6 +613,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   }
 
   // ─── Chimenea en piedra (atraviesa la cubierta) ────────────
+  setGroup("Chimenea");
   try {
     const ch = JSON.parse(str(pr, "chimenea", "")) as { x: number; y: number; w?: number; d?: number; sobre_cubierta_m?: number };
     if (ch && typeof ch.x === "number") {
@@ -567,6 +640,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   if (o.furniture) for (const d of ents.filter((e): e is Device => e.kind === "Device" && e.discipline === "ARQ")) furnish(d);
   function furnish(d: Device): void {
     const p = (d.properties ?? {}) as Props;
+    setGroup(`Mueble · ${d.name ?? d.symbol}`);
     const z = elevOf(d.id);
     const c = Math.cos(d.rotation), s = Math.sin(d.rotation);
     const L = (x: number, y: number): Vec2 => ({ x: d.position.x + c * x - s * y, y: d.position.y + s * x + c * y });
@@ -590,7 +664,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
         box(-ww / 2, 0, ww / 2, 0.22, 0.42, 0.82, M.fabric());
         box(-ww / 2, 0, -ww / 2 + 0.2, dd, 0.42, 0.62, M.fabric());
         box(ww / 2 - 0.2, 0, ww / 2, dd, 0.42, 0.62, M.fabric());
-        box(-0.6, dd + 0.45, 0.6, dd + 1.15, 0, 0.38, M.oak());
+        if (num(p, "mesa_centro", 1) > 0) box(-0.6, dd + 0.45, 0.6, dd + 1.15, 0, 0.38, M.oak());
         break;
       }
       case "mesa": {
@@ -649,10 +723,41 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       case "electrodomestico":
         box(-0.45, 0, 0.45, 0.7, 0, 1.85, M.steel());
         break;
+      case "jacuzzi": {
+        // Jacuzzi empotrado en el deck: borde en piedra al nivel del piso y espejo de agua 0.15 m abajo.
+        const L = num(p, "ancho_m", 2.4), D = num(p, "fondo_m", 2.4), b = 0.25;
+        box(-L / 2, 0, L / 2, b, -0.9, 0.02, M.stone());
+        box(-L / 2, D - b, L / 2, D, -0.9, 0.02, M.stone());
+        box(-L / 2, b, -L / 2 + b, D - b, -0.9, 0.02, M.stone());
+        box(L / 2 - b, b, L / 2, D - b, -0.9, 0.02, M.stone());
+        box(-L / 2 + b, b, L / 2 - b, D - b, -0.9, -0.15, use("water", () => ({ mat: new MeshPhysicalMaterial({ color: "#9fd4dc", roughness: 0.03, transmission: 0.9, thickness: 0.5, ior: 1.33, side: DoubleSide }) })));
+        break;
+      }
+      case "fogata": {
+        // Fogata a gas: anillo en piedra, cama de vidrio volcánico y llama (emisiva).
+        const r = num(p, "ancho_m", 1.2) / 2, n = 12;
+        for (let i = 0; i < n; i++) {
+          const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
+          const P = (a: number, rr: number) => L(Math.cos(a) * rr, r + Math.sin(a) * rr);
+          boxPlan([P(a0, r - 0.18), P(a1, r - 0.18), P(a1, r), P(a0, r)], z, z + 0.42, () => M.stone(), M.stone());
+        }
+        box(-r + 0.18, 0.18, r - 0.18, 2 * r - 0.18, 0, 0.36, M.frame());
+        box(-r * 0.35, r * 0.75, r * 0.35, r * 1.25, 0.36, 0.62, use("flame", () => ({ mat: new MeshStandardMaterial({ color: "#ffb35c", emissive: new Color("#ff8a2a"), emissiveIntensity: 6, side: DoubleSide }) })));
+        break;
+      }
+      case "sillon": {
+        const ww = num(p, "ancho_m", 0.85), dd = num(p, "fondo_m", 0.85);
+        box(-ww / 2, 0, ww / 2, dd, 0.05, 0.42, M.fabric());
+        box(-ww / 2, 0, ww / 2, 0.18, 0.42, 0.78, M.fabric());
+        box(-ww / 2, 0, -ww / 2 + 0.12, dd, 0.42, 0.6, M.darkWood());
+        box(ww / 2 - 0.12, 0, ww / 2, dd, 0.42, 0.6, M.darkWood());
+        break;
+      }
     }
   }
 
   // ─── Terreno y paisajismo ──────────────────────────────────
+  setGroup("Terreno y vegetación");
   const hb = new Box3();
   for (const { acc } of accs.values()) for (let i = 0; i < acc.pos.length; i += 3) hb.expandByPoint(new Vector3(acc.pos[i], acc.pos[i + 1], acc.pos[i + 2]));
   if (hb.isEmpty()) hb.set(new Vector3(0, 0, -15), new Vector3(12, 6, 0));
@@ -662,7 +767,10 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   // Acceso vehicular hasta el frente del lote y sendero peatonal a la puerta principal.
   if (typeof pr["parqueadero_xmin"] === "number") {
     const x0 = num(pr, "parqueadero_xmin", 0), x1 = num(pr, "parqueadero_xmax", 0), y0 = num(pr, "parqueadero_ymin", 0);
-    aabb(M.paver(), x0, y0 - 14, x1, y0, z00 - 0.155, z00 - 0.14, M.paver());
+    const y1p = num(pr, "parqueadero_ymax", y0 + 6);
+    const side = str(pr, "parqueadero_acceso", "S");
+    if (side === "E") aabb(M.paver(), x1, num(pr, "parqueadero_acceso_min", y0), x1 + 10, num(pr, "parqueadero_acceso_max", y1p), z00 - 0.155, z00 - 0.14, M.paver());
+    else aabb(M.paver(), x0, y0 - 14, x1, y0, z00 - 0.155, z00 - 0.14, M.paver());
   }
   for (const a of ents)
     if (a.kind === "Annotation" && a.style === "outline" && /sendero/i.test(String(a.properties?.["descripcion"] ?? "")) && a.points.length >= 3) prism(a.points as Vec2[], z00 - 0.155, z00 - 0.135, M.stone(), M.stone());
@@ -798,10 +906,10 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
 
   // ─── Mallas ────────────────────────────────────────────────
   const group = new Group();
-  for (const [key, { acc, mat }] of accs) {
+  for (const { acc, mat, key, grp: g } of accs.values()) {
     if (!acc.pos.length) continue;
     const mesh = new Mesh(acc.geometry(), mat);
-    mesh.name = key;
+    mesh.name = g ? `${g} · ${key}` : key;
     mesh.castShadow = key !== "grass" && key !== "gravel" && key !== "glass" && key !== "lamp";
     mesh.receiveShadow = true;
     if (key === "lamp") lights.push(mesh);

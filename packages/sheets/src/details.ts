@@ -49,7 +49,14 @@ interface RoofView {
   marks: number[];
 }
 
-function roofView(face: "S" | "N" | "E" | "W", width: number, W: number, L: number, H: number, type: string, slope: number, eave: number, t: number, high: "S" | "N" | "E" | "W" = "W"): RoofView {
+type Side = "S" | "N" | "E" | "W";
+/** Lados izquierdo y derecho (según se mira) de cada fachada. */
+const LR: Record<Side, [Side, Side]> = { S: ["W", "E"], N: ["E", "W"], E: ["S", "N"], W: ["N", "S"] };
+
+function roofView(face: Side, width: number, W: number, L: number, H: number, type: string, slope: number, eave: number, t: number, high: Side = "W", eaves?: Partial<Record<Side, number>>): RoofView {
+  const eL = eaves?.[LR[face][0]] ?? eave,
+    eR = eaves?.[LR[face][1]] ?? eave,
+    eF = eaves?.[face] ?? eave;
   const along = face === "S" || face === "N"; // la fachada mira el ancho W
   const s = slope / 100;
   if (type === "plana") {
@@ -67,13 +74,13 @@ function roofView(face: "S" | "N" | "E" | "W", width: number, W: number, L: numb
         return high === "W" ? x : high === "E" ? W - x : high === "S" ? y : L - y;
       };
       const zE = (u: number) => H + s * (span - distOf(u));
-      const p: [number, number][] = [[-eave, zE(-eave)], [width + eave, zE(width + eave)], [width + eave, zE(width + eave) + t], [-eave, zE(-eave) + t]];
+      const p: [number, number][] = [[-eL, zE(-eL)], [width + eR, zE(width + eR)], [width + eR, zE(width + eR) + t], [-eL, zE(-eL) + t]];
       return { wallTop: zE, roof: [p], marks: [H, H + s * span] };
     }
     const top = face === high ? H + s * span : H;
-    const eaveZ = face === high ? top + s * eave : top - s * eave;
+    const eaveZ = face === high ? top + s * eF : top - s * eF;
     const far = face === high ? top : H + s * span;
-    return { wallTop: () => top, roof: [[[-eave, eaveZ], [width + eave, eaveZ], [width + eave, Math.max(eaveZ, far) + t], [-eave, Math.max(eaveZ, far) + t]]], marks: [top] };
+    return { wallTop: () => top, roof: [[[-eL, eaveZ], [width + eR, eaveZ], [width + eR, Math.max(eaveZ, far) + t], [-eL, Math.max(eaveZ, far) + t]]], marks: [top] };
   }
   const ridgeAlongY = L >= W;
   if (type === "dos-aguas") {
@@ -187,6 +194,8 @@ interface Vol {
   type: string;
   high: "S" | "N" | "E" | "W";
   galeria: boolean;
+  /** Aleros por lado (m); el que falte usa `cubierta_alero_m`. */
+  eaves?: Partial<Record<"N" | "S" | "E" | "W", number>>;
 }
 
 function volumes(pr: Props): Vol[] {
@@ -194,7 +203,7 @@ function volumes(pr: Props): Vol[] {
   try {
     const raw = JSON.parse(str(pr, "volumenes", "")) as Partial<Vol>[];
     if (Array.isArray(raw) && raw.length)
-      return raw.map((r) => ({ x0: r.x0 ?? 0, y0: r.y0 ?? 0, x1: r.x1 ?? 1, y1: r.y1 ?? 1, floors: r.floors ?? 1, type: r.galeria ? "plana" : r.type ?? type, high: r.high ?? "W", galeria: !!r.galeria }));
+      return raw.map((r) => ({ x0: r.x0 ?? 0, y0: r.y0 ?? 0, x1: r.x1 ?? 1, y1: r.y1 ?? 1, floors: r.floors ?? 1, type: r.galeria ? "plana" : r.type ?? type, high: r.high ?? "W", galeria: !!r.galeria, ...(r.eaves ? { eaves: r.eaves } : {}) }));
   } catch {
     /* modelo sin volúmenes: una sola barra */
   }
@@ -287,7 +296,7 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
       const vu0 = Math.min(toU(v.x0, v.y0), toU(v.x1, v.y1));
       const vw = along ? v.x1 - v.x0 : v.y1 - v.y0;
       const Hv = v.floors * fh;
-      const rv = roofView(fc.key, vw, v.x1 - v.x0, v.y1 - v.y0, Hv, v.type, v.galeria ? 1 : slope, v.galeria ? 0 : v.type === "plana" ? 0 : eave, v.galeria ? 0.3 : t, v.high);
+      const rv = roofView(fc.key, vw, v.x1 - v.x0, v.y1 - v.y0, Hv, v.type, v.galeria ? 1 : slope, v.galeria ? 0 : v.type === "plana" ? 0 : eave, v.galeria ? 0.3 : t, v.high, v.eaves);
       if (v.galeria) rv.wallTop = () => Hv + 0.35;
       return { v, vu0, vw, Hv, rv };
     });
@@ -535,7 +544,14 @@ export function drawSections(p: Pen, reader: ModelReader, b: SheetBlock): void {
       fill([[X(0), Y(z - (f === 0 ? 0.15 : 0.25))], [X(sec.width), Y(z - (f === 0 ? 0.15 : 0.25))], [X(sec.width), Y(z)], [X(0), Y(z)]], "#3b3f44");
     }
     // Cielos falsos
-    for (let f = 0; f < floors; f++) p.line([[X(0.2), Y(f * fh + ceiling)], [X(sec.width - 0.2), Y(f * fh + ceiling)]], { weight: 0.2, dash: [1.5, 0.8], color: "#6b6f74" });
+    // Cielo inclinado (`cielo_inclinado`): el del último piso sigue la cubierta, 0.12 m bajo su cara inferior.
+    const slopedCeil = pr["cielo_inclinado"] === true && type === "una-agua";
+    for (let f = 0; f < floors; f++) {
+      if (slopedCeil && f === floors - 1) {
+        const us = Array.from({ length: 21 }, (_, k) => 0.2 + ((sec.width - 0.4) * k) / 20);
+        p.line(us.map((u) => [X(u), Y(rv.wallTop(u) - 0.12)] as [number, number]), { weight: 0.2, dash: [1.5, 0.8], color: "#6b6f74" });
+      } else p.line([[X(0.2), Y(f * fh + ceiling)], [X(sec.width - 0.2), Y(f * fh + ceiling)]], { weight: 0.2, dash: [1.5, 0.8], color: "#6b6f74" });
+    }
     // Muros cortados
     for (const w of walls) {
       const z0 = levelOf(reader, w.id)?.elevation ?? 0;

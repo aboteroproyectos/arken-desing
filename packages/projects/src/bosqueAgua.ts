@@ -93,7 +93,9 @@ export function buildBosqueAgua(): BimModel {
         casa_ymax: 12,
         // Cubierta a una agua: borde alto en la fachada 1 (oriente, N+4.50) y cae a la fachada 3 (occidente, N+3.00).
         cubierta_tipo: "una-agua",
-        volumenes: JSON.stringify([{ x0: 0, y0: 0, x1: 15, y1: 12, floors: 1, type: "una-agua", high: "E" }]),
+        volumenes: JSON.stringify([{ x0: 0, y0: 0, x1: 15, y1: 12, floors: 1, type: "una-agua", high: "E", eaves: { S: 0 } }]),
+        // Cielo interior inclinado siguiendo la cubierta (Adolfo).
+        cielo_inclinado: true,
         altura_piso_m: 3.0,
         cubierta_alta_m: 4.5,
         cubierta_pendiente_pct: 10,
@@ -122,6 +124,11 @@ export function buildBosqueAgua(): BimModel {
         parqueadero_ymin: 0,
         parqueadero_ymax: 6.0,
         parqueadero_altura_m: 3.0,
+        // El costado sur es lindero con el lote vecino: sin alero; acceso vehicular por el oriente.
+        parqueadero_alero_sur_m: 0,
+        parqueadero_acceso: "E",
+        parqueadero_acceso_min: 1.5,
+        parqueadero_acceso_max: 6.0,
         red_operador: "Red BT del operador de red · 120/240 V monofásica trifilar",
         medidor: "Medidor bidireccional clase 1, 120/240 V, con DPS tipo 1",
         acometida: "Acometida subterránea 2#3/0 + 1#3/0(N) + 1#4(T) Cu THWN-2 en PVC Ø 3\"",
@@ -129,7 +136,7 @@ export function buildBosqueAgua(): BimModel {
         tablero_TG: "Tablero general 42 ctos., barraje 225 A, cuarto técnico",
         tablero_TR: "Tablero de respaldo 12 ctos., alimentado por el inversor híbrido",
         unifilar_notas:
-          "Inversor híbrido 12 kW 120/240 V: puerto RED desde TG (2P-60 A, 2#6+1#6N+1#10T) y puerto CARGA hacia TR (respaldo con baterías).|Generador FV 13.92 kWp: 3 cadenas de 8 módulos de 580 Wp → caja combinadora CC-DC (fusibles 20 A, DPS DC 600 V, seccionador) → MPPT 1, 2 y 3.|Baterías LiFePO4 48 V, 15.36 kWh, con BMS comunicado al inversor; protección DC 200 A.|Calentadores eléctricos de paso en cada baño y en la cocina, con relé de prioridad: la domótica los deslastra junto con los cargadores EV para no superar la acometida.|Sistema de puesta a tierra único: varilla Cu 5/8\" × 2.40 m, R ≤ 25 Ω (RETIE), equipotencial con estructura metálica, pérgola y marcos FV.|Salida para jacuzzi futuro: 2P-50 A con diferencial 30 mA, dejada en caja IP66 bajo la pérgola.",
+          "Inversor híbrido 12 kW 120/240 V: puerto RED desde TG (2P-60 A, 2#6+1#6N+1#10T) y puerto CARGA hacia TR (respaldo con baterías).|Generador FV 13.92 kWp: 3 cadenas de 8 módulos de 580 Wp → caja combinadora CC-DC (fusibles 20 A, DPS DC 600 V, seccionador) → MPPT 1, 2 y 3.|Baterías LiFePO4 48 V, 15.36 kWh, con BMS comunicado al inversor; protección DC 200 A.|Calentadores eléctricos de paso en cada baño y en la cocina, con relé de prioridad: la domótica los deslastra junto con los cargadores EV para no superar la acometida.|Sistema de puesta a tierra único: varilla Cu 5/8\" × 2.40 m, R ≤ 25 Ω (RETIE), equipotencial con estructura metálica, pérgola y marcos FV.|Jacuzzi empotrado bajo la pérgola: 2P-50 A con diferencial 30 mA, caja IP66 junto al equipo.",
       },
     },
     { id: buildingId, kind: "Building", name: "Casa" },
@@ -190,52 +197,58 @@ export function buildBosqueAgua(): BimModel {
   const F2 = b.wall(fachada, v(X0, Y1), v(X1, Y1), 4.5, { fachada: "N", acabado_ext: "madera" }, "Fachada 2 (norte)");
   const F1 = b.wall(fachada, v(X1, Y1), v(X1, Y0), 4.5, { fachada: "E", acabado_ext: "piedra" }, "Fachada 1 (oriente)");
   const h = 3.0;
-  const Wx5 = b.wall(interior, v(5.0, 2.0), v(5.0, Y1), h, {}, "Muro alcobas – circulación");
+  // Replanteo según el DWG ajustado (25-12-2026): recorridos de puerta en amarillo, anchos dados por el cliente
+  // (alcobas 0.80, alcoba principal 1.00, baños social y alcobas 0.70, alacena 0.70, alcoba y baño de servicio 0.60,
+  // cuarto útil y cuarto técnico 0.70). Todas las hojas abren contra un muro.
+  b.wall(interior, v(4.4, 2.0), v(4.4, 4.8), h, {}, "Muro alcoba principal – vestier");
+  const Wx5 = b.wall(interior, v(5.0, 6.0), v(5.0, Y1), h, {}, "Muro alcobas – circulación");
   b.wall(interior, v(X0, 9.0), v(5.0, 9.0), h, {}, "Muro alcoba 2 – alcoba 3");
-  const Wy6 = b.wall(interior, v(X0, 6.0), v(9.0, 6.0), h, {}, "Muro alcoba 3 – suite principal");
-  const Wy2 = b.wall(humedo, v(X0, 2.0), v(9.0, 2.0), h, {}, "Muro baño principal");
+  b.wall(interior, v(X0, 6.0), v(5.0, 6.0), h, {}, "Muro alcoba 3 – suite principal");
+  const Wsuite = b.wall(interior, v(5.0, 7.2), v(6.3, 7.2), h, {}, "Muro de acceso a la suite principal");
+  b.wall(interior, v(6.3, 6.0), v(9.0, 6.0), h, {}, "Muro baño alcobas – nevera");
+  b.wall(humedo, v(X0, 2.0), v(4.4, 2.0), h, {}, "Muro baño principal – alcoba");
   b.wall(interior, v(7.5, 2.0), v(7.5, 6.0), h, {}, "Muro vestier – alacena");
-  const Wy12 = b.wall(humedo, v(6.89, 1.2), v(8.4, 1.2), h, {}, "Muro sanitario");
-  b.wall(humedo, v(6.89, Y0), v(6.89, 1.2), h);
-  b.wall(humedo, v(8.09, Y0), v(8.09, 1.2), h);
-  b.wall(humedo, v(8.4, 1.2), v(8.4, 2.0), h);
-  const Wsv = b.wall(humedo, v(8.4, 1.21), v(10.1, 1.21), h, {}, "Muro baño de servicio");
-  b.wall(humedo, v(10.1, Y0), v(10.1, 1.7), h);
-  const Was = b.wall(interior, v(10.1, 1.7), v(11.6, 1.7), h, {}, "Muro alcoba de servicio");
-  b.wall(interior, v(11.6, Y0), v(11.6, 1.7), h);
-  b.wall(interior, v(9.0, 2.0), v(9.0, 4.5), h, {}, "Muro alacena – cocina");
-  const Wcoc = b.wall(interior, v(9.0, 2.9), v(13.5, 2.9), h, {}, "Muro cocina – circulación de servicio");
-  const Wx135 = b.wall(humedo, v(13.5, Y0), v(13.5, 6.0), h, {}, "Muro núcleo de servicios");
-  const Wutil = b.wall(interior, v(13.5, 1.61), v(X1, 1.61), h);
+  const Wx69 = b.wall(humedo, v(6.9, Y0), v(6.9, 2.0), h, {}, "Muro baño principal – sanitario y vestier 2");
+  const Wsv = b.wall(humedo, v(6.9, 1.2), v(10.1, 1.2), h, {}, "Muro sanitario y baño de servicio");
+  b.wall(humedo, v(8.1, Y0), v(8.1, 1.2), h);
+  b.wall(humedo, v(10.1, Y0), v(10.1, 1.2), h);
+  const Was = b.wall(interior, v(11.6, Y0), v(11.6, 2.51), h, {}, "Muro alcoba de servicio – ropas");
+  const Wala = b.wall(interior, v(9.0, 1.2), v(9.0, 5.0), h, {}, "Muro vestier 2 – alacena – cocina");
+  b.wall(interior, v(7.5, 3.3), v(9.0, 3.3), h, {}, "Muro vestier 2 – alacena");
+  b.wall(interior, v(7.5, 5.0), v(9.0, 5.0), h, {}, "Muro alacena – nevera");
+  b.wall(interior, v(9.0, 2.51), v(12.5, 2.51), h, {}, "Muro cocina – alcoba de servicio");
+  b.wall(interior, v(12.5, 2.51), v(12.5, 3.31), h);
+  const Wrop = b.wall(interior, v(12.5, 3.31), v(13.5, 3.31), h, {}, "Muro cocina – zona de ropas");
+  b.wall(humedo, v(13.5, Y0), v(13.5, 1.71), h, {}, "Muro ropas – cuarto útil");
+  b.wall(humedo, v(13.5, 2.51), v(13.5, 6.0), h, {}, "Muro núcleo de servicios");
   b.wall(interior, v(13.5, 2.51), v(X1, 2.51), h);
-  b.wall(humedo, v(13.5, 3.51), v(X1, 3.51), h);
+  b.wall(humedo, v(13.5, 4.3), v(X1, 4.3), h, {}, "Muro cuarto técnico – baño social");
   const Wsoc = b.wall(humedo, v(13.5, 6.0), v(X1, 6.0), h, {}, "Muro baño social");
   const Wx63 = b.wall(humedo, v(6.3, 6.0), v(6.3, 10.5), h, {}, "Muro circulación – baño alcobas y oficina");
   b.wall(humedo, v(6.3, 8.0), v(9.0, 8.0), h);
-  b.wall(interior, v(9.0, 6.0), v(9.0, 10.5), h, {}, "Muro TV y chimenea en piedra");
+  b.wall(humedo, v(8.4, 6.0), v(8.4, 8.0), h, {}, "Muro baño alcobas – mueble de linos");
+  b.wall(interior, v(9.0, 8.0), v(9.0, 10.5), h, {}, "Muro TV y chimenea en piedra");
 
   // ─── Puertas ──────────────────────────────────────────────────
-  b.door(F1, v(X1, 6.9), 1.2, v(14, 6.9), v(X1, 6.3), "P-1 Puerta principal pivotante, madera maciza y vidrio, 1.20 × 2.40", { cerradura: "inteligente", principal: true });
-  b.door(F1, v(X1, 2.06), 0.9, v(14.2, 2.06), v(X1, 1.7), "P-2 Puerta de servicio hall–parqueadero, aluminio y vidrio templado");
-  b.door(F1, v(X1, 3.01), 0.8, v(15.6, 3.01), v(X1, 2.65), "P-3 Puerta cuarto técnico, lámina con rejilla de ventilación");
-  b.door(Wx5, v(5.0, 9.5), 0.9, v(4.0, 9.5), v(5.0, 9.1), "P-4 Puerta alcoba 2, madera de roble, 0.90");
-  b.door(Wx5, v(5.0, 8.47), 0.9, v(4.0, 8.47), v(5.0, 8.9), "P-5 Puerta alcoba 3, madera de roble, 0.90");
-  b.door(Wy6, v(5.65, 6.0), 1.0, v(5.65, 5.0), v(5.12, 6.0), "P-6 Puerta suite principal, madera de roble, 1.00");
-  b.door(Wx5, v(5.0, 5.4), 1.0, v(4.0, 5.4), v(5.0, 5.85), "P-7 Puerta alcoba principal, madera de roble, 1.00");
-  b.door(Wy2, v(6.23, 2.0), 0.9, v(6.23, 1.0), v(5.75, 2.0), "P-8 Puerta baño principal, corrediza en roble", { corrediza: true });
-  b.door(Wy12, v(7.5, 1.2), 0.62, v(7.5, 0.6), v(8.3, 1.2), "P-9 Puerta sanitario baño principal, corrediza embutida", { corrediza: true });
-  b.door(Wx63, v(6.3, 6.55), 0.8, v(7.0, 6.55), v(6.3, 6.1), "P-10 Puerta baño alcobas");
-  b.door(Wsoc, v(13.95, 6.0), 0.8, v(13.95, 5.2), v(13.55, 6.0), "P-11 Puerta baño social");
-  b.door(Wsv, v(9.7, 1.21), 0.7, v(9.7, 1.6), v(10.05, 1.21), "P-12 Puerta baño de servicio");
-  b.door(Was, v(10.6, 1.7), 0.8, v(10.6, 1.0), v(10.2, 1.7), "P-13 Puerta alcoba de servicio");
-  b.door(Wx135, v(13.5, 2.06), 0.8, v(14.2, 2.06), v(13.5, 2.45), "P-14 Puerta ropas–hall de servicio");
-  b.door(Wutil, v(13.95, 1.61), 0.7, v(13.95, 1.0), v(13.6, 1.61), "P-15 Puerta cuarto útil");
-  b.door(Wcoc, v(9.55, 2.9), 0.9, v(9.55, 2.3), v(9.1, 2.9), "P-16 Puerta cocina–circulación de servicio");
+  b.door(F1, v(X1, 10.9), 1.2, v(14, 10.9), v(X1, 11.5), "P-1 Puerta principal pivotante, madera maciza y vidrio, 1.20 × 2.40", { cerradura: "inteligente", principal: true });
+  b.door(F1, v(X1, 2.085), 0.7, v(14.2, 2.085), v(X1, 2.43), "P-2 Puerta cuarto útil (entrada de servicio desde el parqueadero), 0.70");
+  b.door(F1, v(X1, 2.935), 0.7, v(15.8, 2.935), v(X1, 2.59), "P-3 Puerta cuarto técnico, lámina con rejilla de ventilación, abre hacia afuera, 0.70");
+  b.door(Wx5, v(5.0, 9.55), 0.8, v(4.0, 9.55), v(5.0, 9.15), "P-4 Puerta alcoba 2, madera de roble, 0.80");
+  b.door(Wx5, v(5.0, 8.45), 0.8, v(4.0, 8.45), v(5.0, 8.85), "P-5 Puerta alcoba 3, madera de roble, 0.80");
+  b.door(Wsuite, v(5.725, 7.2), 1.0, v(5.725, 6.2), v(6.225, 7.2), "P-6 Puerta suite principal, madera de roble, 1.00");
+  b.door(Wx69, v(6.9, 0.75), 0.7, v(7.6, 0.75), v(6.9, 1.1), "P-7 Puerta sanitario baño principal, 0.70");
+  b.door(Wx69, v(6.9, 1.625), 0.65, v(7.6, 1.625), v(6.9, 1.28), "P-8 Puerta baño principal – vestier 2, 0.65");
+  b.door(Wx63, v(6.3, 7.575), 0.7, v(7.0, 7.575), v(6.3, 7.925), "P-9 Puerta baño alcobas, 0.70");
+  b.door(Wala, v(9.0, 4.575), 0.7, v(8.3, 4.575), v(9.0, 4.925), "P-10 Puerta alacena, 0.70");
+  b.door(Wsoc, v(13.925, 6.0), 0.7, v(13.925, 5.3), v(13.575, 6.0), "P-11 Puerta baño social, 0.70");
+  b.door(Wsv, v(9.725, 1.2), 0.6, v(9.725, 0.6), v(10.025, 1.2), "P-12 Puerta baño de servicio, 0.60");
+  b.door(Was, v(11.6, 2.135), 0.6, v(11.0, 2.135), v(11.6, 2.435), "P-13 Puerta alcoba de servicio, 0.60");
+  b.door(Wrop, v(13.0, 3.31), 0.8, v(13.0, 2.6), v(13.425, 3.31), "P-14 Puerta cocina – zona de ropas, 0.80");
 
   // ─── Ventanería: vidrio de piso a techo en las fachadas 1, 2 y 3; fachada 4 cerrada ─────
   const glass = "Ventanería en aluminio arquitectónico negro mate, vidrio laminado 6+6 mm con control solar";
-  b.window(F1, v(X1, 7.85), 0.55, 0, 2.9, "V-1 Paño fijo junto a la puerta principal", { operacion: "fixed", descripcion: glass });
-  b.window(F1, v(X1, 9.95), 3.6, 0, 3.2, "V-2 Ventanal comedor y sala piso-techo, corredizo", { descripcion: glass });
+  b.window(F1, v(X1, 11.75), 0.3, 0, 2.9, "V-1 Paño fijo junto a la puerta principal", { operacion: "fixed", descripcion: glass });
+  b.window(F1, v(X1, 8.1), 3.9, 0, 3.2, "V-2 Ventanal comedor y sala piso-techo, corredizo", { descripcion: glass });
   b.window(F2, v(2.45, Y1), 3.7, 0, 2.7, "V-3 Ventanal alcoba 2 corredizo a la pérgola", { descripcion: glass });
   b.window(F2, v(7.05, Y1), 3.3, 0, 2.9, "V-4 Ventanal hall y oficina piso-techo", { operacion: "fixed", descripcion: glass });
   b.window(F2, v(11.95, Y1), 5.2, 0, 3.2, "V-5 Ventanal sala corredizo a la pérgola", { descripcion: glass });
@@ -251,88 +264,99 @@ export function buildBosqueAgua(): BimModel {
   const servicio = "Porcelanato 60×60";
   const i0 = 0.15, i1x = 15 - 0.15, i1y = 12 - 0.15;
   b.space("1.01", "Sala", rect(9.075, 8.2, i1x, i1y), { piso: social, lux_objetivo: 200, etiqueta_x: 11.3, etiqueta_y: 9.4 });
-  b.space("1.02", "Comedor", rect(9.075, 6.0, i1x, 8.2), { piso: social, lux_objetivo: 200, etiqueta_x: 13.6, etiqueta_y: 7.2 });
-  b.space("1.03", "Cocina", rect(9.075, 2.975, 13.425, 6.0), { piso: social, lux_objetivo: 300, etiqueta_x: 12.0, etiqueta_y: 3.98 });
-  b.space("1.04", "Alacena", rect(7.575, 2.075, 8.925, 5.925), { piso: social, lux_objetivo: 200, etiqueta_x: 8.45, etiqueta_y: 4.0, etiqueta_rot: true });
-  b.space("1.05", "Hall y circulación", [v(5.075, 6.075), v(6.225, 6.075), v(6.225, 10.5), v(8.925, 10.5), v(8.925, 10.5), v(9.075, 10.5), v(9.075, i1y), v(5.075, i1y)], { piso: social, lux_objetivo: 150, etiqueta_x: 5.7, etiqueta_y: 8.6, etiqueta_rot: true });
+  b.space("1.02", "Comedor", [v(9.075, 6.0), v(i1x, 6.0), v(i1x, 8.2), v(9.075, 8.2), v(9.075, 7.925), v(8.475, 7.925), v(8.475, 6.075), v(9.075, 6.075)], { piso: social, lux_objetivo: 200, etiqueta_x: 13.6, etiqueta_y: 7.2 });
+  b.space("1.03", "Cocina", [v(9.075, 2.585), v(12.425, 2.585), v(12.425, 3.385), v(13.425, 3.385), v(13.425, 6.0), v(9.075, 6.0), v(9.075, 5.925), v(7.575, 5.925), v(7.575, 5.075), v(9.075, 5.075)], { piso: social, lux_objetivo: 300, etiqueta_x: 12.3, etiqueta_y: 3.9 });
+  b.space("1.04", "Alacena", rect(7.575, 3.375, 8.925, 4.925), { piso: social, lux_objetivo: 200, etiqueta_x: 8.2, etiqueta_y: 4.15, etiqueta_rot: true });
+  b.space("1.05", "Hall y circulación", [v(5.075, 7.275), v(6.225, 7.275), v(6.225, 10.5), v(8.925, 10.5), v(9.075, 10.5), v(9.075, i1y), v(5.075, i1y)], { piso: social, lux_objetivo: 150, etiqueta_x: 5.7, etiqueta_y: 9.0, etiqueta_rot: true });
   b.space("1.06", "Oficina", rect(6.375, 8.075, 8.925, 10.5), { piso: madera, lux_objetivo: 500, etiqueta_x: 7.65, etiqueta_y: 9.7 });
-  b.space("1.07", "Baño alcobas", rect(6.375, 6.075, 8.925, 7.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.65, etiqueta_y: 7.15 });
+  b.space("1.07", "Baño alcobas", rect(6.375, 6.075, 8.325, 7.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.3, etiqueta_y: 7.0 });
   b.space("1.08", "Alcoba 2", rect(i0, 9.075, 4.925, i1y), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 11.45 });
   b.space("1.09", "Alcoba 3", rect(i0, 6.075, 4.925, 8.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 8.4 });
-  b.space("1.10", "Alcoba principal", rect(i0, 2.075, 4.925, 5.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.4, etiqueta_y: 5.3 });
-  b.space("1.11", "Vestier principal", rect(5.075, 2.075, 7.425, 5.925), { piso: madera, lux_objetivo: 300, etiqueta_x: 6.3, etiqueta_y: 3.7, etiqueta_rot: true });
-  b.space("1.12", "Baño principal", [v(i0, i0), v(6.815, i0), v(6.815, 1.275), v(8.325, 1.275), v(8.325, 1.925), v(i0, 1.925)], { piso: bano, lux_objetivo: 250, etiqueta_x: 4.4, etiqueta_y: 1.45 });
-  b.space("1.13", "WC suite", rect(6.965, i0, 8.015, 1.125), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.85, etiqueta_y: 0.62, etiqueta_rot: true });
-  b.space("1.14", "Baño social", rect(13.575, 3.585, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 14.21, etiqueta_y: 5.3 });
-  b.space("1.15", "Cto. técnico", rect(13.575, 2.585, i1x, 3.435), { piso: servicio, lux_objetivo: 300, etiqueta_x: 14.2, etiqueta_y: 3.25 });
-  b.space("1.16", "Hall serv.", rect(13.575, 1.685, i1x, 2.435), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 2.3 });
-  b.space("1.17", "Cto. útil", rect(13.575, i0, i1x, 1.535), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 1.2 });
-  b.space("1.18", "Zona de ropas", rect(11.675, i0, 13.425, 2.825), { piso: servicio, lux_objetivo: 300, etiqueta_x: 12.55, etiqueta_y: 2.4 });
-  b.space("1.19", "Alc. servicio", rect(10.175, i0, 11.525, 1.625), { piso: servicio, lux_objetivo: 150, etiqueta_x: 10.85, etiqueta_y: 1.5 });
-  b.space("1.20", "B. servicio", rect(8.165, i0, 10.025, 1.135), { piso: servicio, lux_objetivo: 200, etiqueta_x: 9.25, etiqueta_y: 0.98 });
-  b.space("1.21", "Circulación de servicio", [v(8.475, 1.285), v(10.025, 1.285), v(10.025, 1.775), v(11.675, 1.775), v(11.675, 2.825), v(9.075, 2.825), v(9.075, 2.075), v(8.475, 2.075)], { piso: servicio, lux_objetivo: 150, etiqueta_x: 10.4, etiqueta_y: 2.45 });
+  b.space("1.10", "Alcoba principal", rect(i0, 2.075, 4.325, 5.925), { piso: madera, lux_objetivo: 150, etiqueta_x: 2.2, etiqueta_y: 5.3 });
+  b.space("1.11", "Vestier principal", [v(4.475, 2.0), v(6.825, 2.0), v(6.825, 2.075), v(7.425, 2.075), v(7.425, 5.925), v(6.225, 5.925), v(6.225, 7.125), v(5.075, 7.125), v(5.075, 5.925), v(4.325, 5.925), v(4.325, 4.875), v(4.475, 4.875)], { piso: madera, lux_objetivo: 300, etiqueta_x: 5.95, etiqueta_y: 4.9 });
+  b.space("1.12", "Baño principal", [v(i0, i0), v(6.825, i0), v(6.825, 2.0), v(4.475, 2.0), v(4.475, 1.925), v(i0, 1.925)], { piso: bano, lux_objetivo: 250, etiqueta_x: 3.5, etiqueta_y: 1.45 });
+  b.space("1.13", "WC suite", rect(6.975, i0, 8.025, 1.125), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.5, etiqueta_y: 0.85 });
+  b.space("1.14", "Vestier 2", [v(6.975, 1.275), v(8.925, 1.275), v(8.925, 3.225), v(7.575, 3.225), v(7.575, 2.0), v(6.975, 2.0)], { piso: madera, lux_objetivo: 300, etiqueta_x: 8.05, etiqueta_y: 2.4, etiqueta_rot: true });
+  b.space("1.15", "Baño social", rect(13.575, 4.375, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 14.05, etiqueta_y: 5.0 });
+  b.space("1.16", "Cto. técnico", rect(13.575, 2.585, i1x, 4.225), { piso: servicio, lux_objetivo: 300, etiqueta_x: 14.2, etiqueta_y: 3.85 });
+  b.space("1.17", "Cto. útil", rect(13.575, i0, i1x, 2.435), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 1.4 });
+  b.space("1.18", "Zona de ropas", [v(11.675, i0), v(13.425, i0), v(13.425, 3.235), v(12.575, 3.235), v(12.575, 2.435), v(11.675, 2.435)], { piso: servicio, lux_objetivo: 300, etiqueta_x: 12.55, etiqueta_y: 1.6 });
+  b.space("1.19", "Alc. servicio", [v(10.175, i0), v(11.525, i0), v(11.525, 2.435), v(9.075, 2.435), v(9.075, 1.275), v(10.175, 1.275)], { piso: servicio, lux_objetivo: 150, etiqueta_x: 10.3, etiqueta_y: 2.1 });
+  b.space("1.20", "B. servicio", rect(8.175, i0, 10.025, 1.125), { piso: servicio, lux_objetivo: 200, etiqueta_x: 9.1, etiqueta_y: 0.95 });
   b.space("2.01", "Parqueadero cubierto", rect(15.0, 0, 21.0, 6.0), { piso: "Adoquín de concreto sobre base granular", exterior: true, etiqueta_x: 18.0, etiqueta_y: 3.0 });
-  b.space("2.02", "Terraza bajo pérgola", rect(0, 12.0, 15.0, 16.0), { piso: "Deck en madera teca inmunizada", exterior: true, etiqueta_x: 7.5, etiqueta_y: 15.3 });
+  b.space("2.02", "Terraza bajo pérgola", [v(0, 12.0), v(15.0, 12.0), v(15.0, 16.0), v(14.0, 16.0), v(14.0, 13.6), v(11.6, 13.6), v(11.6, 16.0), v(0, 16.0)], { piso: "Deck en madera teca inmunizada", exterior: true, etiqueta_x: 7.5, etiqueta_y: 15.3 });
 
   // ─── Mobiliario y aparatos (planta amoblada) ─────────────────
   const A = (sym: string, at: Vec2, rot: number, props: Props = {}, name?: string) => b.device("ARQ", sym, at, 0, props, name ? { rot, name } : { rot });
   // Alcobas 2 y 3 con clóset
   A("cama", v(2.4, 9.075), 0, { ancho_m: 1.6, largo_m: 2.0 });
-  A("mueble", v(4.925, 10.95), R_E, { ancho_m: 1.8, fondo_m: 0.55, tipo: "closet" }, "Clóset alcoba 2");
-  A("cama", v(2.3, 6.075), 0, { ancho_m: 1.6, largo_m: 2.0 });
+  A("mueble", v(4.925, 11.0), R_E, { ancho_m: 1.85, fondo_m: 0.55, tipo: "closet" }, "Clóset alcoba 2");
+  A("cama", v(2.2, 6.075), 0, { ancho_m: 1.6, largo_m: 2.0 });
   A("mueble", v(4.925, 7.0), R_E, { ancho_m: 1.85, fondo_m: 0.55, tipo: "closet" }, "Clóset alcoba 3");
-  // Suite principal: alcoba, vestier y baño con mesón de dos lavamanos y mueble de maquillaje
-  A("cama", v(2.4, 2.075), 0, { ancho_m: 2.0, largo_m: 2.1 });
-  A("mueble", v(2.4, 5.925), R_N, { ancho_m: 1.8, fondo_m: 0.4, rotulo: "TV" });
+  // Suite principal: alcoba, vestier con dos clósets enfrentados y sillón, baño abierto al vestier
+  A("cama", v(2.2, 2.075), 0, { ancho_m: 2.0, largo_m: 2.1 });
+  A("mueble", v(2.2, 5.925), R_N, { ancho_m: 1.8, fondo_m: 0.4, rotulo: "TV" });
   A("sofa", v(0.8, 4.9), R_W, { ancho_m: 1.4, fondo_m: 0.8 }, "Sillón de lectura");
-  A("mueble", v(5.075, 3.42), R_W, { ancho_m: 2.65, fondo_m: 0.55, tipo: "closet" }, "Vestier Ana");
-  A("mueble", v(7.425, 4.0), R_E, { ancho_m: 3.8, fondo_m: 0.55, tipo: "closet" }, "Vestier Ana (zapatos y accesorios)");
-  A("mueble", v(8.325, 1.6), R_E, { ancho_m: 0.64, fondo_m: 0.55, tipo: "closet" }, "Vestier Camilo");
+  A("mueble", v(4.475, 3.4), R_W, { ancho_m: 2.65, fondo_m: 0.55, tipo: "closet" }, "Clóset vestier principal (oriente)");
+  A("mueble", v(7.425, 4.0), R_E, { ancho_m: 3.85, fondo_m: 0.55, tipo: "closet" }, "Clóset vestier principal (occidente)");
+  A("sofa", v(5.95, 3.0), 0, { ancho_m: 0.6, fondo_m: 1.2 }, "Sillón del vestier");
+  A("mueble", v(8.925, 2.25), R_E, { ancho_m: 1.9, fondo_m: 0.55, tipo: "closet" }, "Clóset vestier 2");
   A("banera", v(i0, 1.04), R_W, { ancho_m: 1.7, fondo_m: 0.8 }, "Bañera exenta");
-  A("ducha", v(1.8, i0), 0, { ancho_m: 1.4, fondo_m: 1.5 }, "Ducha lluvia con mampara");
-  A("lavamanos", v(3.55, i0), 0, { ancho_m: 2.1, pocetas: 2 }, "Mesón largo con dos lavamanos");
-  A("mueble", v(5.75, i0), 0, { ancho_m: 1.6, fondo_m: 0.5, rotulo: "MAQUILLAJE" }, "Mueble de maquillaje con espejo iluminado");
-  A("wc", v(7.49, i0), 0);
-  // Baño alcobas
-  // Puerta contra el muro sur; ducha al fondo izquierdo, sanitario fuera del eje de la puerta, lavamanos con espejo al frente
-  A("ducha", v(6.975, 7.925), R_N, { ancho_m: 1.2, fondo_m: 0.9 }, "Ducha con mampara");
-  A("lavamanos", v(8.04, 7.925), R_N, { ancho_m: 0.75 }, "Mueble lavamanos suspendido");
-  A("wc", v(7.55, 6.075), 0, {}, "Sanitario suspendido");
-  A("mueble", v(8.925, 6.725), R_E, { ancho_m: 1.3, fondo_m: 0.5, tipo: "alto", rotulo: "LINOS" }, "Mueble de linos");
+  A("ducha", v(1.75, i0), 0, { ancho_m: 1.3, fondo_m: 1.5 }, "Ducha lluvia con mampara");
+  A("lavamanos", v(3.5, i0), 0, { ancho_m: 2.0, pocetas: 2 }, "Mesón largo con dos lavamanos");
+  A("mueble", v(5.2, i0), 0, { ancho_m: 1.4, fondo_m: 0.6, rotulo: "MAQUILLAJE" }, "Mueble de maquillaje");
+  A("mueble", v(6.36, i0), 0, { ancho_m: 0.9, fondo_m: 0.4, tipo: "alto", rotulo: "ESPEJO" }, "Mueble con espejo iluminado");
+  A("wc", v(7.72, i0), 0, {}, "Sanitario suspendido");
+  // Baño alcobas: puerta contra el muro norte; sanitario y lavamanos en el muro sur, ducha al fondo oriente
+  A("ducha", v(7.775, 7.925), R_N, { ancho_m: 1.1, fondo_m: 0.9 }, "Ducha con mampara");
+  A("lavamanos", v(7.85, 6.075), 0, { ancho_m: 0.75 }, "Mueble lavamanos suspendido");
+  A("wc", v(6.9, 6.075), 0, {}, "Sanitario suspendido");
+  A("mueble", v(8.475, 7.0), R_W, { ancho_m: 1.85, fondo_m: 0.45, tipo: "alto", rotulo: "LINOS" }, "Mueble de linos");
   // Oficina abierta hacia la fachada 2
   A("mueble", v(7.65, 8.075), 0, { ancho_m: 1.8, fondo_m: 0.7, rotulo: "ESCRITORIO" });
   A("mueble", v(6.375, 9.3), R_W, { ancho_m: 2.2, fondo_m: 0.35, tipo: "alto", rotulo: "BIBLIOTECA" });
-  // Sala y comedor
+  // Sala y comedor (la puerta principal entra por la sala desde la fachada 1)
   A("mueble", v(9.075, 9.35), R_W, { ancho_m: 2.4, fondo_m: 0.45, rotulo: "TV · CHIMENEA" }, "Muro de TV con chimenea en piedra");
-  A("sofa", v(13.7, 9.6), R_E, { ancho_m: 3.0, fondo_m: 1.0 }, "Sofá principal");
-  A("sofa", v(11.4, i1y - 0.25), R_N, { ancho_m: 2.0, fondo_m: 0.9 }, "Sofá secundario");
+  A("sofa", v(13.0, 9.4), R_E, { ancho_m: 2.6, fondo_m: 1.0 }, "Sofá principal");
+  A("sofa", v(11.3, i1y - 0.25), R_N, { ancho_m: 2.0, fondo_m: 0.9 }, "Sofá secundario");
   A("mesa", v(11.6, 6.55), 0, { ancho_m: 2.6, fondo_m: 1.05, sillas_lado: 4 }, "Mesa de comedor 8 puestos");
-  // Cocina con isla (cubierta de cocción a gas en la isla)
-  A("mueble", v(11.275, 2.975), 0, { ancho_m: 2.45, fondo_m: 0.62, rotulo: "COCINA" }, "Mesón de cocina con alacenas altas");
-  A("lavaplatos", v(11.0, 2.975), 0, { ancho_m: 0.9 });
-  A("electrodomestico", v(12.95, 2.975), 0, { ancho_m: 0.9, fondo_m: 0.7, rotulo: "NEV" }, "Nevecón");
+  // Cocina: mesón con lavaplatos en el muro sur, isla con cubierta a gas, nevera en nicho y torre de hornos
+  A("mueble", v(10.75, 2.585), 0, { ancho_m: 3.35, fondo_m: 0.62, rotulo: "COCINA" }, "Mesón de cocina con alacenas altas");
+  A("lavaplatos", v(10.9, 2.585), 0, { ancho_m: 0.9 });
+  A("electrodomestico", v(7.575, 5.5), R_W, { ancho_m: 0.9, fondo_m: 0.75, rotulo: "NEV" }, "Nevecón en nicho");
   A("mueble", v(11.25, 4.35), 0, { ancho_m: 2.5, fondo_m: 1.2, rotulo: "ISLA" }, "Isla de cocina");
-  A("estufa", v(11.25, 4.45), 0);
-  A("mueble", v(7.575, 4.0), R_W, { ancho_m: 3.8, fondo_m: 0.45, tipo: "alto", rotulo: "ALACENA" });
-  A("mueble", v(9.075, 3.75), R_W, { ancho_m: 1.2, fondo_m: 0.65, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
+  A("estufa", v(11.29, 4.45), 0);
+  A("mueble", v(7.575, 4.15), R_W, { ancho_m: 1.5, fondo_m: 0.45, tipo: "alto", rotulo: "ALACENA" });
+  A("mueble", v(8.925, 3.75), R_E, { ancho_m: 0.8, fondo_m: 0.45, tipo: "alto", rotulo: "" }, "Estantería alacena");
+  A("mueble", v(9.075, 3.75), R_W, { ancho_m: 0.8, fondo_m: 0.65, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
   // Servicios
-  // Baño social: sanitario al fondo, fuera de la vista desde la puerta; mueble lavamanos con espejo en el muro oriente
-  A("wc", v(14.25, 3.585), 0, {}, "Sanitario suspendido");
-  A("lavamanos", v(i1x, 4.9), R_E, { ancho_m: 0.8 }, "Mueble lavamanos en piedra");
-  A("wc", v(8.6, i0), 0);
-  A("lavamanos", v(9.1, i0), 0, { ancho_m: 0.5 });
-  A("ducha", v(9.6, i0), 0, { ancho_m: 0.8, fondo_m: 0.9 });
-  A("sofa", v(10.85, i0), 0, { ancho_m: 1.3, fondo_m: 0.8 }, "Sofá cama alcoba de servicio");
+  // Baño social: lavamanos junto a la puerta y sanitario al fondo, ambos en el muro oriente
+  A("wc", v(i1x, 4.75), R_E, {}, "Sanitario suspendido");
+  A("lavamanos", v(i1x, 5.45), R_E, { ancho_m: 0.8 }, "Mueble lavamanos en piedra");
+  A("ducha", v(8.53, i0), 0, { ancho_m: 0.7, fondo_m: 0.95 });
+  A("wc", v(9.22, i0), 0);
+  A("lavamanos", v(9.8, i0), 0, { ancho_m: 0.45 });
+  A("cama", v(10.625, i0), 0, { ancho_m: 0.9, largo_m: 1.85 }, "Cama sencilla alcoba de servicio");
+  A("mueble", v(9.55, 2.435), R_N, { ancho_m: 0.9, fondo_m: 0.55, tipo: "closet" }, "Clóset alcoba de servicio");
   A("electrodomestico", v(12.0, i0), 0, { ancho_m: 0.6, fondo_m: 0.6, rotulo: "LAV", tipo: "redondo" });
   A("electrodomestico", v(12.65, i0), 0, { ancho_m: 0.6, fondo_m: 0.6, rotulo: "SEC", tipo: "redondo" });
   A("lavaplatos", v(13.425, 0.85), R_E, { ancho_m: 0.6 }, "Lavadero");
   A("mueble", v(14.2, i0), 0, { ancho_m: 1.2, fondo_m: 0.45, tipo: "alto", rotulo: "" }, "Estantería cuarto útil");
   A("carro", v(18.0, 1.5), 0);
   A("carro", v(18.0, 4.5), 0);
+  b.space("2.03", "Sala exterior con fogata", rect(-6.0, 12.6, -0.6, 18.4), { piso: "Piedra laja gris sobre placa", exterior: true, etiqueta_x: -3.3, etiqueta_y: 18.0 });
   // Terraza bajo la pérgola
   A("mesa", v(4.0, 13.4), 0, { ancho_m: 2.2, fondo_m: 1.0, sillas_lado: 3 }, "Comedor exterior");
   A("sofa", v(9.0, 15.7), R_N, { ancho_m: 2.4, fondo_m: 0.9 }, "Sala exterior");
   A("mueble", v(0.9, 15.95), R_N, { ancho_m: 1.6, fondo_m: 0.6, rotulo: "BBQ" }, "Barra BBQ a gas");
+  A("jacuzzi", v(12.8, 13.6), 0, { ancho_m: 2.4, fondo_m: 2.4 }, "Jacuzzi empotrado 6 puestos");
+  // Sala exterior en la esquina noroccidental: fogata a gas al centro, sofás y sillones en teca y tela exterior
+  A("fogata", v(-3.4, 14.9), 0, { ancho_m: 1.2 }, "Chimenea-fogata a gas");
+  A("sofa", v(-3.4, 13.2), 0, { ancho_m: 2.6, fondo_m: 0.9, mesa_centro: 0 }, "Sofá exterior sur");
+  A("sofa", v(-3.4, 17.8), PI, { ancho_m: 2.6, fondo_m: 0.9, mesa_centro: 0 }, "Sofá exterior norte");
+  A("sillon", v(-1.2, 15.0), PI / 2, { ancho_m: 0.85, fondo_m: 0.85 }, "Sillón exterior 1");
+  A("sillon", v(-1.2, 16.0), PI / 2, { ancho_m: 0.85, fondo_m: 0.85 }, "Sillón exterior 2");
+  A("sillon", v(-5.6, 15.5), -PI / 2, { ancho_m: 0.85, fondo_m: 0.85 }, "Sillón exterior 3");
 
   // ─── Estructura metálica: ejes, columnas y zapatas 1.00 × 1.00 ─────
   const xs: [string, number][] = [["1", X0], ["2", 5.0], ["3", 9.0], ["4", X1], ["5", 20.9]];
@@ -363,20 +387,25 @@ export function buildBosqueAgua(): BimModel {
   b.note("EST", "text", [v(7.5, 16.55)], "COLUMNAS DE PÉRGOLA HSS 120×120×5 SOBRE Z-1", { align: "center" }, 1.8);
 
   // ─── Exteriores, pérgola y cubierta proyectada ───────────────
-  b.note("ARQ", "dashed", [v(-1.2, -1.2), v(16.2, -1.2), v(16.2, 13.2), v(-1.2, 13.2), v(-1.2, -1.2)], undefined, { descripcion: "Proyección de cubierta" });
-  b.note("ARQ", "text", [v(3.0, -1.0)], "PROYECCIÓN DE CUBIERTA (ALERO 1.20 m)", {}, 1.8);
-  b.note("ARQ", "dashed", rect(15.0, -0.3, 21.3, 6.3), undefined, { descripcion: "Cubierta del parqueadero" });
+  b.note("ARQ", "dashed", [v(-1.2, 0), v(16.2, 0), v(16.2, 13.2), v(-1.2, 13.2), v(-1.2, 0)], undefined, { descripcion: "Proyección de cubierta" });
+  b.note("ARQ", "text", [v(16.6, 13.0)], "PROYECCIÓN DE CUBIERTA (ALERO 1.20 m; SIN ALERO SOBRE EL LINDERO SUR)", {}, 1.6);
+  b.note("ARQ", "dashed", rect(15.0, 0, 21.3, 6.3), undefined, { descripcion: "Cubierta del parqueadero" });
+  // Lindero del lote (el costado sur coincide con la fachada 4 y es lindero con el lote vecino)
+  b.note("ARQ", "dashed", [v(-6.49, 0), v(23.0, 0), v(23.0, 19.0), v(-6.49, 19.0), v(-6.49, 0)], undefined, { descripcion: "Lindero del lote", weight: 0.5 });
+  b.note("ARQ", "text", [v(7.5, -0.6)], "LINDERO SUR CON LOTE VECINO (FACHADA 4 SOBRE EL LINDERO)", { align: "center", bold: true }, 1.8);
   b.note("ARQ", "outline", rect(0, 12.0, 15.0, 16.0), undefined, { descripcion: "Pérgola en acero y madera" });
   for (let x = 0.45; x < 15; x += 0.45) b.note("ARQ", "line", [v(x, 12.0), v(x, 16.0)], undefined, { weight: 0.09 });
   b.note("ARQ", "text", [v(7.5, 16.45)], "PÉRGOLA 15.00 × 4.00 m: VIGAS HSS 200×100, LISTONES EN MADERA TECA 50×150 c/0.45", { align: "center", bold: true }, 1.8);
-  b.note("ARQ", "outline", rect(11.6, 13.0, 14.0, 15.4), undefined, { descripcion: "Futuro jacuzzi" });
-  b.note("ARQ", "text", [v(12.8, 14.35)], "FUTURO JACUZZI", { align: "center", bold: true }, 1.8);
-  b.note("ARQ", "text", [v(12.8, 13.9)], "2.40 × 2.40 (SALIDAS DEJADAS)", { align: "center" }, 1.5);
-  b.note("ARQ", "outline", rect(16.4, -6.0, 19.6, 0), undefined, { descripcion: "Sendero de acceso en piedra" });
-  b.note("ARQ", "text", [v(18.0, -0.55)], "ACCESO VEHICULAR ↑", { align: "center" }, 2);
-  b.note("ARQ", "outline", rect(15.2, 6.4, 15.9, 7.9), undefined, { descripcion: "Sendero de acceso en piedra" });
-  b.note("ARQ", "outline", rect(21.4, -2.6, 24.4, -1.8), undefined, { descripcion: "Murete de medidores" });
-  b.note("ARQ", "text", [v(22.9, -3.0)], "MURETE DE MEDIDORES (ENERGÍA · GAS · AGUA)", { align: "center" }, 1.6);
+  b.note("ARQ", "outline", rect(11.6, 13.6, 14.0, 16.0), undefined, { descripcion: "Jacuzzi empotrado" });
+  b.note("ARQ", "text", [v(12.8, 14.95)], "JACUZZI EMPOTRADO", { align: "center", bold: true }, 1.8);
+  b.note("ARQ", "text", [v(12.8, 14.5)], "2.40 × 2.40 · 6 PUESTOS · BORDE EN PIEDRA", { align: "center" }, 1.4);
+  b.note("ARQ", "outline", rect(21.0, 1.5, 23.0, 6.0), undefined, { descripcion: "Acceso vehicular en adoquín" });
+  b.note("ARQ", "text", [v(23.6, 3.75)], "ACCESO VEHICULAR", { align: "center", rot: PI / 2, bold: true }, 2);
+  b.note("ARQ", "outline", rect(15.15, 10.4, 23.0, 11.4), undefined, { descripcion: "Sendero de acceso en piedra" });
+  b.note("ARQ", "text", [v(19.5, 11.8)], "ACCESO PEATONAL", { align: "center", bold: true }, 2);
+  b.note("ARQ", "outline", rect(22.2, 7.0, 23.0, 9.6), undefined, { descripcion: "Murete de medidores" });
+  b.note("ARQ", "text", [v(21.8, 8.3)], "MURETE DE MEDIDORES (ENERGÍA · GAS · AGUA)", { align: "center", rot: PI / 2 }, 1.4);
+  b.note("ARQ", "text", [v(-3.3, 12.2)], "SALA EXTERIOR CON FOGATA A GAS", { align: "center", bold: true }, 1.8);
   b.note("ARQ", "text", [v(10.2, 8.45)], "NPT ±0.00", { align: "center" }, 1.6);
   b.note("ARQ", "text", [v(18.0, 5.6)], "NPT −0.15", { align: "center" }, 1.8);
   b.note("ARQ", "text", [v(7.5, 12.5)], "NPT −0.05", { align: "center" }, 1.6);
@@ -393,10 +422,10 @@ export function buildBosqueAgua(): BimModel {
     for (let k = 0; k + 1 < pts.length; k++) b.dim(vertical ? v(fixed, pts[k]!) : v(pts[k]!, fixed), vertical ? v(fixed, pts[k + 1]!) : v(pts[k + 1]!, fixed), offset);
   };
   chainDims([X0, 5.0, 9.0, X1], Y0, -3.6, false);
-  chainDims([X0, 5.0, 6.89, 8.09, 10.1, 11.6, 13.5, X1], Y0, -2.8, false);
+  chainDims([X0, 4.4, 6.9, 8.1, 10.1, 11.6, 13.5, X1], Y0, -2.8, false);
   chainDims([X0, 5.0, 6.3, 9.0, X1], Y1, 5.4, false);
   chainDims([Y0, 2.0, 6.0, 9.0, Y1], X0, 5.6, true);
-  chainDims([Y0, 1.61, 2.51, 3.51, 6.0, Y1], X1, -2.6, true);
+  chainDims([Y0, 2.51, 4.3, 6.0, Y1], X1, -2.6, true);
 
   // ─── ELÉCTRICA: circuitos ────────────────────────────────────
   const C = (number: string, panel: string, description: string, voltage: 120 | 240, phase: "A" | "B" | "AB", breakerA: number, conductorAwg: string, conduit: string, tipo: string, extra: { continuous?: boolean; extraLoadVA?: number } = {}) =>
@@ -427,16 +456,16 @@ export function buildBosqueAgua(): BimModel {
   C("C24", "TG", "Calentador eléctrico de paso cocina 5.5 kW", 240, "AB", 30, "10", "PVC 3/4\"", "fijo", { continuous: true });
   C("C25", "TG", "Cortinas motorizadas y chimenea (encendido)", 120, "B", 20, "12", "PVC 3/4\"", "fijo");
   C("C26", "TG", "Inversor híbrido 12 kW (puerto red) → TR", 240, "AB", 60, "6", "PVC 1-1/4\"", "inversor");
-  C("C27", "TG", "Salida jacuzzi futuro (bomba y calefactor) 7.5 kW", 240, "AB", 50, "6", "PVC 1\"", "fijo", { continuous: true });
+  C("C27", "TG", "Jacuzzi empotrado (bomba, blower y calefactor) 7.5 kW", 240, "AB", 50, "6", "PVC 1\"", "fijo", { continuous: true });
   C("C28", "TG", "Reserva equipada", 120, "A", 20, "12", "—", "reserva");
   C("C29", "TG", "Reserva equipada", 120, "B", 20, "12", "—", "reserva");
 
   // ─── ELÉCTRICA: tableros y salidas (todo en el cuarto técnico) ─────
-  const TG = v(13.9, 3.36);
-  const TRp = v(14.45, 3.36);
+  const TG = v(13.9, 4.15);
+  const TRp = v(14.45, 4.15);
   b.device("ELE", "tablero", TG, 1.5, { tablero: "TG", descripcion: "Tablero general TG (breakers)" }, { rot: PI, tag: "TG" });
   b.device("ELE", "tablero", TRp, 1.5, { tablero: "TR", descripcion: "Tablero de respaldo TR" }, { rot: PI, tag: "TR" });
-  b.device("ELE", "medidor", v(21.9, -2.2), 1.5, { descripcion: "Medidor bidireccional" });
+  b.device("ELE", "medidor", v(22.6, 7.4), 1.5, { descripcion: "Medidor bidireccional" });
   b.device("ELE", "spt", v(15.4, 3.6), 0, { descripcion: "Puesta a tierra" });
 
   type Out = [Vec2, number, string?];
@@ -453,33 +482,33 @@ export function buildBosqueAgua(): BimModel {
   const addRun4 = (pts: Vec2[]) => addRun("C4", "TG", pts, "ELE", "2#10+1#10T");
   const addRun7 = (pts: Vec2[]) => addRun("C7", "TG", pts, "ELE", "2#10+1#10T");
 
-  addRun4(E("C4", "toma", [[v(9.2, 8.5), 0.3], [v(9.2, 10.3), 0.3], [v(14.7, 8.6), 0.3], [v(14.7, 11.2), 0.3], [v(9.2, 6.6), 0.3], [v(13.4, 7.6), 0.3], [v(8.8, 8.25), 0.3], [v(6.5, 8.25), 0.3], [v(6.5, 10.2), 0.3], [v(5.2, 11.0), 0.3]], 180));
-  addRun("C5", "TG", E("C5", "toma-gfci", [[v(10.3, 3.1), 1.1], [v(12.3, 3.1), 1.1], [v(9.2, 3.6), 1.1]], 500));
+  addRun4(E("C4", "toma", [[v(9.2, 8.5), 0.3], [v(9.2, 10.3), 0.3], [v(14.7, 8.6), 0.3], [v(14.7, 9.9), 0.3], [v(14.7, 7.0), 0.3], [v(13.4, 7.6), 0.3], [v(8.8, 8.25), 0.3], [v(6.5, 8.25), 0.3], [v(6.5, 10.2), 0.3], [v(5.2, 11.0), 0.3]], 180));
+  addRun("C5", "TG", E("C5", "toma-gfci", [[v(9.6, 2.7), 1.1], [v(12.2, 2.7), 1.1], [v(13.35, 4.6), 1.1]], 500));
   addRun("C6", "TG", E("C6", "toma-gfci", [[v(10.1, 4.95), 0.9], [v(12.4, 4.95), 0.9], [v(11.25, 4.35), 0.3, "Encendido cubierta de cocción"]], 500));
-  addRun7(E("C7", "toma", [[v(0.9, 9.2), 0.5], [v(3.9, 9.2), 0.5], [v(2.4, 11.7), 0.8], [v(4.8, 9.9), 0.3], [v(0.8, 6.2), 0.5], [v(3.8, 6.2), 0.5], [v(4.8, 8.5), 0.3], [v(2.3, 8.8), 0.3]], 180));
-  addRun("C8", "TG", E("C8", "toma", [[v(1.15, 2.2), 0.5], [v(3.65, 2.2), 0.5], [v(2.4, 5.8), 0.3], [v(0.3, 5.3), 0.3], [v(4.8, 3.5), 0.3], [v(6.25, 2.2), 1.1], [v(6.25, 5.8), 0.3]], 180));
-  addRun("C9", "TG", E("C9", "toma-gfci", [[v(3.0, 0.3), 1.1], [v(4.5, 0.3), 1.1], [v(5.75, 0.3), 1.1, "Mueble de maquillaje"], [v(8.04, 7.8), 1.1], [v(14.85, 5.4), 1.1], [v(9.1, 0.3), 1.1]], 180));
+  addRun7(E("C7", "toma", [[v(0.9, 9.2), 0.5], [v(3.9, 9.2), 0.5], [v(2.4, 11.7), 0.8], [v(1.6, 11.8), 0.3], [v(0.8, 6.2), 0.5], [v(3.6, 6.2), 0.5], [v(1.6, 8.8), 0.3], [v(2.3, 8.8), 0.3]], 180));
+  addRun("C8", "TG", E("C8", "toma", [[v(0.95, 2.2), 0.5], [v(3.45, 2.2), 0.5], [v(2.2, 5.8), 0.3], [v(0.3, 5.3), 0.3], [v(4.25, 4.6), 0.3], [v(5.15, 6.6), 1.1], [v(6.6, 5.85), 0.3]], 180));
+  addRun("C9", "TG", E("C9", "toma-gfci", [[v(2.6, 0.3), 1.1], [v(4.4, 0.3), 1.1], [v(5.2, 0.3), 1.1, "Mueble de maquillaje"], [v(8.2, 6.2), 1.1], [v(14.85, 5.85), 1.1], [v(10.0, 0.6), 1.1]], 180));
   addRun("C10", "TG", [
     ...E("C10", "toma-gfci", [[v(12.0, 0.3), 1.1, "Lavadora"]], 1000),
     ...E("C10", "toma", [[v(12.65, 0.3), 1.1, "Secadora a gas (motor)"]], 300),
     ...E("C10", "toma", [[v(13.3, 2.2), 1.1, "Plancha"], [v(10.3, 0.3), 0.3, "Alcoba de servicio"], [v(11.4, 1.5), 0.3, "Alcoba de servicio"]], 180),
   ]);
-  addRun("C11", "TR", E("C11", "toma-especial", [[v(12.95, 3.1), 0.6, "Nevecón"]], 700, {}, "TR"));
+  addRun("C11", "TR", E("C11", "toma-especial", [[v(7.65, 5.5), 0.6, "Nevecón"]], 700, {}, "TR"));
   addRun("C12", "TG", E("C12", "toma-240", [[v(9.2, 3.75), 0.6, "Torre de hornos"]], 5000), "ELE", "2#10+1#10T");
-  addRun("C13", "TG", E("C13", "toma-especial", [[v(11.7, 3.1), 0.3, "Lavavajillas"]], 1200));
-  addRun("C14", "TG", E("C14", "toma-especial", [[v(11.25, 4.95), 2.8, "Campana de isla"], [v(11.0, 3.1), 0.4, "Triturador"]], 600));
+  addRun("C13", "TG", E("C13", "toma-especial", [[v(11.7, 2.7), 0.3, "Lavavajillas"]], 1200));
+  addRun("C14", "TG", E("C14", "toma-especial", [[v(11.25, 4.95), 2.8, "Campana de isla"], [v(10.9, 2.7), 0.4, "Triturador"]], 600));
   addRun("C15", "TG", E("C15", "ev", [[v(20.8, 1.5), 1.2, "Cargador EV 1"]], 7680, { rotulo_dx: 3, rotulo_dy: 2.4 }), "ELE", "2#8+1#10T");
   addRun("C16", "TG", E("C16", "ev", [[v(20.8, 4.5), 1.2, "Cargador EV 2"]], 7680, { rotulo_dx: 3, rotulo_dy: 2.4 }), "ELE", "2#8+1#10T");
   addRun("C17", "TR", E("C17", "salida-motor", [[v(22.6, 5.0), 0.5, "Equipo de presión"]], 1920, {}, "TR"));
   addRun("C18", "TG", E("C18", "toma-ip", [[v(1.0, 12.2), 0.4], [v(6.0, 12.2), 0.4], [v(10.0, 12.2), 0.4], [v(15.2, 5.0), 0.4], [v(-0.2, 3.5), 0.4]], 180));
-  addRun("C19", "TR", E("C19", "toma-especial", [[v(13.7, 3.0), 0.5, "Rack de comunicaciones (UPS)"]], 800, {}, "TR"));
+  addRun("C19", "TR", E("C19", "toma-especial", [[v(13.7, 3.3), 0.5, "Rack de comunicaciones (UPS)"]], 800, {}, "TR"));
   addRun("C20", "TG", E("C20", "toma-240", [[v(2.5, 1.8), 1.8, "Calentador eléctrico baño principal 9.5 kW"]], 9500), "ELE", "2#6+1#10T");
-  addRun("C21", "TG", E("C21", "toma-240", [[v(8.7, 7.85), 1.8, "Calentador eléctrico baño alcobas 9.5 kW"]], 9500), "ELE", "2#6+1#10T");
+  addRun("C21", "TG", E("C21", "toma-240", [[v(8.25, 6.4), 1.8, "Calentador eléctrico baño alcobas 9.5 kW"]], 9500), "ELE", "2#6+1#10T");
   addRun("C22", "TG", E("C22", "toma-240", [[v(9.95, 1.0), 1.8, "Calentador eléctrico baño de servicio 7.2 kW"]], 7200), "ELE", "2#8+1#10T");
-  addRun("C23", "TG", E("C23", "toma-240", [[v(14.85, 4.9), 0.4, "Calentador eléctrico baño social 3.5 kW"]], 3500), "ELE", "2#12+1#12T");
-  addRun("C24", "TG", E("C24", "toma-240", [[v(10.5, 3.1), 0.4, "Calentador eléctrico cocina 5.5 kW"]], 5500), "ELE", "2#10+1#10T");
+  addRun("C23", "TG", E("C23", "toma-240", [[v(14.85, 5.45), 0.4, "Calentador eléctrico baño social 3.5 kW"]], 3500), "ELE", "2#12+1#12T");
+  addRun("C24", "TG", E("C24", "toma-240", [[v(10.4, 2.7), 0.4, "Calentador eléctrico cocina 5.5 kW"]], 5500), "ELE", "2#10+1#10T");
   addRun("C25", "TG", E("C25", "toma-especial", [[v(9.2, 9.35), 0.3, "Chimenea a gas (ventilador y encendido)"]], 100));
-  addRun("C27", "TG", E("C27", "toma-240", [[v(12.8, 13.1), 0.5, "Salida jacuzzi futuro (caja IP66, diferencial 30 mA)"]], 7500), "ELE", "2#6+1#10T");
+  addRun("C27", "TG", E("C27", "toma-240", [[v(12.8, 13.1), 0.5, "Jacuzzi empotrado (caja IP66, diferencial 30 mA)"]], 7500), "ELE", "2#6+1#10T");
 
   // ─── ILUMINACIÓN ─────────────────────────────────────────────
   const L18 = { w: 18, va: 18, lm: 1600, descripcion: "Downlight LED 18 W, 1600 lm, 3000 K, IRC 90, UGR < 19" };
@@ -496,30 +525,30 @@ export function buildBosqueAgua(): BimModel {
   c1.push(...I("C1", "downlight", [v(9.8, 6.5), v(13.8, 6.5), v(9.8, 7.7), v(13.8, 7.7)], L18));
   c1.push(...I("C1", "downlight", [v(9.8, 3.9), v(12.7, 3.9), v(9.8, 5.5), v(12.7, 5.5), v(13.0, 4.7)], L18));
   c1.push(...I("C1", "colgante", [v(10.6, 4.95), v(11.9, 4.95)], { w: 12, va: 12, lm: 900, descripcion: "Colgante sobre isla 12 W" }, 2.0));
-  c1.push(...I("C1", "lineal", [v(11.3, 3.25)], { w: 48, va: 48, lm: 4800, largo_m: 2.4, descripcion: "Perfil LED bajo alacena 20 W/m" }, 1.5));
-  c1.push(...I("C1", "downlight", [v(8.25, 2.7), v(8.25, 4.0), v(8.25, 5.3)], L18));
-  c1.push(...I("C1", "downlight", [v(5.65, 7.2), v(5.65, 9.0), v(6.2, 11.2), v(8.0, 11.2)], L12));
-  c1.push(...I("C1", "downlight-ip", [v(14.2, 4.7)], L12IP));
-  c1.push(...I("C1", "aplique-espejo", [v(14.8, 4.9)], { w: 15, va: 15, lm: 1000, descripcion: "Luminaria de espejo 15 W" }, 1.9));
-  c1.push(...I("C1", "extractor", [v(14.5, 5.5), v(14.5, 3.0), v(10.85, 1.0), v(9.0, 0.7)], { w: 15, va: 15, lm: 0 }));
-  c1.push(...I("C1", "downlight", [v(14.2, 3.0), v(14.2, 2.06), v(14.2, 0.85), v(10.85, 0.9)], L12));
-  c1.push(...I("C1", "downlight", [v(12.1, 0.9), v(13.0, 0.9), v(12.1, 2.2), v(13.0, 2.2), v(9.6, 2.45), v(10.9, 2.3)], L18));
+  c1.push(...I("C1", "lineal", [v(10.75, 2.9)], { w: 48, va: 48, lm: 4800, largo_m: 2.4, descripcion: "Perfil LED bajo alacena 20 W/m" }, 1.5));
+  c1.push(...I("C1", "downlight", [v(8.25, 4.15), v(8.25, 5.5)], L18));
+  c1.push(...I("C1", "downlight", [v(5.65, 8.0), v(5.65, 9.6), v(6.2, 11.2), v(8.0, 11.2)], L12));
+  c1.push(...I("C1", "downlight-ip", [v(14.1, 5.15)], L12IP));
+  c1.push(...I("C1", "aplique-espejo", [v(14.8, 5.45)], { w: 15, va: 15, lm: 1000, descripcion: "Luminaria de espejo 15 W" }, 1.9));
+  c1.push(...I("C1", "extractor", [v(14.3, 4.75), v(14.2, 3.6), v(9.0, 0.7)], { w: 15, va: 15, lm: 0 }));
+  c1.push(...I("C1", "downlight", [v(14.0, 3.0), v(14.6, 3.9), v(14.2, 1.9), v(14.2, 0.8), v(10.85, 0.9)], L12));
+  c1.push(...I("C1", "downlight", [v(12.1, 0.9), v(13.0, 0.9), v(12.1, 2.2), v(13.0, 2.2), v(9.55, 1.85), v(10.85, 1.9)], L18));
   c1.push(...I("C1", "downlight-ip", [v(9.1, 0.65)], L12IP));
   addRun("C1", "TR", c1, "ILU", "2#12+1#12T");
 
   const c2: Vec2[] = [];
   c2.push(...I("C2", "downlight", grid(i0, 4.925, 9.075, i1y, 2, 2), L18));
   c2.push(...I("C2", "downlight", grid(i0, 4.925, 6.075, 8.925, 2, 2), L18));
-  c2.push(...I("C2", "downlight", grid(i0, 4.925, 2.075, 5.925, 2, 2), L18));
-  c2.push(...I("C2", "tira", [v(2.4, 2.25)], { w: 30, va: 30, lm: 2700, largo_m: 3.0, descripcion: "Tira LED en cabecero" }));
-  c2.push(...I("C2", "downlight", [v(6.25, 2.8), v(6.25, 4.2), v(6.25, 5.4)], L12));
-  c2.push(...I("C2", "tira", [v(5.4, 3.42), v(7.1, 4.0)], { w: 30, va: 30, lm: 2700, largo_m: 3.0, descripcion: "Tira LED en repisas del vestier" }, 1.0, PI / 2));
-  c2.push(...I("C2", "downlight-ip", [v(0.6, 1.05), v(1.8, 0.9), v(3.55, 1.2), v(5.75, 1.2), v(7.5, 0.65), v(7.6, 1.6)], L12IP));
-  c2.push(...I("C2", "aplique-espejo", [v(3.0, 0.3), v(4.1, 0.3), v(5.75, 0.3)], { w: 15, va: 15, lm: 1000 }, 1.9));
+  c2.push(...I("C2", "downlight", grid(i0, 4.325, 2.075, 5.925, 2, 2), L18));
+  c2.push(...I("C2", "tira", [v(2.2, 2.25)], { w: 30, va: 30, lm: 2700, largo_m: 3.0, descripcion: "Tira LED en cabecero" }));
+  c2.push(...I("C2", "downlight", [v(5.7, 2.8), v(5.7, 4.2), v(5.7, 5.4), v(5.65, 6.6), v(8.25, 2.3)], L12));
+  c2.push(...I("C2", "tira", [v(5.15, 3.4), v(6.75, 4.0)], { w: 30, va: 30, lm: 2700, largo_m: 3.0, descripcion: "Tira LED en repisas del vestier" }, 1.0, PI / 2));
+  c2.push(...I("C2", "downlight-ip", [v(0.6, 1.05), v(1.75, 0.9), v(3.5, 1.2), v(5.6, 1.2), v(7.5, 0.65), v(7.2, 1.6)], L12IP));
+  c2.push(...I("C2", "aplique-espejo", [v(2.93, 0.3), v(3.99, 0.3), v(5.2, 0.3)], { w: 15, va: 15, lm: 1000 }, 1.9));
   c2.push(...I("C2", "extractor", [v(4.6, 1.6), v(7.8, 0.9)], { w: 15, va: 15, lm: 0 }));
-  c2.push(...I("C2", "downlight-ip", [v(7.4, 6.8), v(6.975, 7.45)], L12IP));
-  c2.push(...I("C2", "aplique-espejo", [v(8.04, 7.85)], { w: 15, va: 15, lm: 1000 }, 1.9));
-  c2.push(...I("C2", "extractor", [v(8.0, 7.6)], { w: 15, va: 15, lm: 0 }));
+  c2.push(...I("C2", "downlight-ip", [v(7.0, 6.8), v(7.775, 7.45)], L12IP));
+  c2.push(...I("C2", "aplique-espejo", [v(7.85, 6.2)], { w: 15, va: 15, lm: 1000 }, 1.9));
+  c2.push(...I("C2", "extractor", [v(8.0, 6.6)], { w: 15, va: 15, lm: 0 }));
   c2.push(...I("C2", "lineal", [v(7.65, 8.9), v(7.65, 9.8)], { w: 36, va: 36, lm: 3600, largo_m: 1.8, descripcion: "Luminaria lineal suspendida de oficina 4000 K, 500 lx" }, 2.4));
   c2.push(...I("C2", "downlight", [v(6.8, 10.2), v(8.5, 10.2)], L12));
   addRun("C2", "TR", c2, "ILU", "2#12+1#12T");
@@ -528,9 +557,9 @@ export function buildBosqueAgua(): BimModel {
   c3.push(...I("C3", "downlight-ip", grid(15.0, 21.0, 0, 6.0, 2, 2), { w: 15, va: 15, lm: 1300, descripcion: "Downlight LED 15 W IP65" }, 2.9));
   c3.push(...I("C3", "tira", [v(7.5, 15.95)], { w: 75, va: 75, lm: 6750, largo_m: 15, descripcion: "Tira LED IP67 en viga de pérgola 5 W/m" }, 3.0));
   c3.push(...I("C3", "downlight-ip", [v(2.5, 14.0), v(7.5, 14.0), v(12.5, 14.0)], { w: 12, va: 12, lm: 1000, descripcion: "Downlight IP65 en viga de pérgola" }, 3.0));
-  c3.push(...I("C3", "aplique", [v(15.08, 7.9), v(15.08, 11.6)], { w: 10, va: 10, lm: 700 }, 2.4, -PI / 2));
+  c3.push(...I("C3", "aplique", [v(15.08, 10.1), v(15.08, 11.75)], { w: 10, va: 10, lm: 700 }, 2.4, -PI / 2));
   c3.push(...I("C3", "aplique", [v(-0.08, 2.4), v(-0.08, 5.6), v(-0.08, 8.9)], { w: 10, va: 10, lm: 700 }, 2.2, PI / 2));
-  c3.push(...I("C3", "baliza", [v(-2.0, 1.0), v(-2.0, 5.0), v(-2.0, 9.0), v(-2.0, 13.0), v(16.2, 9.0), v(16.2, 12.5), v(16.2, -3.0), v(19.8, -3.0)], { w: 5, va: 5, lm: 300 }, 0.6));
+  c3.push(...I("C3", "baliza", [v(-2.0, 1.0), v(-2.0, 5.0), v(-2.0, 9.0), v(-2.0, 13.0), v(16.2, 9.0), v(16.2, 12.5), v(17.5, 11.7), v(20.5, 11.7), v(-6.0, 12.8), v(-0.8, 12.8), v(-6.0, 18.2), v(-0.8, 18.2)], { w: 5, va: 5, lm: 300 }, 0.6));
   addRun("C3", "TR", c3, "ILU", "2#12+1#12T");
 
   for (const r of circuitRuns) {
@@ -539,33 +568,33 @@ export function buildBosqueAgua(): BimModel {
     const path = orthoPath([panel, ...ordered], "y");
     b.run_(r.disc, "CIR", path, { circuito: r.c, tablero: r.panel, conductor: r.cond, rotulo_t: 0.5 }, `${r.c} · ${r.cond}`);
   }
-  b.run_("ELE", "ACO", [v(21.9, -2.2), v(21.9, -0.9), v(15.3, -0.9), v(15.3, 3.36), TG], { conductor: "2#3/0+1#3/0N+1#4T" }, "Acometida 2#3/0+1#3/0(N)+1#4(T) Cu · PVC 3\"");
+  b.run_("ELE", "ACO", [v(22.6, 7.4), v(21.7, 7.4), v(21.7, 6.3), v(15.3, 6.3), v(15.3, 4.15), TG], { conductor: "2#3/0+1#3/0N+1#4T" }, "Acometida 2#3/0+1#3/0(N)+1#4(T) Cu · PVC 3\"");
 
   // ─── DOMÓTICA, TELECOMUNICACIONES Y SEGURIDAD ────────────────
-  const RACK = v(13.7, 2.95);
+  const RACK = v(13.7, 3.3);
   b.device("DOM", "rack", RACK, 0.4, { descripcion: "Rack mural 12U: ONT fibra, router, switch PoE 24p, controlador KNX IP, NVR 8 canales, matriz de audio multizona con streaming (8 zonas), amplificador 70 V 240 W, UPS 1.5 kVA, patch panel Cat 6A" }, { rot: -PI / 2 });
   const D = (sym: string, pts: [Vec2, number, string?][], props: Props = {}) => pts.map(([p, hh, name]) => (b.device("DOM", sym, p, hh, { ...props, ocultar_rotulo: true }, name ? { name } : {}), p));
   const bus: Vec2[] = [];
-  bus.push(...D("pulsador", [[v(14.7, 6.3), 1.2, "Acceso: escenas Llegada / Salida"], [v(13.35, 3.2), 1.2, "Cocina"], [v(9.2, 7.2), 1.2, "Comedor"], [v(9.2, 11.5), 1.2, "Sala / pérgola"], [v(4.8, 9.2), 1.2, "Alcoba 2"], [v(4.8, 8.8), 1.2, "Alcoba 3"], [v(5.2, 6.3), 1.2, "Suite principal"], [v(4.8, 4.8), 1.2, "Alcoba principal"], [v(0.6, 2.2), 0.8, "Cabecero izq."], [v(4.2, 2.2), 0.8, "Cabecero der."], [v(6.5, 9.0), 1.2, "Oficina"], [v(13.35, 2.3), 1.2, "Ropas"]]));
-  bus.push(...D("sensor-presencia", [[v(5.65, 8.0), 2.8], [v(6.25, 4.0), 2.8], [v(3.0, 1.0), 2.8], [v(7.2, 7.2), 2.8], [v(14.2, 4.6), 2.8], [v(14.2, 2.1), 2.8], [v(12.5, 1.5), 2.8], [v(9.0, 0.6), 2.8], [v(10.5, 2.4), 2.8], [v(8.25, 4.0), 2.8], [v(21.2, 3.0), 2.6, "PIR exterior parqueadero"], [v(7.5, 16.1), 2.8, "PIR exterior pérgola"]]));
-  bus.push(...D("termostato", [[v(9.2, 10.8), 1.5, "Sala"], [v(4.8, 3.2), 1.5, "Alcoba principal"]]));
-  const cort: [Vec2, number, string?][] = [[v(14.7, 9.95), 3.0, "Cortina sala oriente"], [v(11.95, 11.7), 3.0, "Cortina sala norte"], [v(2.45, 11.7), 2.6, "Cortina alcoba 2 norte"], [v(0.3, 10.45), 2.6, "Cortina alcoba 2"], [v(0.3, 7.4), 2.6, "Cortina alcoba 3"], [v(0.3, 4.0), 2.6, "Cortina alcoba principal"], [v(7.05, 11.7), 2.8, "Cortina hall y oficina"]];
+  bus.push(...D("pulsador", [[v(14.7, 10.1), 1.2, "Acceso: escenas Llegada / Salida"], [v(13.35, 3.6), 1.2, "Cocina"], [v(9.15, 8.4), 1.2, "Comedor"], [v(9.2, 11.5), 1.2, "Sala / pérgola"], [v(4.3, 9.95), 1.2, "Alcoba 2"], [v(4.3, 8.0), 1.2, "Alcoba 3"], [v(5.2, 7.4), 1.2, "Suite principal"], [v(4.25, 5.0), 1.2, "Alcoba principal"], [v(0.6, 2.2), 0.8, "Cabecero izq."], [v(4.2, 2.2), 0.8, "Cabecero der."], [v(6.5, 9.0), 1.2, "Oficina"], [v(13.35, 2.3), 1.2, "Ropas"]]));
+  bus.push(...D("sensor-presencia", [[v(5.65, 8.0), 2.8], [v(5.7, 4.0), 2.8], [v(3.0, 1.0), 2.8], [v(7.2, 7.2), 2.8], [v(14.2, 5.1), 2.8], [v(14.2, 2.1), 2.8], [v(12.5, 1.5), 2.8], [v(9.0, 0.6), 2.8], [v(10.0, 1.9), 2.8], [v(8.25, 4.0), 2.8], [v(8.25, 2.3), 2.8], [v(21.2, 3.0), 2.6, "PIR exterior parqueadero"], [v(7.5, 16.1), 2.8, "PIR exterior pérgola"]]));
+  bus.push(...D("termostato", [[v(9.2, 10.8), 1.5, "Sala"], [v(4.25, 4.3), 1.5, "Alcoba principal"]]));
+  const cort: [Vec2, number, string?][] = [[v(14.7, 8.1), 3.0, "Cortina comedor y sala oriente"], [v(11.95, 11.7), 3.0, "Cortina sala norte"], [v(2.45, 11.7), 2.6, "Cortina alcoba 2 norte"], [v(0.3, 10.45), 2.6, "Cortina alcoba 2"], [v(0.3, 7.4), 2.6, "Cortina alcoba 3"], [v(0.3, 4.0), 2.6, "Cortina alcoba principal"], [v(7.05, 11.7), 2.8, "Cortina hall y oficina"]];
   for (const [p, hh, name] of cort) b.device("DOM", "cortina", p, hh, { circuito: "C25", tablero: "TG", va: 100, ocultar_rotulo: true }, name ? { name } : {});
   bus.push(...cort.map((c) => c[0]));
-  bus.push(...D("fuga-agua", [[v(11.0, 3.2), 0.05], [v(12.0, 0.5), 0.05], [v(2.5, 1.6), 0.05], [v(7.6, 7.2), 0.05], [v(14.6, 4.3), 0.05], [v(9.6, 0.6), 0.05], [v(13.8, 2.8), 0.05]]));
+  bus.push(...D("fuga-agua", [[v(10.9, 2.8), 0.05], [v(12.0, 0.5), 0.05], [v(2.5, 1.6), 0.05], [v(7.6, 7.2), 0.05], [v(14.6, 4.6), 0.05], [v(9.6, 0.6), 0.05], [v(13.8, 2.8), 0.05]]));
   bus.push(...D("detector-gas", [[v(11.25, 5.4), 2.8, "Cocina (isla)"], [v(12.65, 0.4), 2.5, "Ropas (secadora)"], [v(9.25, 10.0), 2.5, "Sala (chimenea)"]]));
-  bus.push(...D("magnetico", [[v(14.7, 6.3), 2.2, "Puerta principal"], [v(14.7, 1.7), 2.2, "Puerta de servicio"], [v(14.7, 2.7), 2.2, "Puerta cuarto técnico"], [v(11.95, 11.7), 2.2, "Ventanal sala"], [v(0.3, 4.0), 2.2, "Ventanal alcoba principal"]]));
+  bus.push(...D("magnetico", [[v(14.7, 10.9), 2.2, "Puerta principal"], [v(14.7, 2.1), 2.2, "Puerta cuarto útil (servicio)"], [v(14.7, 2.95), 2.2, "Puerta cuarto técnico"], [v(11.95, 11.7), 2.2, "Ventanal sala"], [v(0.3, 4.0), 2.2, "Ventanal alcoba principal"]]));
   bus.push(...D("valvula-motorizada", [[v(22.7, 3.6), 0.3, "Electroválvula corte de agua"]]));
-  bus.push(...D("cerradura", [[v(14.7, 6.6), 1.0, "Cerradura inteligente puerta principal"]]));
+  bus.push(...D("cerradura", [[v(14.7, 11.3), 1.0, "Cerradura inteligente puerta principal"]]));
   b.run_("DOM", "BUS", orthoPath([RACK, ...chain(RACK, bus)], "x"), {}, "Bus KNX");
   const lan: Vec2[] = [];
-  lan.push(...D("humo", [[v(5.65, 9.5), 2.8], [v(2.4, 10.5), 2.8], [v(2.4, 7.5), 2.8], [v(2.4, 4.0), 2.8], [v(11.25, 3.6), 2.8], [v(12.0, 9.8), 2.8], [v(14.2, 3.0), 2.8], [v(10.85, 0.8), 2.8]]));
-  lan.push(...D("camara", [[v(21.2, -0.2), 2.8, "Cámara acceso vehicular"], [v(15.3, 7.5), 2.6, "Cámara puerta principal"], [v(15.2, 15.8), 2.8, "Cámara pérgola / jardín"], [v(-0.2, 12.2), 2.6, "Cámara zona verde norte"], [v(-0.2, -0.2), 2.6, "Cámara zona verde sur"], [v(14.8, -0.2), 2.8, "Cámara costado sur"]]));
+  lan.push(...D("humo", [[v(5.65, 9.5), 2.8], [v(2.4, 10.5), 2.8], [v(2.4, 7.5), 2.8], [v(2.4, 4.0), 2.8], [v(11.25, 3.6), 2.8], [v(12.0, 9.8), 2.8], [v(14.2, 3.6), 2.8], [v(10.85, 0.8), 2.8]]));
+  lan.push(...D("camara", [[v(21.2, 6.2), 2.8, "Cámara acceso vehicular"], [v(15.3, 9.6), 2.6, "Cámara puerta principal"], [v(15.2, 15.8), 2.8, "Cámara pérgola / jardín"], [v(-0.2, 12.2), 2.6, "Cámara zona verde norte"], [v(-0.3, 0.3), 2.6, "Cámara zona verde sur"], [v(-6.2, 18.7), 2.6, "Cámara sala exterior"]]));
   lan.push(...D("ap-wifi", [[v(11.5, 9.0), 2.8], [v(11.25, 4.0), 2.8], [v(5.65, 8.6), 2.8], [v(2.4, 3.2), 2.8], [v(7.5, 14.0), 2.9, "AP exterior pérgola"]]));
   lan.push(...D("tv", [[v(9.2, 9.35), 1.5, "TV sala"], [v(2.4, 5.8), 1.5, "TV alcoba principal"], [v(2.4, 11.7), 1.5, "TV alcoba 2"], [v(2.3, 8.8), 1.5, "TV alcoba 3"], [v(9.0, 15.9), 2.2, "TV exterior pérgola"]]));
-  lan.push(...D("datos", [[v(7.65, 8.2), 0.8, "Escritorio oficina (2 puntos)"], [v(6.5, 9.6), 0.8, "Oficina"], [v(2.4, 11.75), 0.8, "Escritorio alcoba 2"], [v(12.8, 13.2), 0.5, "Control jacuzzi futuro"]]));
-  lan.push(...D("videoportero", [[v(16.2, -0.1), 1.5, "Frente exterior (portón)"], [v(14.7, 7.2), 1.5, "Monitor interior"]]));
-  lan.push(...D("pantalla-control", [[v(13.35, 3.6), 1.4, "Pantalla táctil cocina (control general)"], [v(5.2, 5.9), 1.4, "Pantalla táctil suite principal"]]));
+  lan.push(...D("datos", [[v(7.65, 8.2), 0.8, "Escritorio oficina (2 puntos)"], [v(6.5, 9.6), 0.8, "Oficina"], [v(2.4, 11.75), 0.8, "Escritorio alcoba 2"], [v(12.8, 13.2), 0.5, "Control jacuzzi"]]));
+  lan.push(...D("videoportero", [[v(22.9, 10.0), 1.5, "Frente exterior (portón peatonal)"], [v(14.7, 10.0), 1.5, "Monitor interior"]]));
+  lan.push(...D("pantalla-control", [[v(13.35, 4.1), 1.4, "Pantalla táctil cocina (control general)"], [v(5.15, 6.8), 1.4, "Pantalla táctil suite principal"]]));
   // Audio multizona: matriz con streaming en el rack, parlantes de cielo por zona y línea de 70 V al exterior.
   const aud: Vec2[] = [];
   aud.push(...D("parlante", [
@@ -578,166 +607,171 @@ export function buildBosqueAgua(): BimModel {
     [v(1.4, 4.6), 2.8, "Alcoba principal · izquierdo"], [v(3.6, 4.6), 2.8, "Alcoba principal · derecho"],
     [v(3.0, 1.2), 2.6, "Baño principal (IP44, a prueba de humedad)"],
   ]));
-  aud.push(...D("control-audio", [[v(9.2, 11.1), 1.2, "Zona 1 · sala"], [v(9.2, 7.6), 1.2, "Zona 2 · comedor y cocina"], [v(6.5, 9.3), 1.2, "Zona 3 · oficina"], [v(4.8, 9.6), 1.2, "Zona 4 · alcoba 2"], [v(4.8, 8.4), 1.2, "Zona 5 · alcoba 3"], [v(4.8, 5.2), 1.2, "Zona 6 · suite principal y baño"], [v(9.6, 12.25), 1.2, "Zona 7 · pérgola y jardín"]]));
+  aud.push(...D("control-audio", [[v(9.2, 11.1), 1.2, "Zona 1 · sala"], [v(9.15, 8.7), 1.2, "Zona 2 · comedor y cocina"], [v(6.5, 9.3), 1.2, "Zona 3 · oficina"], [v(3.9, 9.2), 1.2, "Zona 4 · alcoba 2"], [v(3.6, 6.2), 1.2, "Zona 5 · alcoba 3"], [v(5.15, 6.4), 1.2, "Zona 6 · suite principal y baño"], [v(9.6, 12.25), 1.2, "Zona 7 · pérgola y jardín"]]));
   aud.push(...D("parlante-ext", [[v(2.0, 15.7), 2.9, "Pérgola · 1"], [v(6.0, 15.7), 2.9, "Pérgola · 2"], [v(10.0, 15.7), 2.9, "Pérgola · 3"], [v(14.0, 15.7), 2.9, "Pérgola · 4"]]));
   aud.push(...D("parlante-jardin", [[v(-1.6, 10.0), 0.3, "Jardín zona verde · norte"], [v(-1.6, 6.0), 0.3, "Jardín zona verde · centro"], [v(-1.6, 2.0), 0.3, "Jardín zona verde · sur"], [v(4.0, 17.4), 0.3, "Jardín frente a pérgola · oeste"], [v(12.0, 17.4), 0.3, "Jardín frente a pérgola · este"]]));
   aud.push(...D("subwoofer", [[v(8.0, 17.6), 0, "Subwoofer enterrado frente a la pérgola"]]));
   b.run_("DOM", "AUD", orthoPath([RACK, ...chain(RACK, aud)], "y"), {}, "Audio 2 × 16 AWG CL3 / línea 70 V exterior");
   b.run_("DOM", "DAT", orthoPath([RACK, ...chain(RACK, lan)], "y"), {}, "Cat 6A / PoE");
   b.run_("DOM", "DAT", orthoPath([RACK, v(20.8, 1.5), v(20.8, 4.5)], "x"), {}, "OCPP: gestión de carga EV");
-  b.run_("DOM", "DAT", orthoPath([RACK, v(14.0, 2.7)], "y"), {}, "Monitoreo inversor");
-  b.run_("DOM", "DAT", [v(23.4, -2.2), v(23.4, -0.7), v(15.45, -0.7), v(15.45, 2.95), RACK], {}, "Acometida de telecomunicaciones: fibra óptica + coaxial, PVC 2 × Ø 1\"");
-  b.device("DOM", "valvula-motorizada", v(22.4, -1.7), 0.5, { ocultar_rotulo: true }, { name: "Electroválvula de corte de gas" });
+  b.run_("DOM", "DAT", orthoPath([RACK, v(14.0, 2.68)], "y"), {}, "Monitoreo inversor");
+  b.run_("DOM", "DAT", [v(23.4, 7.2), v(21.55, 7.2), v(21.55, 6.15), v(15.45, 6.15), v(15.45, 3.3), RACK], {}, "Acometida de telecomunicaciones: fibra óptica + coaxial, PVC 2 × Ø 1\"");
+  b.device("DOM", "valvula-motorizada", v(22.0, 8.7), 0.5, { ocultar_rotulo: true }, { name: "Electroválvula de corte de gas" });
 
   // ─── HIDRÁULICA: agua fría y agua caliente (calentadores eléctricos por baño) ─────
+  // El costado sur es lindero: medidores en el murete del oriente, tanque y equipo de presión en la zona verde nororiental.
   const H = (sym: string, at: Vec2, hh: number, props: Props, name: string) => b.device("HID", sym, at, hh, { ...props, ocultar_rotulo: true }, { name });
-  H("medidor-agua", v(23.9, -2.2), 0.3, {}, "Medidor de agua 3/4\" con registro y cheque");
-  H("tanque", v(22.6, 4.3), 0, { diametro_m: 1.5, rotulo: "2 m³" }, "Tanque de reserva 2 000 L");
-  H("bomba", v(22.6, 5.4), 0.3, {}, "Equipo de presión 1 HP, 40 m.c.a., tanque 80 L");
-  H("filtro", v(22.0, 5.4), 0.3, {}, "Filtro de sedimentos + carbón activado");
+  H("medidor-agua", v(22.6, 9.2), 0.3, {}, "Medidor de agua 3/4\" con registro y cheque");
+  H("tanque", v(21.6, 14.5), 0, { diametro_m: 1.5, rotulo: "2 m³" }, "Tanque de reserva 2 000 L");
+  H("bomba", v(21.6, 13.3), 0.3, {}, "Equipo de presión 1 HP, 40 m.c.a., tanque 80 L");
+  H("filtro", v(21.0, 13.3), 0.3, {}, "Filtro de sedimentos + carbón activado");
   const heaters: [Vec2, number, string][] = [
     [v(2.5, 1.8), 1.8, "Calentador eléctrico de paso 9.5 kW, baño principal (ducha, bañera, lavamanos)"],
-    [v(8.7, 7.85), 1.8, "Calentador eléctrico de paso 9.5 kW, baño alcobas"],
+    [v(8.25, 6.4), 1.8, "Calentador eléctrico de paso 9.5 kW, baño alcobas"],
     [v(9.95, 1.0), 1.8, "Calentador eléctrico de paso 7.2 kW, baño de servicio"],
-    [v(14.85, 4.9), 0.4, "Calentador eléctrico de paso 3.5 kW bajo lavamanos, baño social"],
-    [v(10.5, 3.1), 0.4, "Calentador eléctrico de paso 5.5 kW bajo mesón, cocina"],
+    [v(14.85, 5.6), 0.4, "Calentador eléctrico de paso 3.5 kW bajo lavamanos, baño social"],
+    [v(10.4, 2.7), 0.4, "Calentador eléctrico de paso 5.5 kW bajo mesón, cocina"],
   ];
   for (const [at, hh, name] of heaters) H("calentador", at, hh, { uc_ac: 0, tipo: "electrico" }, name);
   const pts: [string, Vec2, number, Props, string][] = [
-    ["punto-afac", v(0.6, 0.3), 0.6, { uc_af: 2, uc_ac: 2 }, "Bañera baño principal"],
-    ["punto-afac", v(1.8, 0.3), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño principal (lluvia + mano)"],
+    ["punto-afac", v(0.3, 1.04), 0.6, { uc_af: 2, uc_ac: 2 }, "Bañera baño principal"],
+    ["punto-afac", v(1.75, 0.3), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño principal (lluvia + mano)"],
     ["punto-afac", v(3.0, 0.3), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos 1 baño principal"],
-    ["punto-afac", v(4.1, 0.3), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos 2 baño principal"],
-    ["punto-af", v(7.49, 0.3), 0.2, { uc_af: 3 }, "Sanitario baño principal"],
-    ["punto-afac", v(8.04, 7.8), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño alcobas"],
-    ["punto-af", v(7.55, 6.2), 0.2, { uc_af: 3 }, "Sanitario baño alcobas"],
-    ["punto-afac", v(6.975, 7.8), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño alcobas"],
-    ["punto-af", v(14.25, 3.7), 0.2, { uc_af: 3 }, "Sanitario baño social"],
-    ["punto-afac", v(14.85, 4.9), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño social"],
-    ["punto-af", v(8.6, 0.3), 0.2, { uc_af: 3 }, "Sanitario baño de servicio"],
-    ["punto-af", v(9.1, 0.3), 0.55, { uc_af: 0.75 }, "Lavamanos baño de servicio"],
-    ["punto-afac", v(9.6, 0.3), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño de servicio"],
-    ["punto-afac", v(11.0, 3.1), 0.5, { uc_af: 1.5, uc_ac: 1.5 }, "Lavaplatos"],
-    ["punto-af", v(11.7, 3.1), 0.4, { uc_af: 1.5 }, "Lavavajillas"],
-    ["punto-af", v(12.95, 3.1), 0.3, { uc_af: 0.5 }, "Nevecón (dispensador)"],
+    ["punto-afac", v(4.0, 0.3), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos 2 baño principal"],
+    ["punto-af", v(7.72, 0.3), 0.2, { uc_af: 3 }, "Sanitario baño principal"],
+    ["punto-afac", v(7.85, 6.2), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño alcobas"],
+    ["punto-af", v(6.9, 6.2), 0.2, { uc_af: 3 }, "Sanitario baño alcobas"],
+    ["punto-afac", v(7.775, 7.8), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño alcobas"],
+    ["punto-af", v(14.75, 4.75), 0.2, { uc_af: 3 }, "Sanitario baño social"],
+    ["punto-afac", v(14.75, 5.45), 0.55, { uc_af: 0.75, uc_ac: 0.75 }, "Lavamanos baño social"],
+    ["punto-af", v(9.22, 0.3), 0.2, { uc_af: 3 }, "Sanitario baño de servicio"],
+    ["punto-af", v(9.8, 0.3), 0.55, { uc_af: 0.75 }, "Lavamanos baño de servicio"],
+    ["punto-afac", v(8.53, 0.3), 1.1, { uc_af: 1.5, uc_ac: 1.5 }, "Ducha baño de servicio"],
+    ["punto-afac", v(10.9, 2.7), 0.5, { uc_af: 1.5, uc_ac: 1.5 }, "Lavaplatos"],
+    ["punto-af", v(11.7, 2.7), 0.4, { uc_af: 1.5 }, "Lavavajillas"],
+    ["punto-af", v(7.65, 5.5), 0.3, { uc_af: 0.5 }, "Nevecón (dispensador)"],
     ["punto-af", v(12.0, 0.3), 1.0, { uc_af: 2 }, "Lavadora"],
     ["punto-af", v(13.3, 0.85), 1.0, { uc_af: 2 }, "Lavadero"],
-    ["punto-af", v(12.8, 13.3), 0.3, { uc_af: 2 }, "Llenado jacuzzi futuro (tapón)"],
+    ["punto-af", v(12.8, 13.3), 0.3, { uc_af: 2 }, "Llenado jacuzzi"],
   ];
   for (const [sym, at, hh, props, name] of pts) H(sym, at, hh, props, name);
   H("llave-jardin", v(-0.2, 6.0), 0.5, { uc_af: 2 }, "Llave de jardín zona verde occidental");
   H("llave-jardin", v(7.5, 16.2), 0.5, { uc_af: 2 }, "Llave de jardín pérgola");
   H("llave-jardin", v(15.2, 0.6), 0.5, { uc_af: 2 }, "Llave de lavado parqueadero");
-  for (const [at, name] of [[v(15.3, 2.06), "Registro general"], [v(5.65, 1.9), "Registro baño principal"], [v(6.25, 7.5), "Registro baño alcobas"], [v(13.6, 4.7), "Registro baño social"], [v(10.4, 2.4), "Registro servicios y cocina"], [v(22.6, 3.4), "Registro salida equipo de presión"]] as const) H("valvula", at, 0.3, {}, name);
+  for (const [at, name] of [[v(15.3, 3.6), "Registro general"], [v(5.65, 1.9), "Registro baño principal"], [v(6.25, 6.6), "Registro baño alcobas"], [v(13.6, 4.7), "Registro baño social"], [v(10.4, 2.4), "Registro servicios y cocina"], [v(21.6, 12.6), "Registro salida equipo de presión"]] as const) H("valvula", at, 0.3, {}, name);
 
   const AF = (tag: string, path: Vec2[], props: Props = {}) => b.run_("HID", "AF", path, props, tag);
   const ACr = (tag: string, path: Vec2[], props: Props = {}) => b.run_("HID", "AC", path, props, tag);
-  b.run_("HID", "PRI", [v(23.9, -2.2), v(23.9, 4.3), v(23.35, 4.3)], { tramo: "T-0 Acometida → tanque", uc: 39.75, q_l_s: 0.3, di_mm: 30.2, diametro: "PVC 1\" RDE 21" }, "T-0 PVC 1\"");
-  b.run_("HID", "PRI", [v(22.6, 5.4), v(22.6, 6.6), v(15.3, 6.6), v(15.3, 2.06)], { tramo: "T-1 Bomba → registro general", uc: 39.75, di_mm: 38.1, diametro: "PVC 1-1/4\" RDE 21" }, "T-1 PVC 1-1/4\"");
-  // Troncal por el cielo raso del núcleo de servicios y la circulación de servicio
-  AF("T-2 Ø40", [v(15.3, 2.06), v(13.4, 2.06), v(13.4, 2.4), v(10.4, 2.4)], { tramo: "T-2 Registro general → servicios", uc: 39.75, di_mm: 33, diametro: "Multicapa 40" });
-  AF("Ø20", [v(13.4, 2.06), v(13.4, 0.85), v(13.3, 0.85)]);
+  b.run_("HID", "PRI", [v(22.6, 9.2), v(22.6, 14.5), v(22.35, 14.5)], { tramo: "T-0 Acometida → tanque", uc: 39.75, q_l_s: 0.3, di_mm: 30.2, diametro: "PVC 1\" RDE 21" }, "T-0 PVC 1\"");
+  b.run_("HID", "PRI", [v(21.6, 13.3), v(21.6, 6.5), v(15.3, 6.5), v(15.3, 3.6)], { tramo: "T-1 Bomba → registro general", uc: 39.75, di_mm: 38.1, diametro: "PVC 1-1/4\" RDE 21" }, "T-1 PVC 1-1/4\"");
+  // Troncal por el cielo del cuarto técnico y la zona de ropas
+  AF("T-2 Ø40", [v(15.3, 3.6), v(13.4, 3.6), v(13.4, 2.4), v(10.4, 2.4)], { tramo: "T-2 Registro general → servicios", uc: 39.75, di_mm: 33, diametro: "Multicapa 40" });
+  AF("Ø20", [v(13.4, 2.4), v(13.4, 0.85), v(13.3, 0.85)]);
   AF("Ø20", [v(13.4, 1.2), v(12.0, 1.2), v(12.0, 0.3)]);
-  AF("T-3 Ø25", [v(13.4, 2.4), v(13.6, 2.4), v(13.6, 3.66), v(14.85, 3.66), v(14.85, 4.9)], { tramo: "T-3 Ramal baño social", uc: 3.75, di_mm: 20, diametro: "Multicapa 25" });
-  AF("Ø16", [v(13.6, 4.25), v(14.7, 4.25)]);
-  AF("Ø16", [v(14.25, 3.66), v(14.25, 3.7)]);
-  AF("T-4 Ø25", [v(10.4, 2.4), v(10.4, 3.1), v(12.95, 3.1)], { tramo: "T-4 Ramal cocina", uc: 5, di_mm: 20, diametro: "Multicapa 25" });
-  AF("Ø16", [v(10.4, 3.1), v(10.5, 3.1)]);
+  AF("T-3 Ø25", [v(13.4, 3.6), v(13.4, 4.45), v(14.75, 4.45), v(14.75, 5.45)], { tramo: "T-3 Ramal baño social", uc: 3.75, di_mm: 20, diametro: "Multicapa 25" });
+  AF("Ø16", [v(14.75, 4.45), v(14.75, 4.75)]);
+  AF("T-4 Ø25", [v(10.4, 2.4), v(10.4, 2.7), v(11.7, 2.7)], { tramo: "T-4 Ramal cocina", uc: 5, di_mm: 20, diametro: "Multicapa 25" });
+  AF("Ø16", [v(7.6, 2.05), v(7.6, 5.5), v(7.65, 5.5)]);
   AF("T-5 Ø25", [v(10.4, 2.4), v(9.95, 2.4), v(9.95, 1.0)], { tramo: "T-5 Ramal baño de servicio", uc: 5.25, di_mm: 20, diametro: "Multicapa 25" });
-  AF("Ø16", [v(9.95, 1.0), v(8.6, 1.0), v(8.6, 0.3)]);
-  AF("Ø16", [v(9.1, 1.0), v(9.1, 0.3)]);
-  AF("T-6 Ø40", [v(10.4, 2.4), v(10.4, 2.05), v(8.6, 2.05), v(8.6, 1.95), v(5.65, 1.95), v(5.65, 1.9)], { tramo: "T-6 Troncal a la suite", uc: 26.5, di_mm: 33, diametro: "Multicapa 40" });
+  AF("Ø16", [v(9.95, 1.0), v(8.53, 1.0), v(8.53, 0.3)]);
+  AF("Ø16", [v(9.22, 1.0), v(9.22, 0.3)]);
+  AF("Ø16", [v(9.8, 1.0), v(9.8, 0.3)]);
+  AF("T-6 Ø40", [v(10.4, 2.4), v(10.4, 2.05), v(5.65, 2.05), v(5.65, 1.9)], { tramo: "T-6 Troncal a la suite", uc: 26.5, di_mm: 33, diametro: "Multicapa 40" });
   AF("T-7 Ø25", [v(5.65, 1.9), v(2.5, 1.9), v(2.5, 1.8)], { tramo: "T-7 Baño principal → calentador", uc: 8, di_mm: 20, diametro: "Multicapa 25" });
-  AF("Ø16", [v(5.65, 1.9), v(5.65, 1.4), v(7.49, 1.4), v(7.49, 0.3)]);
-  AF("Ø16", [v(2.5, 1.9), v(0.6, 1.9), v(0.6, 0.3)]);
-  AF("T-8 Ø25", [v(5.65, 1.95), v(5.65, 6.6), v(6.25, 6.6), v(6.25, 6.15), v(8.38, 6.15), v(8.38, 7.85), v(8.7, 7.85)], { tramo: "T-8 Ramal baño alcobas", uc: 5.25, di_mm: 20, diametro: "Multicapa 25" });
-  AF("Ø16", [v(6.25, 7.5), v(8.2, 7.5), v(8.2, 6.5)]);
-  AF("Ø20", [v(5.65, 6.6), v(5.65, 11.95), v(7.5, 11.95), v(7.5, 16.2)]);
+  AF("Ø16", [v(5.65, 1.9), v(5.65, 1.4), v(7.72, 1.4), v(7.72, 0.3)]);
+  AF("Ø16", [v(2.5, 1.9), v(0.3, 1.9), v(0.3, 1.04)]);
+  AF("T-8 Ø25", [v(5.65, 2.05), v(5.65, 6.3), v(8.25, 6.3), v(8.25, 6.4)], { tramo: "T-8 Ramal baño alcobas", uc: 5.25, di_mm: 20, diametro: "Multicapa 25" });
+  AF("Ø16", [v(6.9, 6.3), v(6.9, 6.2)]);
+  AF("Ø16", [v(7.85, 6.3), v(7.85, 6.2)]);
+  AF("Ø16", [v(7.7, 6.3), v(7.7, 7.8), v(7.775, 7.8)]);
+  AF("Ø20", [v(5.65, 6.3), v(5.65, 11.95), v(7.5, 11.95), v(7.5, 16.2)]);
   AF("Ø20", [v(7.5, 13.3), v(12.8, 13.3)]);
-  AF("Ø20", [v(2.5, 1.9), v(0.3, 1.9), v(0.3, 6.0), v(-0.2, 6.0)]);
-  AF("Ø20", [v(15.3, 0.6), v(15.2, 0.6)]);
+  AF("Ø20", [v(0.3, 1.9), v(0.3, 6.0), v(-0.2, 6.0)]);
+  AF("Ø20", [v(15.3, 3.6), v(15.3, 0.6), v(15.2, 0.6)]);
   // Agua caliente: cada calentador alimenta sus aparatos (recorridos cortos, sin recirculación)
-  ACr("Ø20", [v(2.5, 1.8), v(2.5, 1.7), v(0.6, 1.7), v(0.6, 0.3)], { tramo: "AC-1 Calentador baño principal → bañera y ducha", uc: 3.5, di_mm: 16, diametro: "Multicapa 20 aislada" });
-  ACr("Ø16", [v(1.8, 1.7), v(1.8, 0.3)]);
-  ACr("Ø16", [v(2.5, 1.7), v(2.5, 0.45), v(4.1, 0.45), v(4.1, 0.3)]);
+  ACr("Ø20", [v(2.5, 1.8), v(2.5, 1.7), v(0.45, 1.7), v(0.45, 1.04), v(0.3, 1.04)], { tramo: "AC-1 Calentador baño principal → bañera y ducha", uc: 3.5, di_mm: 16, diametro: "Multicapa 20 aislada" });
+  ACr("Ø16", [v(1.75, 1.7), v(1.75, 0.3)]);
+  ACr("Ø16", [v(2.5, 1.7), v(2.5, 0.45), v(4.0, 0.45), v(4.0, 0.3)]);
   ACr("Ø16", [v(3.0, 0.45), v(3.0, 0.3)]);
-  ACr("Ø16", [v(8.7, 7.85), v(8.04, 7.85), v(8.04, 7.8)], { tramo: "AC-2 Calentador baño alcobas", uc: 2.25, di_mm: 12, diametro: "Multicapa 16 aislada" });
-  ACr("Ø16", [v(8.04, 7.85), v(6.975, 7.85), v(6.975, 7.8)]);
-  ACr("Ø16", [v(9.95, 1.0), v(9.6, 1.0), v(9.6, 0.3)], { tramo: "AC-3 Calentador baño de servicio", uc: 1.5, di_mm: 12, diametro: "Multicapa 16 aislada" });
-  ACr("Ø16", [v(14.85, 4.85), v(14.85, 4.95)]);
-  ACr("Ø16", [v(10.5, 3.1), v(10.5, 3.2), v(11.0, 3.2), v(11.0, 3.1)], { tramo: "AC-5 Calentador cocina", uc: 1.5, di_mm: 12, diametro: "Multicapa 16 aislada" });
+  ACr("Ø16", [v(8.25, 6.4), v(7.85, 6.4), v(7.85, 6.2)], { tramo: "AC-2 Calentador baño alcobas", uc: 2.25, di_mm: 12, diametro: "Multicapa 16 aislada" });
+  ACr("Ø16", [v(7.85, 6.4), v(7.85, 7.8), v(7.775, 7.8)]);
+  ACr("Ø16", [v(9.95, 0.9), v(9.8, 0.9), v(9.8, 0.3)], { tramo: "AC-3 Calentador baño de servicio", uc: 1.5, di_mm: 12, diametro: "Multicapa 16 aislada" });
+  ACr("Ø16", [v(9.8, 0.9), v(8.6, 0.9), v(8.6, 0.3), v(8.53, 0.3)]);
+  ACr("Ø16", [v(14.85, 5.6), v(14.75, 5.6), v(14.75, 5.45)], { tramo: "AC-4 Calentador baño social", uc: 0.75, di_mm: 12, diametro: "Multicapa 16 aislada" });
+  ACr("Ø16", [v(10.4, 2.7), v(10.4, 2.8), v(10.9, 2.8), v(10.9, 2.7)], { tramo: "AC-5 Calentador cocina", uc: 1.5, di_mm: 12, diametro: "Multicapa 16 aislada" });
 
   // ─── SANITARIA: aguas negras ─────────────────────────────────
-  // Colector por el costado sur (fachada 4) hacia el oriente, cruza bajo el parqueadero al pozo séptico
-  // y de ahí sale a la red de alcantarillado de la parcelación.
+  // El costado sur es lindero: el colector va bajo la placa por la franja de baños (y = 0.75), sale por la
+  // fachada 1 al parqueadero y llega al pozo séptico bajo la entrada vehicular; de ahí a la red de la parcelación.
   const S = (sym: string, at: Vec2, props: Props, name: string, tag?: string) => b.device("SAN", sym, at, 0, { ...props, ocultar_rotulo: true }, { name, ...(tag ? { tag } : {}) });
-  S("salida-sanitario", v(7.49, 0.55), { ud: 4 }, "Sanitario baño principal");
+  S("salida-sanitario", v(7.72, 0.55), { ud: 4 }, "Sanitario baño principal");
   S("sifon", v(3.0, 0.4), { ud: 1 }, "Lavamanos 1 baño principal");
-  S("sifon", v(4.1, 0.4), { ud: 1 }, "Lavamanos 2 baño principal");
+  S("sifon", v(4.0, 0.4), { ud: 1 }, "Lavamanos 2 baño principal");
   S("sifon", v(0.6, 1.04), { ud: 2 }, "Desagüe bañera");
-  S("rejilla", v(1.8, 0.9), { ud: 2 }, "Rejilla lineal ducha baño principal");
-  S("salida-sanitario", v(7.55, 6.3), { ud: 4 }, "Sanitario baño alcobas");
-  S("sifon", v(8.04, 7.65), { ud: 1 }, "Lavamanos baño alcobas");
-  S("rejilla", v(6.975, 7.45), { ud: 2 }, "Rejilla ducha baño alcobas");
-  S("salida-sanitario", v(14.25, 3.9), { ud: 4 }, "Sanitario baño social");
-  S("sifon", v(14.75, 4.9), { ud: 1 }, "Lavamanos baño social");
-  S("salida-sanitario", v(8.6, 0.55), { ud: 4 }, "Sanitario baño de servicio");
-  S("sifon", v(9.1, 0.4), { ud: 1 }, "Lavamanos baño de servicio");
-  S("rejilla", v(9.6, 0.6), { ud: 2 }, "Rejilla ducha baño de servicio");
-  S("sifon", v(11.0, 3.2), { ud: 2 }, "Lavaplatos (con trampa de grasas)");
-  S("sifon", v(11.7, 3.2), { ud: 2 }, "Lavavajillas");
+  S("rejilla", v(1.75, 0.9), { ud: 2 }, "Rejilla lineal ducha baño principal");
+  S("salida-sanitario", v(6.9, 6.35), { ud: 4 }, "Sanitario baño alcobas");
+  S("sifon", v(7.85, 6.3), { ud: 1 }, "Lavamanos baño alcobas");
+  S("rejilla", v(7.775, 7.45), { ud: 2 }, "Rejilla ducha baño alcobas");
+  S("salida-sanitario", v(14.55, 4.75), { ud: 4 }, "Sanitario baño social");
+  S("sifon", v(14.75, 5.45), { ud: 1 }, "Lavamanos baño social");
+  S("salida-sanitario", v(9.22, 0.55), { ud: 4 }, "Sanitario baño de servicio");
+  S("sifon", v(9.8, 0.4), { ud: 1 }, "Lavamanos baño de servicio");
+  S("rejilla", v(8.53, 0.6), { ud: 2 }, "Rejilla ducha baño de servicio");
+  S("sifon", v(10.9, 2.8), { ud: 2 }, "Lavaplatos (con trampa de grasas)");
+  S("sifon", v(11.7, 2.8), { ud: 2 }, "Lavavajillas");
   S("sifon", v(12.0, 0.45), { ud: 3 }, "Lavadora");
   S("sifon", v(13.25, 0.85), { ud: 2 }, "Lavadero");
   S("rejilla", v(12.6, 1.6), { ud: 1 }, "Rejilla de piso ropas");
-  S("sifon", v(12.8, 13.6), { ud: 3 }, "Desagüe jacuzzi futuro Ø3\" (tapón)");
-  for (const [at, name] of [[v(4.6, 1.75), "Ventilación baño principal"], [v(8.25, 7.75), "Ventilación baño alcobas"], [v(14.7, 5.7), "Ventilación baño social"], [v(10.0, 0.25), "Ventilación baño de servicio"], [v(12.25, 3.05), "Ventilación cocina"], [v(13.35, 0.3), "Ventilación ropas"]] as const) S("ventilacion", at, {}, name);
+  S("sifon", v(12.8, 14.8), { ud: 3 }, "Desagüe de fondo jacuzzi Ø3\"");
+  for (const [at, name] of [[v(4.6, 1.75), "Ventilación baño principal"], [v(8.25, 7.75), "Ventilación baño alcobas"], [v(14.7, 5.8), "Ventilación baño social"], [v(10.0, 0.25), "Ventilación baño de servicio"], [v(12.25, 3.05), "Ventilación cocina"], [v(13.35, 0.3), "Ventilación ropas"]] as const) S("ventilacion", at, {}, name);
   const cajas: [string, Vec2, string][] = [
-    ["CI-1", v(3.0, -1.6), "Caja de inspección 60×60, batea −0.45"],
-    ["CI-2", v(7.5, -1.6), "Caja de inspección 60×60, batea −0.55"],
-    ["CI-3", v(11.5, -1.6), "Caja de inspección 60×60, batea −0.63"],
-    ["CI-4", v(14.4, -1.6), "Caja de inspección 60×60, batea −0.69"],
-    ["CI-5", v(16.0, -1.6), "Caja de inspección 80×80 con tapa para tráfico, batea −0.72"],
+    ["CI-1", v(-1.6, 0.75), "Caja de inspección 60×60, batea −0.45"],
+    ["RI-1", v(7.3, 0.75), "Registro de inspección bajo placa con tapa hermética, batea −0.60"],
+    ["RI-2", v(12.9, 0.75), "Registro de inspección bajo placa con tapa hermética, batea −0.70"],
+    ["CI-4", v(15.8, 0.75), "Caja de inspección 80×80 con tapa para tráfico, batea −0.75"],
+    ["CI-5", v(20.6, 3.75), "Caja de inspección 80×80 con tapa para tráfico, batea −0.85"],
     ["CI-6", v(-1.6, 7.0), "Caja de inspección 60×60, batea −0.40"],
-    ["CI-7", v(12.8, 16.6), "Caja de inspección 60×60 (jacuzzi futuro), batea −0.40"],
+    ["CI-7", v(12.8, 16.6), "Caja de inspección 60×60 (jacuzzi), batea −0.40"],
     ["CI-8", v(16.0, 7.0), "Caja de inspección 60×60, batea −0.50"],
   ];
-  for (const [tag, at, name] of cajas) S("caja", at, { lado_m: tag === "CI-5" ? 0.8 : 0.6 }, name, tag);
-  S("trampa-grasas", v(12.3, -1.0), {}, "Trampa de grasas 60 L");
-  S("septico", v(18.0, -3.0), { largo_m: 2.6, ancho_m: 1.4, rotulo: "POZO SÉPTICO" }, "Pozo séptico integrado 2 000 L con tapa para tráfico, conectado a la red de la parcelación");
-  S("caja", v(18.0, -6.4), { lado_m: 0.8 }, "Caja de empalme a la red de alcantarillado de la parcelación", "CE");
-  b.note("SAN", "text", [v(18.0, -7.2)], "A RED DE ALCANTARILLADO DE LA PARCELACIÓN (SALIDA POR EL PARQUEADERO)", { align: "center", bold: true }, 1.6);
+  for (const [tag, at, name] of cajas) S("caja", at, { lado_m: tag === "CI-4" || tag === "CI-5" ? 0.8 : tag.startsWith("RI") ? 0.4 : 0.6 }, name, tag);
+  S("trampa-grasas", v(12.2, 2.8), {}, "Trampa de grasas 60 L (registrable desde la zona de ropas)");
+  b.device("SAN", "septico", v(22.0, 3.75), 0, { largo_m: 2.6, ancho_m: 1.4, rotulo: "POZO SÉPTICO", ocultar_rotulo: true }, { rot: PI / 2, name: "Pozo séptico integrado 2 000 L con tapa para tráfico, bajo la entrada del parqueadero, conectado a la red de la parcelación" });
+  S("caja", v(23.6, 3.75), { lado_m: 0.8 }, "Caja de empalme a la red de alcantarillado de la parcelación", "CE");
+  b.note("SAN", "text", [v(24.5, 3.75)], "A RED DE ALCANTARILLADO DE LA PARCELACIÓN", { align: "center", bold: true, rot: PI / 2 }, 1.5);
   const AN = (tag: string, path: Vec2[], props: Props = {}) => b.run_("SAN", "AN", path, props, tag);
-  AN("Ø2\"", [v(3.0, 0.4), v(3.0, -1.6)]);
-  AN("Ø2\"", [v(4.1, 0.4), v(4.1, -0.5), v(3.0, -0.5)]);
-  AN("Ø2\"", [v(0.6, 1.04), v(0.6, -0.5), v(3.0, -0.5)]);
-  AN("Ø2\"", [v(1.8, 0.9), v(1.8, -0.5)]);
-  AN("Ø4\"", [v(7.49, 0.55), v(7.49, -1.6)]);
-  AN("Ø2\"", [v(9.1, 0.4), v(9.1, -0.6), v(7.5, -0.6)]);
-  AN("Ø2\"", [v(9.6, 0.6), v(9.6, -0.6)]);
-  AN("Ø4\"", [v(8.6, 0.55), v(8.6, -0.6)]);
-  AN("R-1 Ø4\" S=2%", [v(3.0, -1.6), v(7.5, -1.6)], { tramo: "R-1 Baño principal → CI-2", ud: 6, diametro_pulg: "4", pendiente_pct: 2 });
-  AN("R-2 Ø4\" S=2%", [v(7.5, -1.6), v(11.5, -1.6)], { tramo: "R-2 CI-2 → CI-3", ud: 17, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 2 });
-  AN("Ø3\" S=2%", [v(11.0, 3.2), v(11.7, 3.2), v(12.3, 3.2), v(12.3, -1.0)], { tramo: "R-3 Cocina → trampa de grasas", ud: 4, diametro_pulg: "3", pendiente_pct: 2 });
-  AN("Ø3\"", [v(12.3, -1.0), v(12.3, -1.6)]);
-  AN("Ø3\"", [v(12.0, 0.45), v(12.6, 0.45), v(12.6, 1.6)]);
-  AN("Ø3\"", [v(13.25, 0.85), v(13.25, -1.6)]);
-  AN("Ø2\"", [v(12.6, 0.45), v(12.6, -1.6)]);
-  AN("R-4 Ø4\" S=2%", [v(11.5, -1.6), v(14.4, -1.6)], { tramo: "R-4 CI-3 → CI-4", ud: 27, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 2 });
-  AN("Ø2\"", [v(14.75, 4.9), v(14.75, 3.9), v(14.25, 3.9)]);
-  AN("R-5 Ø4\" S=2%", [v(14.25, 3.9), v(15.6, 3.9), v(15.6, -1.2), v(14.4, -1.2), v(14.4, -1.6)], { tramo: "R-5 Baño social → CI-4", ud: 5, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
-  // Baño alcobas: sale por la fachada 3 a CI-6 y rodea al sur
-  AN("Ø2\"", [v(8.04, 7.65), v(7.85, 7.65), v(7.85, 6.35), v(7.55, 6.35)]);
-  AN("Ø2\"", [v(6.975, 7.45), v(6.6, 7.45), v(6.6, 6.35)]);
-  AN("R-6 Ø4\" S=2%", [v(7.55, 6.35), v(5.65, 6.35), v(5.65, 7.0), v(-1.6, 7.0)], { tramo: "R-6 Baño alcobas → CI-6 (bajo placa)", ud: 7, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
-  AN("R-7 Ø4\" S=2%", [v(-1.6, 7.0), v(-1.6, -1.6), v(3.0, -1.6)], { tramo: "R-7 CI-6 → CI-1", ud: 7, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
-  AN("R-8 Ø4\" S=2%", [v(14.4, -1.6), v(16.0, -1.6)], { tramo: "R-8 CI-4 → CI-5 (bajo el parqueadero)", ud: 39, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 4 });
-  AN("R-9 Ø4\" S=2%", [v(16.0, -1.6), v(16.0, -3.0), v(16.7, -3.0)], { tramo: "R-9 CI-5 → pozo séptico", ud: 39, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 4 });
-  AN("R-10 Ø6\" S=1%", [v(18.0, -3.7), v(18.0, -6.4)], { tramo: "R-10 Pozo séptico → red de la parcelación", ud: 39, diametro_pulg: "6", pendiente_pct: 1, sanitarios: 4 });
-  AN("Ø3\" (tapón)", [v(12.8, 13.6), v(12.8, 16.6)], { tramo: "Desagüe jacuzzi futuro", ud: 3, diametro_pulg: "3", pendiente_pct: 2 });
+  AN("Ø2\"", [v(3.0, 0.4), v(3.0, 0.75)]);
+  AN("Ø2\"", [v(4.0, 0.4), v(4.0, 0.75)]);
+  AN("Ø2\"", [v(0.6, 1.04), v(0.6, 0.75)]);
+  AN("Ø2\"", [v(1.75, 0.9), v(1.75, 0.75)]);
+  AN("Ø4\"", [v(7.72, 0.55), v(7.72, 0.75)]);
+  AN("Ø4\"", [v(9.22, 0.55), v(9.22, 0.75)]);
+  AN("Ø2\"", [v(9.8, 0.4), v(9.8, 0.75)]);
+  AN("Ø2\"", [v(8.53, 0.6), v(8.53, 0.75)]);
+  AN("R-1 Ø4\" S=2%", [v(-1.6, 0.75), v(7.3, 0.75)], { tramo: "R-1 CI-1 → RI-1 (bajo placa, baño principal)", ud: 13, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
+  AN("R-2 Ø4\" S=2%", [v(7.3, 0.75), v(12.9, 0.75)], { tramo: "R-2 RI-1 → RI-2 (bajo placa)", ud: 28, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 3 });
+  AN("Ø3\" S=2%", [v(10.9, 2.8), v(11.7, 2.8), v(12.2, 2.8)], { tramo: "R-3 Cocina → trampa de grasas", ud: 4, diametro_pulg: "3", pendiente_pct: 2 });
+  AN("Ø3\"", [v(12.2, 2.8), v(12.2, 0.75)]);
+  AN("Ø3\"", [v(12.0, 0.45), v(12.0, 0.75)]);
+  AN("Ø3\"", [v(13.25, 0.85), v(13.25, 0.75)]);
+  AN("Ø2\"", [v(12.6, 1.6), v(12.6, 0.75)]);
+  AN("R-4 Ø4\" S=2%", [v(12.9, 0.75), v(15.8, 0.75)], { tramo: "R-4 RI-2 → CI-4 (sale por la fachada 1)", ud: 34, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 3 });
+  AN("R-5 Ø4\" S=2%", [v(14.55, 4.75), v(15.8, 4.75), v(15.8, 0.75)], { tramo: "R-5 Baño social → CI-4", ud: 5, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
+  // Baño alcobas: sale por la fachada 3 a CI-6 y baja a CI-1
+  AN("Ø2\"", [v(7.85, 6.3), v(7.85, 6.35), v(6.9, 6.35)]);
+  AN("Ø2\"", [v(7.775, 7.45), v(7.4, 7.45), v(7.4, 6.35)]);
+  AN("R-6 Ø4\" S=2%", [v(6.9, 6.35), v(5.65, 6.35), v(5.65, 7.0), v(-1.6, 7.0)], { tramo: "R-6 Baño alcobas → CI-6 (bajo placa)", ud: 7, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
+  AN("R-7 Ø4\" S=2%", [v(-1.6, 7.0), v(-1.6, 0.75)], { tramo: "R-7 CI-6 → CI-1", ud: 7, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 1 });
+  AN("R-8 Ø4\" S=2%", [v(15.8, 0.75), v(20.6, 0.75), v(20.6, 3.75)], { tramo: "R-8 CI-4 → CI-5 (bajo el parqueadero)", ud: 39, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 4 });
+  AN("R-9 Ø4\" S=2%", [v(20.6, 3.75), v(21.3, 3.75)], { tramo: "R-9 CI-5 → pozo séptico", ud: 42, diametro_pulg: "4", pendiente_pct: 2, sanitarios: 4 });
+  AN("R-10 Ø6\" S=1%", [v(22.7, 3.75), v(23.6, 3.75)], { tramo: "R-10 Pozo séptico → red de la parcelación", ud: 42, diametro_pulg: "6", pendiente_pct: 1, sanitarios: 4 });
+  AN("Ø3\"", [v(12.8, 14.8), v(12.8, 16.6)], { tramo: "Desagüe jacuzzi", ud: 3, diametro_pulg: "3", pendiente_pct: 2 });
   AN("Ø3\"", [v(12.8, 16.6), v(16.0, 16.6), v(16.0, 7.0)]);
-  AN("R-11 Ø4\" S=2%", [v(16.0, 7.0), v(16.0, 6.4), v(21.4, 6.4), v(21.4, -1.6), v(16.0, -1.6)], { tramo: "R-11 Pérgola / jacuzzi → CI-5", ud: 3, diametro_pulg: "4", pendiente_pct: 2 });
+  AN("R-11 Ø4\" S=2%", [v(16.0, 7.0), v(20.6, 7.0), v(20.6, 3.75)], { tramo: "R-11 Pérgola / jacuzzi → CI-5", ud: 3, diametro_pulg: "4", pendiente_pct: 2 });
 
   // ─── Aguas lluvias en terreno ────────────────────────────────
+  // La cubierta cae a la fachada 3: bajantes al occidente, tanque de aprovechamiento y zanja de infiltración
+  // dentro del lote (nada sale al lindero sur). El parqueadero descarga a la cuneta de la vía.
   const ALL = (tag: string, path: Vec2[], props: Props = {}) => b.run_("SAN", "ALL", path, props, tag);
   for (const [tag, at] of [["CALL-1", v(-2.2, 0.5)], ["CALL-2", v(-2.2, 6.0)], ["CALL-3", v(-2.2, 11.5)], ["CALL-4", v(21.9, 6.6)]] as const) S("caja", at, { lado_m: 0.5 }, `Caja de aguas lluvias ${tag}`, tag);
   for (const at of [v(-1.0, 0.5), v(-1.0, 6.0), v(-1.0, 11.5)]) S("bajante", at, {}, "Bajante de aguas lluvias Ø4\"");
@@ -745,43 +779,50 @@ export function buildBosqueAgua(): BimModel {
   ALL("Ø4\"", [v(-1.0, 11.5), v(-2.2, 11.5)]);
   ALL("Ø4\"", [v(-1.0, 6.0), v(-2.2, 6.0)]);
   ALL("Ø4\"", [v(-1.0, 0.5), v(-2.2, 0.5)]);
-  ALL("ALL Ø6\" S=1%", [v(-2.2, 11.5), v(-2.2, 6.0), v(-2.2, 0.5), v(-2.2, -3.6), v(15.0, -3.6), v(15.0, -8.0)], { tramo: "Colector occidental y sur de aguas lluvias", area_m2: 245, diametro: "PVC 6\"", capacidad_l_s: 19 });
-  ALL("Ø4\"", [v(21.2, 6.2), v(21.9, 6.2), v(21.9, -3.6), v(15.0, -3.6)]);
-  b.device("SAN", "tanque", v(-4.0, 3.0), 0, { diametro_m: 1.5, rotulo: "ALL 2 m³", ocultar_rotulo: true }, { name: "Tanque de aprovechamiento de aguas lluvias para riego" });
-  ALL("Ø4\" a tanque", [v(-2.2, 3.0), v(-3.25, 3.0)]);
-  b.note("SAN", "text", [v(15.0, -8.4)], "A CUNETA / RED PLUVIAL DE LA PARCELACIÓN", { align: "center" }, 1.6);
+  ALL("ALL Ø6\" S=1%", [v(-2.2, 11.5), v(-2.2, 6.0), v(-2.2, 0.5), v(-3.25, 0.5), v(-3.25, 1.5)], { tramo: "Colector occidental de aguas lluvias → tanque", area_m2: 245, diametro: "PVC 6\"", capacidad_l_s: 19 });
+  b.device("SAN", "tanque", v(-4.0, 1.5), 0, { diametro_m: 1.5, rotulo: "ALL 2 m³", ocultar_rotulo: true }, { name: "Tanque de aprovechamiento de aguas lluvias para riego" });
+  ALL("Rebose Ø6\"", [v(-4.75, 1.5), v(-5.6, 1.5), v(-5.6, 3.0)], { tramo: "Rebose del tanque → zanja de infiltración", diametro: "PVC 6\"" });
+  b.note("SAN", "outline", rect(-5.9, 3.0, -5.3, 11.0), undefined, { descripcion: "Zanja de infiltración 0.60 × 8.00 × 1.00 m en grava con geotextil" });
+  b.note("SAN", "text", [v(-4.9, 7.0)], "ZANJA DE INFILTRACIÓN 0.60 × 8.00 m", { align: "center", rot: PI / 2 }, 1.4);
+  ALL("Ø4\"", [v(21.2, 6.2), v(21.9, 6.2), v(21.9, 6.6)]);
+  ALL("Ø4\"", [v(21.9, 6.6), v(23.6, 6.6)], { tramo: "Aguas lluvias parqueadero → cuneta de la vía", diametro: "PVC 4\"" });
+  b.note("SAN", "text", [v(24.5, 6.6)], "A CUNETA DE LA VÍA", { align: "center", rot: PI / 2 }, 1.4);
 
-  // ─── GAS NATURAL: cocina, secadora, chimenea y BBQ ───────────
-  b.device("GAS", "medidor-gas", v(22.9, -2.2), 1.0, { ocultar_rotulo: true }, { name: "Centro de medición G4, regulador 2.ª etapa 20 mbar" });
-  b.device("GAS", "valvula-gas", v(22.9, -1.5), 0.5, { ocultar_rotulo: true }, { name: "Válvula de corte general" });
+  // ─── GAS NATURAL: cocina, secadora, chimenea, BBQ y fogata exterior ───────────
+  b.device("GAS", "medidor-gas", v(22.6, 8.3), 1.0, { ocultar_rotulo: true }, { name: "Centro de medición G4, regulador 2.ª etapa 20 mbar" });
+  b.device("GAS", "valvula-gas", v(22.0, 8.3), 0.5, { ocultar_rotulo: true }, { name: "Válvula de corte general" });
   const G = (at: Vec2, kw: number, tag: string, name: string, hh = 0.6) => b.device("GAS", "artefacto-gas", at, hh, { kw, ocultar_rotulo: true }, { name, tag });
   G(v(11.25, 4.75), 11, "EST 11 kW", "Cubierta de cocción 5 puestos en la isla (11 kW)", 0.5);
   G(v(12.65, 0.75), 6, "SEC 6 kW", "Secadora a gas (6 kW)", 0.3);
   G(v(9.45, 9.35), 8, "CHI 8 kW", "Chimenea a gas de cámara estanca (8 kW)", 0.3);
   G(v(0.9, 15.5), 10, "BBQ 10 kW", "Asador a gas bajo la pérgola (10 kW)", 0.6);
+  G(v(-3.4, 15.5), 15, "FOG 15 kW", "Chimenea-fogata a gas de la sala exterior (15 kW)", 0.4);
   const gp = (at: Vec2, name: string) => b.device("GAS", "punto-gas", at, 0.5, { ocultar_rotulo: true }, { name });
   gp(v(11.6, 4.45), "Salida cubierta de cocción (bajo piso en camisa)");
   gp(v(12.9, 0.35), "Salida secadora");
   gp(v(9.25, 9.0), "Salida chimenea");
   gp(v(0.9, 15.85), "Salida asador");
+  gp(v(-3.4, 15.0), "Salida fogata (válvula de corte en caja de piso)");
   const GR = (tag: string, path: Vec2[], props: Props) => b.run_("GAS", "GAS", path, props, tag);
-  GR("G-1 PE 1\"", [v(22.9, -2.2), v(22.9, -0.5), v(15.6, -0.5), v(15.6, 0.35)], { tramo: "G-1 Medidor → fachada 1", kw: 35, di_mm: 26.2, diametro: "PE 32 mm SDR 11", ruta_critica: true, vertical_m: 0.6 });
-  GR("G-2 Ø20", [v(15.6, 0.35), v(12.9, 0.35)], { tramo: "G-2 Ramal secadora", kw: 6, di_mm: 20, diametro: "PE-AL-PE 2025", vertical_m: 2.6 });
-  GR("G-3 Ø20", [v(15.6, 0.35), v(15.6, 6.45), v(13.0, 6.45), v(13.0, 4.45), v(11.6, 4.45)], { tramo: "G-3 Fachada 1 → isla (bajo piso en camisa)", kw: 29, di_mm: 20, diametro: "PE-AL-PE 2025", ruta_critica: true });
-  GR("G-4 Ø20", [v(13.0, 6.45), v(9.25, 6.45), v(9.25, 9.0)], { tramo: "G-4 → chimenea", kw: 18, di_mm: 20, diametro: "PE-AL-PE 2025", ruta_critica: true });
-  GR("G-5 Ø16", [v(9.25, 9.0), v(9.25, 12.3), v(0.9, 12.3), v(0.9, 15.85)], { tramo: "G-5 Chimenea → asador pérgola (enterrado)", kw: 10, di_mm: 16, diametro: "PE-AL-PE 1620", ruta_critica: true, vertical_m: 2.4 });
+  GR("G-1 PE 1\"", [v(22.6, 8.3), v(21.8, 8.3), v(21.8, 6.45), v(15.6, 6.45)], { tramo: "G-1 Medidor → fachada 1", kw: 50, di_mm: 26.2, diametro: "PE 32 mm SDR 11", ruta_critica: true, vertical_m: 0.6 });
+  GR("G-2 Ø20", [v(15.6, 6.45), v(15.6, 0.35), v(12.9, 0.35)], { tramo: "G-2 Ramal secadora", kw: 6, di_mm: 20, diametro: "PE-AL-PE 2025", vertical_m: 2.6 });
+  GR("G-3 Ø25", [v(15.6, 6.45), v(13.0, 6.45), v(13.0, 4.45), v(11.6, 4.45)], { tramo: "G-3 Fachada 1 → isla (bajo piso en camisa)", kw: 44, di_mm: 26, diametro: "PE-AL-PE 2532", ruta_critica: true });
+  GR("G-4 Ø20", [v(13.0, 6.45), v(9.25, 6.45), v(9.25, 9.0)], { tramo: "G-4 → chimenea", kw: 33, di_mm: 20, diametro: "PE-AL-PE 2025", ruta_critica: true });
+  GR("G-5 Ø20", [v(9.25, 9.0), v(9.25, 12.3), v(0.9, 12.3)], { tramo: "G-5 Chimenea → pérgola (enterrado)", kw: 25, di_mm: 20, diametro: "PE-AL-PE 2025", ruta_critica: true });
+  GR("Ø16", [v(0.9, 12.3), v(0.9, 15.85)], { tramo: "G-6 → asador", kw: 10, di_mm: 16, diametro: "PE-AL-PE 1620", vertical_m: 0.9 });
+  GR("G-7 Ø20", [v(0.9, 12.3), v(-3.4, 12.3), v(-3.4, 15.0)], { tramo: "G-7 → fogata sala exterior (enterrado)", kw: 15, di_mm: 20, diametro: "PE-AL-PE 2025", ruta_critica: true, vertical_m: 0.4 });
 
   // ─── SOLAR (equipos en el cuarto técnico) ────────────────────
   b.device("SOL", "inversor", v(14.0, 2.68), 1.4, { ocultar_rotulo: true }, { name: "Inversor híbrido 12 kW 120/240 V" });
   b.device("SOL", "bateria", v(14.55, 2.75), 0.1, { ocultar_rotulo: true }, { name: "Baterías LiFePO4 48 V 15.36 kWh (3 × 5.12 kWh, murales)" });
-  b.device("SOL", "combinadora", v(14.6, 3.2), 1.6, { ocultar_rotulo: true }, { name: "Caja combinadora DC" });
-  b.run_("SOL", "DC", [v(14.75, 3.45), v(14.75, 3.2), v(14.6, 3.2)], {}, "Bajante DC desde cubierta");
-  b.run_("SOL", "DC", [v(14.6, 3.2), v(14.6, 2.68), v(14.0, 2.68)], {}, "");
-  b.run_("SOL", "ACS", [v(14.0, 2.68), v(13.75, 2.68), v(13.75, 3.36), TG], {}, "AC inversor ↔ TG/TR");
+  b.device("SOL", "combinadora", v(14.75, 3.75), 1.6, { ocultar_rotulo: true }, { name: "Caja combinadora DC" });
+  b.run_("SOL", "DC", [v(14.75, 4.2), v(14.75, 3.75)], {}, "Bajante DC desde cubierta");
+  b.run_("SOL", "DC", [v(14.75, 3.75), v(14.75, 2.68), v(14.0, 2.68)], {}, "");
+  b.run_("SOL", "ACS", [v(14.0, 2.68), v(13.75, 2.68), v(13.75, 4.15), TG], {}, "AC inversor ↔ TG/TR");
 
   // ─── CUBIERTA (nivel superior) ───────────────────────────────
   b.levelId = roof;
-  b.note("ARQ", "outline", rect(-1.2, -1.2, 16.2, 13.2), undefined, { weight: 0.5 });
+  b.note("ARQ", "outline", rect(-1.2, 0, 16.2, 13.2), undefined, { weight: 0.5 });
   b.note("ARQ", "dashed", rect(0, 0, 15, 12), undefined, {});
   b.note("ARQ", "text", [v(7.5, 12.6)], "CUBIERTA EN PANEL SÁNDWICH TERMOACÚSTICO e = 75 mm, LÁMINA NEGRA MATE, SOBRE CORREAS METÁLICAS", { align: "center", bold: true }, 2);
   for (const y of [1.0, 6.0, 11.0]) b.note("ARQ", "arrow", [v(14.0, y), v(9.5, y)], "PENDIENTE 10 %");
@@ -789,7 +830,7 @@ export function buildBosqueAgua(): BimModel {
   b.note("ARQ", "text", [v(-1.6, 6.0)], "BORDE BAJO N+3.00 (FACHADA 3)", { rot: PI / 2, align: "center", bold: true }, 2);
   b.note("ARQ", "polygon", rect(8.55, 8.55, 9.45, 10.15), undefined, {});
   b.note("ARQ", "text", [v(9.0, 10.5)], "CHIMENEA EN PIEDRA", { align: "center" }, 1.6);
-  b.note("ARQ", "outline", rect(15.0, -0.3, 21.3, 6.3), undefined, { weight: 0.4 });
+  b.note("ARQ", "outline", rect(15.0, 0, 21.3, 6.3), undefined, { weight: 0.4 });
   b.note("ARQ", "text", [v(18.1, 3.4)], "CUBIERTA PARQUEADERO", { align: "center", bold: true }, 1.8);
   b.note("ARQ", "text", [v(18.1, 2.9)], "PANEL NEGRO · PEND. 3 % → ORIENTE", { align: "center" }, 1.6);
   b.note("ARQ", "outline", rect(0, 12.0, 15.0, 16.0), undefined, { weight: 0.3 });
@@ -948,7 +989,7 @@ const NOTES: Record<string, string[]> = {
     "Tomas generales a 0.30 m, tomas de mesón a 1.10 m, salidas especiales a la altura indicada en cada equipo.",
     "Protección GFCI en cocina, baños, ropas y exteriores. DPS tipo 2 en TG y tipo 1 en el medidor.",
     "Cargadores EV nivel 2 de 7.7 kW con gestión dinámica: entre ambos no superan 40 A.",
-    "Salida para jacuzzi futuro bajo la pérgola: 2P-50 A con diferencial 30 mA en caja IP66.",
+    "Jacuzzi empotrado bajo la pérgola: 2P-50 A con diferencial 30 mA en caja IP66.",
     "Recorridos esquemáticos; su longitud alimenta el cálculo de caída de tensión (E-03).",
   ],
   ILU: [
@@ -981,20 +1022,20 @@ const NOTES: Record<string, string[]> = {
     "Suministro desde la red de la parcelación a tanque de reserva de 2 000 L y equipo de presión de 1 HP.",
     "Agua caliente con calentadores eléctricos de paso en cada baño y en la cocina, junto a los aparatos que sirven.",
     "Distribución en tubería multicapa PEX-AL-PEX por cielo raso; agua caliente aislada con cañuela elastomérica de 9 mm.",
-    "Salida de agua fría con tapón para el jacuzzi futuro bajo la pérgola.",
+    "Llenado de agua fría para el jacuzzi empotrado bajo la pérgola.",
     "Presión mínima 10 m.c.a. en el aparato más desfavorable; velocidad máxima 2.0 m/s. Prueba hidrostática a 150 psi durante 2 h.",
   ],
   SAN: [
     "Diseño según NTC 1500. Tubería PVC sanitaria; pendiente mínima de 2 % en colectores.",
-    "Colector sur hacia el oriente: cruza bajo el parqueadero al pozo séptico y sale a la red de alcantarillado de la parcelación.",
-    "Pozo séptico integrado de 2 000 L con tapa para tráfico vehicular.",
+    "El costado sur es lindero con el lote vecino: ninguna caja, tubería ni equipo sale a ese lado. El colector va bajo la placa por la franja de baños con registros herméticos, sale por la fachada 1 y cruza bajo el parqueadero al pozo séptico.",
+    "Pozo séptico integrado de 2 000 L con tapa para tráfico vehicular, bajo la entrada del parqueadero (oriente), con salida a la red de alcantarillado de la parcelación.",
     "Cocina con trampa de grasas antes del colector. Ventilación de cada grupo sanitario hasta la cubierta.",
-    "Desagüe de 3\" con tapón para el jacuzzi futuro.",
-    "Aguas lluvias: canal occidental, 3 bajantes de 4\" y colector de 6\"; parte al tanque de 2 m³ para riego.",
+    "Desagüe de fondo de 3\" del jacuzzi a CI-7.",
+    "Aguas lluvias: canal occidental, 3 bajantes de 4\" y colector de 6\" al tanque de 2 m³ para riego; el rebose va a una zanja de infiltración dentro del lote. El parqueadero descarga a la cuneta de la vía.",
   ],
   GAS: [
     "Diseño según NTC 2505 y NTC 3631. Gas natural en baja presión, 20 mbar en el regulador.",
-    "Artefactos a gas: cubierta de cocción de la isla, secadora, chimenea de la sala y asador bajo la pérgola.",
+    "Artefactos a gas: cubierta de cocción de la isla, secadora, chimenea de la sala, asador bajo la pérgola y chimenea-fogata de la sala exterior (15 kW).",
     "El agua caliente es eléctrica (calentadores de paso por baño y cocina): no hay calentador a gas.",
     "Tubería enterrada en PE 100 a 0.60 m con cinta de señalización; interior en PE-AL-PE. Tramo a la isla bajo piso en camisa.",
     "Válvula de corte en cada artefacto y electroválvula general comandada por los detectores de gas.",
