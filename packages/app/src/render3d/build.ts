@@ -32,8 +32,24 @@ export interface HouseInfo {
   readonly door?: Vector3;
   /** Punto dentro de la zona social y hacia dónde mirar (ventanal principal). */
   readonly interior?: { eye: Vector3; look: Vector3 };
+  /** Espacios con cuatro tomas cada uno: desde cada esquina hacia la opuesta, a la altura de los ojos. */
+  readonly rooms: readonly RoomShots[];
+  /** Fachadas de la casa (E, N, W, S) con su nombre del proyecto, centro, normal hacia afuera y ancho. */
+  readonly facades: readonly { key: "E" | "N" | "W" | "S"; name: string; center: Vector3; normal: Vector3; width: number }[];
   readonly styleName: string;
   readonly defaults: Pick<SceneOptions, "wallColor" | "roofColor" | "accentColor" | "frameColor">;
+}
+
+export interface Shot {
+  readonly eye: Vector3;
+  readonly look: Vector3;
+}
+export interface RoomShots {
+  readonly num: string;
+  readonly name: string;
+  readonly area: number;
+  readonly exterior: boolean;
+  readonly shots: readonly Shot[];
 }
 
 type P3 = [number, number, number]; // en coordenadas del plano: x, y, z
@@ -189,6 +205,9 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   const M = {
     ext: () => use("ext", () => std(facadeColor, wallKind === "ladrillo" ? 0.9 : 0.85, finishTex(wallKind, facadeColor))),
     int: () => use("int", () => std("#f4f1ec", 0.9, plasterTex("#f4f1ec"))),
+    cladStone: () => use("cladStone", () => std(facadeColor, 0.88, stoneTex(wallKind === "piedra" ? facadeColor : "#b9b5ad"))),
+    plaster: () => use("plaster", () => std("#ece8e0", 0.85, plasterTex("#ece8e0"))),
+    teak: () => use("teak", () => std("#8a5a34", 0.6, woodTex("#8a5a34", false), { clearcoat: 0.2, clearcoatRoughness: 0.5 })),
     accent: () => use("accent", () => std(o.accentColor, accentKind === "madera" || accentKind === "celosia" ? 0.6 : 0.85, finishTex(accentKind, o.accentColor), accentKind === "madera" || accentKind === "celosia" ? { clearcoat: 0.15, clearcoatRoughness: 0.5 } : {})),
     base: () => use("base", () => std("#8b857b", 0.9, finishTex(baseKind === "estuco" ? "concreto" : baseKind, baseKind === "ladrillo" ? facadeColor : baseKind === "concreto" ? "#a19f99" : "#9a948a"))),
     roof: () => use("roof", () => (roofMat === "lamina" ? std(o.roofColor, 0.42, roofTex("lamina", o.roofColor), { metalness: 0.55 }) : std(o.roofColor, roofMat === "teja" ? 0.75 : 0.9, roofTex(roofMat, o.roofColor)))),
@@ -266,7 +285,19 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     const zt = Math.min(z0w + wall.height, capOf(wall, z0w));
     const facade = typeof wall.properties?.["fachada"] === "string";
     if (facade) facadeWalls.push({ a: wall.start, b: wall.end });
-    const extAcc = facade ? (wall.id === mainHost && accentKind !== "estuco" ? M.accent() : M.ext()) : M.int();
+    // Acabado exterior por muro (`acabado_ext`: piedra, madera, estuco); si no, el del estilo.
+    const finish = str((wall.properties ?? {}) as Props, "acabado_ext", "");
+    const extAcc = facade
+      ? finish === "madera"
+        ? M.accent()
+        : finish === "piedra"
+          ? M.cladStone()
+          : finish === "estuco"
+            ? M.plaster()
+            : wall.id === mainHost && accentKind !== "estuco"
+              ? M.accent()
+              : M.ext()
+      : M.int();
     const intAcc = M.int();
     const ops = [...(reader.indices.openingsOfHost(wall.id) ?? [])].map((id) => getOfKind(reader, id, "Opening")).filter((x): x is Opening => !!x).sort((a, b) => a.offsetAlongAxis - b.offsetAlongAxis);
     const half = f.thickness / 2;
@@ -466,9 +497,70 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   if (typeof pr["parqueadero_xmin"] === "number") {
     const x0 = num(pr, "parqueadero_xmin", 0), x1 = num(pr, "parqueadero_xmax", 0), y0 = num(pr, "parqueadero_ymin", 0), y1 = num(pr, "parqueadero_ymax", 0);
     const h = z00 + num(pr, "parqueadero_altura_m", 2.8);
-    aabb(M.roof(), x0 - 0.3, y0 - 0.3, x1 + 0.05, y1 + 0.3, h, h + 0.18, M.roof());
-    aabb(M.soffit(), x0 - 0.3, y0 - 0.3, x1 + 0.05, y1 + 0.3, h - 0.01, h, M.soffit());
-    for (const [cx, cy] of [[x0 + 0.1, y0 + 0.1], [x0 + 0.1, y1 - 0.1]] as const) aabb(M.frame(), cx - 0.075, cy - 0.075, cx + 0.075, cy + 0.075, z00 - 0.13, h, M.frame());
+    // El parqueadero puede estar a cualquier lado de la casa: el alero libre y las columnas van en el lado opuesto a ella.
+    const houseE = num(pr, "casa_xmax", NaN);
+    const east = Number.isFinite(houseE) && x0 >= houseE - 0.2;
+    const ox0 = east ? x0 - 0.05 : x0 - 0.3, ox1 = east ? x1 + 0.3 : x1 + 0.05;
+    aabb(M.roof(), ox0, y0 - 0.3, ox1, y1 + 0.3, h, h + 0.18, M.roof());
+    aabb(M.soffit(), ox0, y0 - 0.3, ox1, y1 + 0.3, h - 0.01, h, M.soffit());
+    const cxs = east ? x1 - 0.1 : x0 + 0.1;
+    const posts: (readonly [number, number])[] = [[cxs, y0 + 0.1], [cxs, y1 - 0.1]];
+    if (y1 - y0 > 5.5) posts.push([cxs, (y0 + y1) / 2]);
+    for (const [cx, cy] of posts) aabb(M.frame(), cx - 0.075, cy - 0.075, cx + 0.075, cy + 0.075, z00 - 0.13, h, M.frame());
+  }
+
+  // ─── Pérgola (acero negro + listones de teca) ──────────────
+  try {
+    const pg = JSON.parse(str(pr, "pergola", "")) as { x0: number; y0: number; x1: number; y1: number; h?: number; paso_m?: number };
+    if (pg && typeof pg.x0 === "number") {
+      const ph = z00 + (pg.h ?? 3.0);
+      const s = 0.12;
+      // Columnas en el borde libre (el lado opuesto a la casa) cada ~5 m; vigas perimetrales HSS 200×100.
+      const hx0 = num(pr, "casa_xmin", -1e9), hx1 = num(pr, "casa_xmax", 1e9), hy0 = num(pr, "casa_ymin", -1e9), hy1 = num(pr, "casa_ymax", 1e9);
+      const freeN = pg.y0 >= hy1 - 0.2, freeS = pg.y1 <= hy0 + 0.2;
+      const alongX = freeN || freeS;
+      const edge = freeN ? pg.y1 : freeS ? pg.y0 : pg.x0 >= hx1 - 0.2 ? pg.x1 : pg.x0;
+      const L0 = alongX ? pg.x0 : pg.y0, L1 = alongX ? pg.x1 : pg.y1;
+      const n = Math.max(1, Math.round((L1 - L0) / 5));
+      for (let k = 0; k <= n; k++) {
+        const t = L0 + 0.1 + ((L1 - L0 - 0.2) * k) / n;
+        const [cx, cy] = alongX ? [t, edge + (freeN ? -0.1 : 0.1)] : [edge + (pg.x0 >= hx1 - 0.2 ? -0.1 : 0.1), t];
+        aabb(M.frame(), cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2, z00 - 0.13, ph, M.frame());
+      }
+      const bw = 0.1, bh = 0.2;
+      aabb(M.frame(), pg.x0, pg.y0, pg.x1, pg.y0 + bw, ph - bh, ph, M.frame());
+      aabb(M.frame(), pg.x0, pg.y1 - bw, pg.x1, pg.y1, ph - bh, ph, M.frame());
+      aabb(M.frame(), pg.x0, pg.y0, pg.x0 + bw, pg.y1, ph - bh, ph, M.frame());
+      aabb(M.frame(), pg.x1 - bw, pg.y0, pg.x1, pg.y1, ph - bh, ph, M.frame());
+      const step = pg.paso_m ?? 0.45;
+      if (alongX) for (let x = pg.x0 + step; x < pg.x1 - 0.05; x += step) aabb(M.teak(), x - 0.025, pg.y0 + bw, x + 0.025, pg.y1 - bw, ph, ph + 0.15, M.teak());
+      else for (let y = pg.y0 + step; y < pg.y1 - 0.05; y += step) aabb(M.teak(), pg.x0 + bw, y - 0.025, pg.x1 - bw, y + 0.025, ph, ph + 0.15, M.teak());
+    }
+  } catch {
+    /* sin pérgola */
+  }
+
+  // ─── Chimenea en piedra (atraviesa la cubierta) ────────────
+  try {
+    const ch = JSON.parse(str(pr, "chimenea", "")) as { x: number; y: number; w?: number; d?: number; sobre_cubierta_m?: number };
+    if (ch && typeof ch.x === "number") {
+      const w = ch.w ?? 0.9, d = ch.d ?? 1.4;
+      const v0 = vols.find((v) => ch.x >= v.x0 && ch.x <= v.x1 && ch.y >= v.y0 && ch.y <= v.y1) ?? vols[0];
+      let top = z00 + fh + 1;
+      if (v0) {
+        const H = z00 + v0.floors * fh;
+        const sp = v0.type === "plana" ? 0 : slope;
+        const dist = v0.high === "E" ? v0.x1 - ch.x : v0.high === "W" ? ch.x - v0.x0 : v0.high === "N" ? v0.y1 - ch.y : ch.y - v0.y0;
+        const span = v0.high === "E" || v0.high === "W" ? v0.x1 - v0.x0 : v0.y1 - v0.y0;
+        top = H + sp * (span - dist) + roofT + (ch.sobre_cubierta_m ?? 1.0);
+      }
+      aabb(M.cladStone(), ch.x - w / 2, ch.y - d / 2, ch.x + w / 2, ch.y + d / 2, z00, top, M.cladStone());
+      aabb(M.frame(), ch.x - w / 2 - 0.04, ch.y - d / 2 - 0.04, ch.x + w / 2 + 0.04, ch.y + d / 2 + 0.04, top, top + 0.08, M.frame());
+      // Boca de la chimenea hacia la sala (oriente)
+      aabb(M.frame(), ch.x + w / 2 - 0.02, ch.y - 0.5, ch.x + w / 2 + 0.01, ch.y + 0.5, z00 + 0.35, z00 + 0.85, M.frame());
+    }
+  } catch {
+    /* sin chimenea */
   }
 
   // ─── Mobiliario ────────────────────────────────────────────
@@ -520,7 +612,10 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
         const name = str(p, "carpinteria", str(p, "rotulo", "")).toLowerCase();
         if (tipo === "closet" || tipo === "alto") box(-w / 2, 0, w / 2, dp, 0, 2.4, M.oak());
         else if (/tv/.test(name)) box(-w / 2, 0, w / 2, dp, 0.2, 0.55, M.darkWood());
-        else if (/escritorio/.test(name)) box(-w / 2, 0, w / 2, dp, 0.72, 0.76, M.oak());
+        else if (/escritorio|maquillaje|tocador/.test(name)) {
+          box(-w / 2, 0, w / 2, dp, 0.72, 0.76, M.oak());
+          if (/maquillaje|tocador/.test(name)) box(-w / 2 + 0.1, 0, w / 2 - 0.1, 0.02, 1.0, 1.9, M.glass());
+        }
         else {
           box(-w / 2, 0, w / 2, dp, 0.1, 0.88, /isla|cocina|lavadero|bbq/.test(name) ? M.lacquer() : M.oak());
           box(-w / 2 - 0.02, -0.02, w / 2 + 0.02, dp + 0.03, 0.88, 0.91, M.marble());
@@ -532,6 +627,13 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
         box(-w / 2, 0, w / 2, 0.5, 0.3, 0.82, M.oak());
         box(-w / 2 - 0.02, 0, w / 2 + 0.02, 0.52, 0.82, 0.85, M.marble());
         break;
+      case "banera": {
+        // Bañera exenta: casco en solid surface blanco y espejo de agua.
+        const L = num(p, "ancho_m", 1.7), D = num(p, "fondo_m", 0.8);
+        box(-L / 2, 0.05, L / 2, D, 0, 0.58, M.ceramic());
+        box(-L / 2 + 0.08, 0.13, L / 2 - 0.08, D - 0.08, 0.5, 0.585, M.glass());
+        break;
+      }
       case "wc":
         box(-0.19, 0, 0.19, 0.18, 0, 0.8, M.ceramic());
         box(-0.18, 0.18, 0.18, 0.68, 0, 0.42, M.ceramic());
@@ -714,6 +816,61 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     // Desde una esquina interior hacia la diagonal opuesta: se ve el espacio y su ventanal.
     interior = { eye: W([x0 + 0.5, y0 + 0.5, z]), look: W([x1, y1, z - 0.15]) };
   }
+  // Cuatro tomas por espacio: la cámara en cada esquina (metida hacia el centro hasta quedar dentro
+  // del polígono) mirando a la esquina opuesta; en los espacios pequeños se baja un poco la mirada.
+  const rooms: RoomShots[] = [];
+  const inside = (b: readonly { x: number; y: number }[], x: number, y: number) => {
+    let c = false;
+    for (let i = 0, j = b.length - 1; i < b.length; j = i++) {
+      const a = b[i]!, q = b[j]!;
+      if (a.y > y !== q.y > y && x < ((q.x - a.x) * (y - a.y)) / (q.y - a.y) + a.x) c = !c;
+    }
+    return c;
+  };
+  for (const sp of spaces) {
+    const b = sp.boundary;
+    const xs = b.map((p) => p.x), ys = b.map((p) => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const area = Math.abs(ShapeUtils.area(b.map((p) => new Vector2(p.x, p.y))));
+    if (area < 0.8) continue;
+    const ext = sp.properties?.["exterior"] === true || /parqueadero|terraza|p[ée]rgola/i.test(sp.name ?? "");
+    const z = elevOf(sp.id) + (ext ? 1.6 : 1.4);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const small = Math.min(x1 - x0, y1 - y0) < 2.2;
+    const corners: [number, number][] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const shots: Shot[] = [];
+    for (let k = 0; k < 4; k++) {
+      const [ex, ey] = corners[k]!;
+      const [lx, ly] = corners[(k + 2) % 4]!;
+      let px = ex, py = ey;
+      for (let t = 0.12; t <= 0.9; t += 0.06) {
+        const inset = Math.min(0.45, 0.25 + 0.1 * t);
+        px = ex + (cx - ex) * t + Math.sign(cx - ex) * inset * (1 - t);
+        py = ey + (cy - ey) * t + Math.sign(cy - ey) * inset * (1 - t);
+        if (inside(b, px, py)) break;
+      }
+      // Exteriores: la cámara se aleja un poco más del borde para abarcar el espacio entero.
+      if (ext) (px = ex + (ex - cx) * 0.15), (py = ey + (ey - cy) * 0.15);
+      shots.push({ eye: W([px, py, z]), look: W([lx + (cx - lx) * 0.25, ly + (cy - ly) * 0.25, z - (small ? 0.35 : 0.2)]) });
+    }
+    rooms.push({ num: sp.number ?? "", name: sp.name ?? "Espacio", area, exterior: ext, shots });
+  }
+  rooms.sort((a, c) => a.num.localeCompare(c.num, "es", { numeric: true }));
+  let fnames: Partial<Record<"E" | "N" | "W" | "S", string>> = {};
+  try {
+    fnames = JSON.parse(str(pr, "fachada_nombres", "{}")) as typeof fnames;
+  } catch {
+    fnames = {};
+  }
+  const hx0 = num(pr, "casa_xmin", hb.min.x), hx1 = num(pr, "casa_xmax", hb.max.x);
+  const hy0 = num(pr, "casa_ymin", -hb.max.z), hy1 = num(pr, "casa_ymax", -hb.min.z);
+  const zc = (floorsLv[0]?.elevation ?? 0) + 1.6;
+  const facades: HouseInfo["facades"] = [
+    { key: "E", name: fnames.E ?? "Fachada oriental", center: W([hx1, (hy0 + hy1) / 2, zc]), normal: new Vector3(1, 0, 0), width: hy1 - hy0 },
+    { key: "N", name: fnames.N ?? "Fachada norte", center: W([(hx0 + hx1) / 2, hy1, zc]), normal: new Vector3(0, 0, -1), width: hx1 - hx0 },
+    { key: "W", name: fnames.W ?? "Fachada occidental", center: W([hx0, (hy0 + hy1) / 2, zc]), normal: new Vector3(-1, 0, 0), width: hy1 - hy0 },
+    { key: "S", name: fnames.S ?? "Fachada sur", center: W([(hx0 + hx1) / 2, hy0, zc]), normal: new Vector3(0, 0, 1), width: hx1 - hx0 },
+  ];
   const d = styleDefaults(reader);
-  return { group, lights, info: { box: hb, front, frontDir: frontNormal ?? new Vector3(0, 0, 1), ...(doorPos ? { door: doorPos } : {}), ...(interior ? { interior } : {}), styleName: d.name, defaults: d } };
+  return { group, lights, info: { box: hb, front, frontDir: frontNormal ?? new Vector3(0, 0, 1), ...(doorPos ? { door: doorPos } : {}), ...(interior ? { interior } : {}), rooms, facades, styleName: d.name, defaults: d } };
 }

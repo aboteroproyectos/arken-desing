@@ -292,6 +292,8 @@ button.link { background: none; border: 0; color: #1d5fa8; cursor: pointer; padd
 .r3-v { padding: 7px 8px; border: 1px solid #3a3e43; border-radius: 2px; background: #1e2124; color: #d8d4cc; font: 12px var(--font-body); cursor: pointer; text-align: left; }
 .r3-v:hover { border-color: var(--brass); }
 .r3-v.on { background: var(--brass); border-color: var(--brass); color: #16181a; font-weight: 600; }
+.r3-facades { margin-top: -4px; }
+.r3-note { margin: 6px 0 0; color: #9a968e; font: 11px var(--font-body); line-height: 1.4; }
 .r3-f { display: grid; gap: 4px; margin: 8px 0; font-size: 12px; color: #c9c5bd; }
 .r3-f > span { display: flex; justify-content: space-between; }
 .r3-f b { font: 500 11px var(--font-num); color: #fff; }

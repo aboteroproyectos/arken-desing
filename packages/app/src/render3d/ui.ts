@@ -8,7 +8,9 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { DenoiseMaterial, PhysicalCamera, WebGLPathTracer } from "three-gpu-pathtracer";
 import { PdfDocument } from "../pdf";
+import { zip, type ZipEntry } from "../zip";
 import { buildHouse, styleDefaults, type HouseInfo, type SceneOptions } from "./build";
+import { ambientMusic, captionOf, createVideoSink, planTour } from "./video";
 import { makeSky, sunDirection, sunLight } from "./sky";
 
 export interface RenderHost {
@@ -22,7 +24,8 @@ export interface RenderHost {
   logo?: string;
 }
 
-type ViewKey = "aerea-se" | "aerea-so" | "aerea-ne" | "aerea-no" | "frontal" | "peatonal" | "interior" | "planta";
+/** Vistas fijas, `fachada:E|N|W|S` o `esp:<índice>:<0-3>` (cuatro tomas por espacio). */
+type ViewKey = string;
 const VIEWS: [ViewKey, string][] = [
   ["peatonal", "Peatonal 3/4"],
   ["frontal", "Fachada principal"],
@@ -36,6 +39,8 @@ const VIEWS: [ViewKey, string][] = [
 const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const ASPECTS: [string, number][] = [["16:9", 16 / 9], ["3:2", 3 / 2], ["4:3", 4 / 3], ["1:1", 1], ["4:5 vertical", 4 / 5], ["9:16 vertical", 9 / 16]];
 const SIZES: [string, number][] = [["HD · 1920 px", 1920], ["2K · 2560 px", 2560], ["4K · 3840 px", 3840], ["6K · 6000 px", 6000]];
+const VQUAL: [string, number][] = [["Rápida · sombras en tiempo real", 0], ["Alta · trazado 24 muestras por cuadro", 24], ["Muy alta · 64 muestras", 64], ["Cine · 160 muestras", 160]];
+const VSIZE: [string, number][] = [["HD 720p", 720], ["Full HD 1080p", 1080], ["4K 2160p", 2160]];
 const QUALITY: [string, number][] = [["Borrador · 64 muestras", 64], ["Alta · 400 muestras", 400], ["Máxima · 1500 muestras", 1500]];
 
 interface State extends SceneOptions {
@@ -57,6 +62,11 @@ interface State extends SceneOptions {
   signature: boolean;
   vignette: boolean;
   denoise: boolean;
+  room: number;
+  vQuality: number;
+  vHeight: number;
+  vPerRoom: number;
+  vMusic: boolean;
 }
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -65,6 +75,9 @@ const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${String(
 export function showRenderStudio(host: RenderHost): void {
   const reader = host.reader();
   const d = styleDefaults(reader);
+  const proj = [...reader.entities()].find((e) => e.kind === "Project") as { titleBlock?: Record<string, string>; properties?: Record<string, unknown> } | undefined;
+  const firm = proj?.titleBlock?.["empresa"] || "ARKEN 360";
+  const forest = proj?.properties?.["entorno"] === "bosque";
   const st: State = {
     view: "peatonal",
     focal: 24,
@@ -72,7 +85,7 @@ export function showRenderStudio(host: RenderHost): void {
     fstop: 0,
     hour: 16.25,
     month: 7,
-    latitude: 6.2,
+    latitude: typeof proj?.properties?.["latitud"] === "number" ? Math.round((proj.properties["latitud"] as number) * 10) / 10 : 6.2,
     northDeg: 0,
     clouds: 0.35,
     haze: 0.15,
@@ -83,7 +96,7 @@ export function showRenderStudio(host: RenderHost): void {
     accentColor: d.accentColor,
     frameColor: d.frameColor,
     glass: "claro",
-    trees: 1,
+    trees: forest ? 2 : 1,
     shrubs: true,
     furniture: true,
     interiorLights: false,
@@ -94,6 +107,11 @@ export function showRenderStudio(host: RenderHost): void {
     signature: false,
     vignette: true,
     denoise: true,
+    room: 0,
+    vQuality: 24,
+    vHeight: 1080,
+    vPerRoom: 5,
+    vMusic: true,
   };
 
   // ─── Interfaz ─────────────────────────────────────────────
@@ -118,6 +136,7 @@ export function showRenderStudio(host: RenderHost): void {
     <aside class="r3-side">
       <details open><summary>Vista</summary>
         <div class="r3-views">${VIEWS.map(([k, l]) => `<button class="r3-v${k === st.view ? " on" : ""}" data-view="${k}">${l}</button>`).join("")}</div>
+        <div class="r3-views r3-facades"></div>
         ${range("focal", "Lente", 14, 85, 1, (v) => `${v} mm`)}
         ${check("straight", "Verticales rectas (corrección de perspectiva)")}
         ${select("fstop", "Profundidad de campo", [[0, "Todo enfocado"], [2.8, "f/2.8 · fondo muy difuso"], [5.6, "f/5.6 · fondo difuso"], [11, "f/11 · leve"]])}
@@ -132,6 +151,20 @@ export function showRenderStudio(host: RenderHost): void {
         ${range("exposure", "Exposición", -2, 2, 0.1, (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)} EV`)}
         ${select("tone", "Respuesta de color", [["agx", "Fotográfica (AgX)"], ["neutral", "Neutra"]])}
         ${check("interiorLights", "Luces interiores encendidas")}
+      </details>
+      <details open><summary>Espacios · 4 vistas</summary>
+        <label class="r3-f"><span>Espacio</span><select class="r3-room"></select></label>
+        <div class="r3-views r3-four">${[1, 2, 3, 4].map((k) => `<button class="r3-v" data-four="${k - 1}">Vista ${k}</button>`).join("")}</div>
+        <button class="lib-btn ghost r3-reset" data-a="batch">Renderizar todo (fachadas y 4 vistas de cada espacio) · ZIP</button>
+        <p class="r3-note">Usa el formato, la resolución y la calidad de «Imagen».</p>
+      </details>
+      <details><summary>Video recorrido</summary>
+        ${select("vQuality", "Calidad", VQUAL.map(([l, v]) => [v, l]))}
+        ${select("vHeight", "Resolución", VSIZE.map(([l, v]) => [v, l]))}
+        ${range("vPerRoom", "Segundos por espacio", 3, 10, 0.5, (v) => `${v} s`)}
+        ${check("vMusic", "Música ambiental")}
+        <button class="lib-btn r3-reset" data-a="video">Generar video del recorrido</button>
+        <p class="r3-note">Llegada aérea, acceso, cada espacio con su nombre y salida por la pérgola. MP4 (H.264) o WebM según el navegador.</p>
       </details>
       <details><summary>Materiales</summary>
         <div class="r3-colors">${color("wallColor", "Muros")}${color("roofColor", "Cubierta")}${color("accentColor", "Madera y acentos")}${color("frameColor", "Marcos")}</div>
@@ -150,7 +183,7 @@ export function showRenderStudio(host: RenderHost): void {
         ${select("samples", "Calidad", QUALITY.map(([l, v]) => [v, l]))}
         ${check("denoise", "Limpieza de ruido final (conserva bordes)")}
         ${check("vignette", "Viñeta suave")}
-        ${check("signature", "Firma ARKEN 360 y nombre del proyecto")}
+        ${check("signature", `Firma ${esc(firm)} y nombre del proyecto`)}
       </details>
     </aside>
   </div>
@@ -249,11 +282,34 @@ export function showRenderStudio(host: RenderHost): void {
     info = built.info;
     scene.add(house);
     lighting();
-    if (first) setView(st.view);
+    if (first) {
+      fillPresets();
+      setView(st.view);
+    }
     hud.textContent = "Preparando el trazado de rayos…";
     await new Promise((r) => setTimeout(r, 30));
     tracer.setScene(scene, camera);
     ready = true;
+  }
+
+  /** Botones de las cuatro fachadas y lista de espacios, con los nombres del proyecto. */
+  function fillPresets(): void {
+    if (!info) return;
+    const sentence = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
+    q<HTMLElement>(".r3-facades").innerHTML = info.facades
+      .map((f) => `<button class="r3-v" data-view="fachada:${f.key}">${esc(sentence(f.name))}</button>`)
+      .join("");
+    q<HTMLSelectElement>(".r3-room").innerHTML = info.rooms.map((r, i) => `<option value="${i}"${i === st.room ? " selected" : ""}>${esc(`${r.num} · ${captionOf(r.num, r.name)}`)}</option>`).join("");
+  }
+  /** Nombre de la vista para archivos y rótulos. */
+  function viewName(v: ViewKey): string {
+    if (v.startsWith("fachada:")) return info?.facades.find((x) => x.key === v.slice(8))?.name ?? "Fachada";
+    if (v.startsWith("esp:")) {
+      const [, ri, ki] = v.split(":");
+      const r = info?.rooms[Number(ri)];
+      return r ? `${r.num} ${captionOf(r.num, r.name)} · vista ${Number(ki) + 1}` : "Espacio";
+    }
+    return VIEWS.find(([k]) => k === v)?.[1] ?? "Vista";
   }
 
   // ─── Cámara ───────────────────────────────────────────────
@@ -261,6 +317,7 @@ export function showRenderStudio(host: RenderHost): void {
     if (!info) return;
     st.view = v;
     box.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+    box.querySelectorAll<HTMLButtonElement>("[data-four]").forEach((b) => b.classList.toggle("on", v === `esp:${st.room}:${b.dataset.four}`));
     const b = info.box;
     const c = b.getCenter(new Vector3());
     const size = b.getSize(new Vector3());
@@ -298,6 +355,23 @@ export function showRenderStudio(host: RenderHost): void {
       const dir = around(-38);
       eye = c.clone().addScaledVector(dir, fit(focal, 0.82)).setY(ground + 1.65);
       look = c.clone().addScaledVector(side, -rad * 0.05).setY(ground + H * 0.4);
+    } else if (v.startsWith("fachada:")) {
+      const fc = info.facades.find((x) => x.key === v.slice(8));
+      if (!fc) return setView("peatonal");
+      focal = 24;
+      const film = st.aspect >= 1 ? 36 : 36 * st.aspect;
+      const dist = (fc.width / 2 + 1.5) / Math.tan(Math.atan(film / 2 / focal)) / 0.86;
+      eye = fc.center.clone().addScaledVector(fc.normal, Math.max(dist, 9)).setY(ground + 1.6);
+      look = fc.center.clone().setY(ground + H * 0.38);
+    } else if (v.startsWith("esp:")) {
+      const [, ri, ki] = v.split(":");
+      const room = info.rooms[Number(ri)];
+      const shot = room?.shots[Number(ki)];
+      if (!room || !shot) return setView("peatonal");
+      st.room = Number(ri);
+      eye = shot.eye.clone();
+      look = shot.look.clone();
+      focal = room.exterior ? 20 : room.area < 6 ? 14 : 16;
     } else if (v === "interior" && info.interior) {
       eye = info.interior.eye.clone();
       look = info.interior.look.clone();
@@ -382,7 +456,7 @@ export function showRenderStudio(host: RenderHost): void {
     box.querySelectorAll<HTMLElement>("[data-out]").forEach((o) => {
       const k = o.dataset.out as keyof State;
       const v = st[k] as number;
-      o.textContent = k === "hour" ? hhmm(v) : k === "focal" ? `${v} mm` : k === "northDeg" ? `${v}°` : k === "latitude" ? `${v.toFixed(1)}°` : k === "exposure" ? `${v > 0 ? "+" : ""}${v.toFixed(1)} EV` : `${Math.round(v * 100)} %`;
+      o.textContent = k === "hour" ? hhmm(v) : k === "focal" ? `${v} mm` : k === "northDeg" ? `${v}°` : k === "latitude" ? `${v.toFixed(1)}°` : k === "exposure" ? `${v > 0 ? "+" : ""}${v.toFixed(1)} EV` : k === "vPerRoom" ? `${v} s` : `${Math.round(v * 100)} %`;
     });
   }
   const REBUILD = new Set<keyof State>(["wallColor", "roofColor", "accentColor", "frameColor", "glass", "trees", "shrubs", "furniture", "interiorLights", "ground"]);
@@ -391,6 +465,7 @@ export function showRenderStudio(host: RenderHost): void {
   let lightTimer: number | undefined;
   box.addEventListener("input", (ev) => {
     const el = ev.target as HTMLInputElement | HTMLSelectElement;
+    if (el.classList.contains("r3-room")) return setView(`esp:${el.value}:0`);
     const k = el.dataset.k as keyof State | undefined;
     if (!k) return;
     const raw = el instanceof HTMLInputElement && el.type === "checkbox" ? el.checked : el.value;
@@ -414,6 +489,8 @@ export function showRenderStudio(host: RenderHost): void {
     const t = ev.target as HTMLElement;
     const v = t.closest<HTMLElement>("[data-view]")?.dataset.view as ViewKey | undefined;
     if (v) return setView(v);
+    const four = t.closest<HTMLElement>("[data-four]")?.dataset.four;
+    if (four !== undefined) return setView(`esp:${st.room}:${four}`);
     const f = t.closest<HTMLElement>("[data-f]")?.dataset.f;
     if (f) return void saveAs(f);
     const a = t.closest<HTMLElement>("[data-a]")?.dataset.a;
@@ -424,6 +501,8 @@ export function showRenderStudio(host: RenderHost): void {
       return void rebuild();
     }
     if (a === "go") return void finalRender();
+    if (a === "batch") return void batchRender();
+    if (a === "video") return void recordVideo();
     if (a === "stop") stopFlag = true;
     if (a === "back") {
       q<HTMLElement>(".r3-done").hidden = true;
@@ -448,18 +527,8 @@ export function showRenderStudio(host: RenderHost): void {
   let stopFlag = false;
   let result: HTMLCanvasElement | undefined;
   let resultName = "";
-  async function finalRender(): Promise<void> {
-    if (!ready || !info) return;
-    stopFlag = false;
-    paused = true;
-    const busy = q<HTMLElement>(".r3-busy");
-    const bar = q<HTMLElement>(".r3-bar i");
-    const txt = q<HTMLElement>(".r3-busy-txt");
-    busy.hidden = false;
-    const w = st.aspect >= 1 ? st.size : Math.round(st.size * st.aspect);
-    const h = st.aspect >= 1 ? Math.round(st.size / st.aspect) : st.size;
-    txt.textContent = `Preparando ${w} × ${h} px…`;
-    bar.style.width = "0%";
+  /** Traza la vista actual en un lienzo aparte, con la cámara y la escena del estudio. */
+  async function trace(w: number, h: number, samples: number, onStep: (done: number) => void): Promise<{ canvas: HTMLCanvasElement; samples: number }> {
     const c = document.createElement("canvas");
     let r2: WebGLRenderer | undefined;
     let t2: WebGLPathTracer | undefined;
@@ -485,43 +554,269 @@ export function showRenderStudio(host: RenderHost): void {
       if (camera.view?.enabled) cam.setViewOffset(camera.view.fullWidth, camera.view.fullHeight, camera.view.offsetX, camera.view.offsetY, camera.view.width, camera.view.height);
       cam.updateProjectionMatrix();
       t2.setScene(scene, cam);
-      const t0 = performance.now();
-      while (t2.samples < st.samples && !stopFlag) {
-        for (let i = 0; i < 2 && t2.samples < st.samples; i++) t2.renderSample();
+      while (t2.samples < samples && !stopFlag) {
+        for (let i = 0; i < 2 && t2.samples < samples; i++) t2.renderSample();
         await new Promise((r) => requestAnimationFrame(r));
-        const p = Math.min(1, t2.samples / st.samples);
-        const el = (performance.now() - t0) / 1000;
-        const left = p > 0.02 ? (el / p) * (1 - p) : NaN;
+        onStep(Math.min(1, t2.samples / samples));
+      }
+      const done = Math.floor(t2.samples);
+      if (st.denoise && done > 0) denoise(r2, t2, done);
+      return { canvas: finish(c, w, h), samples: done };
+    } finally {
+      t2?.dispose();
+      r2?.dispose();
+    }
+  }
+  /** Filtro que promedia solo píxeles parecidos: quita el grano residual sin borrar bordes ni texturas. */
+  function denoise(r2: WebGLRenderer, t2: WebGLPathTracer, samples: number): void {
+    const sigma = samples < 40 ? 2.6 : samples < 100 ? 2.2 : samples < 600 ? 1.5 : 1.1;
+    const dm = new DenoiseMaterial({ map: t2.target.texture, sigma, kSigma: 1.6, threshold: samples < 40 ? 0.09 : samples < 100 ? 0.07 : 0.045 });
+    const fq = new FullScreenQuad(dm);
+    r2.setRenderTarget(null);
+    fq.render(r2);
+    fq.dispose();
+    dm.dispose();
+  }
+  const outSize = () => ({ w: st.aspect >= 1 ? st.size : Math.round(st.size * st.aspect), h: st.aspect >= 1 ? Math.round(st.size / st.aspect) : st.size });
+  const eta = (t0: number, p: number) => {
+    const el = (performance.now() - t0) / 1000;
+    const left = p > 0.02 ? (el / p) * (1 - p) : NaN;
+    return Number.isFinite(left) ? ` · faltan ≈ ${left > 90 ? `${Math.ceil(left / 60)} min` : `${Math.ceil(left)} s`}` : "";
+  };
+  function busyUi() {
+    const busy = q<HTMLElement>(".r3-busy");
+    busy.hidden = false;
+    return { busy, bar: q<HTMLElement>(".r3-bar i"), txt: q<HTMLElement>(".r3-busy-txt") };
+  }
+
+  async function finalRender(): Promise<void> {
+    if (!ready || !info) return;
+    stopFlag = false;
+    paused = true;
+    const { busy, bar, txt } = busyUi();
+    const { w, h } = outSize();
+    txt.textContent = `Preparando ${w} × ${h} px…`;
+    bar.style.width = "0%";
+    try {
+      const t0 = performance.now();
+      const r = await trace(w, h, st.samples, (p) => {
         bar.style.width = `${(p * 100).toFixed(1)}%`;
-        txt.textContent = `Trazando ${w} × ${h} px · ${Math.floor(t2.samples)} de ${st.samples} muestras${Number.isFinite(left) ? ` · faltan ≈ ${left > 90 ? `${Math.ceil(left / 60)} min` : `${Math.ceil(left)} s`}` : ""}`;
-      }
-      const samples = Math.floor(t2.samples);
-      if (st.denoise && samples > 0) {
-        // Filtro que promedia solo píxeles parecidos: quita el grano residual sin borrar bordes ni texturas.
-        const sigma = samples < 100 ? 2.2 : samples < 600 ? 1.5 : 1.1;
-        const dm = new DenoiseMaterial({ map: t2.target.texture, sigma, kSigma: 1.6, threshold: samples < 100 ? 0.07 : 0.045 });
-        const fq = new FullScreenQuad(dm);
-        r2.setRenderTarget(null);
-        fq.render(r2);
-        fq.dispose();
-        dm.dispose();
-      }
-      result = finish(c, w, h);
-      const vname = VIEWS.find(([k]) => k === st.view)?.[1] ?? "Vista";
+        txt.textContent = `Trazando ${w} × ${h} px · ${Math.floor(p * st.samples)} de ${st.samples} muestras${eta(t0, p)}`;
+      });
+      result = r.canvas;
+      const vname = viewName(st.view);
       resultName = host.fileName(`RENDER ${vname}`);
       const img = q<HTMLImageElement>(".r3-done img");
       img.src = result.toDataURL("image/jpeg", 0.9);
-      q<HTMLElement>(".r3-done-info").textContent = `${w} × ${h} px · ${samples} muestras · ${vname}`;
+      q<HTMLElement>(".r3-done-info").textContent = `${w} × ${h} px · ${r.samples} muestras · ${vname}`;
       q<HTMLElement>(".r3-done").hidden = false;
-      host.say(`Render terminado: ${w} × ${h} px, ${samples} muestras.`, true);
+      host.say(`Render terminado: ${w} × ${h} px, ${r.samples} muestras.`, true);
     } catch (err) {
       host.say(`No se pudo generar el render: ${err instanceof Error ? err.message : String(err)}`);
       paused = false;
     } finally {
+      busy.hidden = true;
+    }
+  }
+
+  /** Las cuatro fachadas y las cuatro vistas de cada espacio, en JPG, empacadas en un ZIP por carpetas. */
+  async function batchRender(): Promise<void> {
+    if (!ready || !info) return;
+    stopFlag = false;
+    paused = true;
+    const { busy, bar, txt } = busyUi();
+    const { w, h } = outSize();
+    const keep = st.view;
+    const hour0 = st.hour;
+    const jobs: { view: ViewKey; path: string }[] = [
+      ...info.facades.map((f, i) => ({ view: `fachada:${f.key}`, path: `Fachadas/${i + 1} ${f.name}.jpg` })),
+      ...info.rooms.flatMap((r, ri) => [0, 1, 2, 3].map((k) => ({ view: `esp:${ri}:${k}`, path: `Espacios/${r.num} ${captionOf(r.num, r.name)}/Vista ${k + 1}.jpg` }))),
+    ];
+    const entries: ZipEntry[] = [];
+    const t0 = performance.now();
+    try {
+      for (let j = 0; j < jobs.length && !stopFlag; j++) {
+        const job = jobs[j]!;
+        // Cada fachada con el sol de frente: oriente en la mañana, occidente en la tarde, norte y sur al mediodía.
+        const fk = job.view.startsWith("fachada:") ? job.view.slice(8) : "";
+        const hour = fk === "E" ? 8.75 : fk === "W" ? 16.25 : fk ? 12 : hour0;
+        if (hour !== st.hour) {
+          st.hour = hour;
+          lighting();
+        }
+        setView(job.view);
+        const r = await trace(w, h, st.samples, (p) => {
+          const tot = (j + p) / jobs.length;
+          bar.style.width = `${(tot * 100).toFixed(1)}%`;
+          txt.textContent = `Render ${j + 1} de ${jobs.length} · ${viewName(job.view)} · ${w} × ${h} px${eta(t0, tot)}`;
+        });
+        const blob = await new Promise<Blob | null>((res) => r.canvas.toBlob(res, "image/jpeg", 0.93));
+        if (blob) entries.push({ name: job.path.replace(/[\\:*?"<>|]/g, "-"), data: new Uint8Array(await blob.arrayBuffer()) });
+      }
+      if (entries.length) {
+        await host.save(`${host.fileName("RENDERS ESPACIOS")}.zip`, new Blob([zip(entries)], { type: "application/zip" }));
+        host.say(`${entries.length} renders guardados en un ZIP (${w} × ${h} px).`, true);
+      }
+    } catch (err) {
+      host.say(`No se pudieron generar los renders: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      busy.hidden = true;
+      paused = false;
+      if (st.hour !== hour0) {
+        st.hour = hour0;
+        lighting();
+        syncInputs();
+      }
+      setView(keep);
+    }
+  }
+
+  /**
+   * Video del recorrido: cada cuadro se dibuja con sombras en tiempo real (rápida) o con trazado de
+   * rayos y limpieza de ruido; cortes con fundido, rótulo de cada espacio y título de entrada y salida.
+   */
+  async function recordVideo(): Promise<void> {
+    if (!ready || !info) return;
+    stopFlag = false;
+    paused = true;
+    const { busy, bar, txt } = busyUi();
+    const fps = 30;
+    const H = st.vHeight, Wd = Math.round((H * 16) / 9 / 2) * 2;
+    const shots = planTour(info, st.vPerRoom);
+    const fade = Math.round(fps * 0.7);
+    const counts = shots.map((s) => Math.round(s.seconds * fps));
+    const total = counts.reduce((a, b) => a + b, 0);
+    const seconds = total / fps;
+    txt.textContent = st.vMusic ? "Componiendo la música ambiental…" : "Preparando el video…";
+    bar.style.width = "0%";
+    const c = document.createElement("canvas");
+    const out = document.createElement("canvas");
+    out.width = Wd;
+    out.height = H;
+    const prev = document.createElement("canvas");
+    prev.width = Wd;
+    prev.height = H;
+    const ox = out.getContext("2d")!;
+    const px = prev.getContext("2d")!;
+    let r2: WebGLRenderer | undefined;
+    let t2: WebGLPathTracer | undefined;
+    const keep = st.view;
+    try {
+      const music = st.vMusic ? await ambientMusic(seconds) : undefined;
+      const sink = await createVideoSink(Wd, H, fps, music);
+      r2 = new WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+      r2.setPixelRatio(1);
+      r2.setSize(Wd, H, false);
+      r2.outputColorSpace = SRGBColorSpace;
+      r2.shadowMap.enabled = true;
+      r2.shadowMap.type = PCFShadowMap;
+      applyTone(r2);
+      const cam = new PhysicalCamera(40, Wd / H, 0.05, 2000);
+      const filmV = 36 / (16 / 9);
+      if (st.vQuality > 0) {
+        t2 = new WebGLPathTracer(r2);
+        t2.renderDelay = 0;
+        t2.fadeDuration = 0;
+        t2.minSamples = 0;
+        t2.dynamicLowRes = false;
+        t2.rasterizeScene = false;
+        t2.renderToCanvas = true;
+        t2.bounces = 6;
+        t2.transmissiveBounces = 8;
+        t2.filterGlossyFactor = 0.4;
+        t2.setScene(scene, cam);
+      }
+      const t0 = performance.now();
+      let frame = 0;
+      for (let si = 0; si < shots.length && !stopFlag; si++) {
+        const shot = shots[si]!;
+        const n = counts[si]!;
+        for (let i = 0; i < n && !stopFlag; i++) {
+          const pose = shot.pose(n > 1 ? i / (n - 1) : 0);
+          cam.position.copy(pose.eye);
+          cam.fov = MathUtils.radToDeg(2 * Math.atan(filmV / 2 / pose.focal));
+          cam.updateProjectionMatrix();
+          cam.lookAt(pose.look);
+          cam.updateMatrixWorld();
+          if (t2) {
+            t2.updateCamera();
+            while (t2.samples < st.vQuality && !stopFlag) t2.renderSample();
+            denoise(r2, t2, Math.floor(t2.samples));
+          } else r2.render(scene, cam);
+          // Fundido con el final de la toma anterior.
+          const blend = si > 0 && i < fade;
+          if (blend && i === 0) px.drawImage(out, 0, 0);
+          ox.globalAlpha = 1;
+          ox.drawImage(c, 0, 0);
+          if (blend) {
+            ox.globalAlpha = 1 - (i + 1) / (fade + 1);
+            ox.drawImage(prev, 0, 0);
+            ox.globalAlpha = 1;
+          }
+          titles(ox, Wd, H, shot.caption, i / fps, (n - i) / fps, si, shots.length);
+          await sink.addFrame(out, frame++);
+          const p = frame / total;
+          bar.style.width = `${(Math.min(1, p) * 100).toFixed(1)}%`;
+          txt.textContent = `Video ${Wd} × ${H} · cuadro ${frame} de ${total} · ${shot.caption || "exterior"}${eta(t0, p)}`;
+          if (frame % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+      if (stopFlag) host.say("Video detenido.");
+      else {
+        txt.textContent = "Cerrando el archivo de video…";
+        const blob = await sink.finish();
+        await host.save(`${host.fileName("VIDEO RECORRIDO")}.${sink.ext}`, blob);
+        host.say(`Video guardado: ${Math.round(seconds)} s, ${Wd} × ${H}, ${sink.codec}.`, true);
+      }
+    } catch (err) {
+      host.say(`No se pudo generar el video: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
       t2?.dispose();
       r2?.dispose();
       busy.hidden = true;
+      paused = false;
+      setView(keep);
     }
+  }
+  /** Título de entrada y salida, y rótulo del espacio con fundido. */
+  function titles(x: CanvasRenderingContext2D, w: number, h: number, caption: string, since: number, left: number, si: number, n: number): void {
+    const u = h / 1080;
+    const font = `"Futura", "Century Gothic", "Avenir Next", system-ui, sans-serif`;
+    const a = (t: number) => MathUtils.clamp(t, 0, 1);
+    if (si === 0 || si === n - 1) {
+      const al = si === 0 ? a((since - 0.6) / 1.2) * a((left - 1.5) / 1.2) : a((since - 2.5) / 1.5);
+      if (al <= 0) return;
+      x.save();
+      x.globalAlpha = al;
+      x.fillStyle = "rgba(14,15,17,0.35)";
+      x.fillRect(0, h * 0.38, w, h * 0.24);
+      x.textAlign = "center";
+      x.textBaseline = "middle";
+      x.fillStyle = "#ffffff";
+      x.font = `500 ${64 * u}px ${font}`;
+      x.fillText(host.projectName().toUpperCase(), w / 2, h * 0.47);
+      x.fillStyle = "#e9d7b0";
+      x.font = `600 ${22 * u}px ${font}`;
+      x.fillText(`${firm.toUpperCase()}  ·  ${si === 0 ? "RECORRIDO DEL DISEÑO" : "DISEÑO Y CONSTRUCCIÓN"}`, w / 2, h * 0.545);
+      x.restore();
+      return;
+    }
+    if (!caption) return;
+    const al = a((since - 0.5) / 0.6) * a((left - 0.4) / 0.6);
+    if (al <= 0) return;
+    x.save();
+    x.globalAlpha = al;
+    const pad = 64 * u;
+    x.font = `500 ${40 * u}px ${font}`;
+    x.textBaseline = "alphabetic";
+    x.textAlign = "left";
+    x.shadowColor = "rgba(0,0,0,0.55)";
+    x.shadowBlur = 12 * u;
+    x.fillStyle = "#ffffff";
+    x.fillText(caption, pad, h - pad);
+    x.fillStyle = "#e9d7b0";
+    x.fillRect(pad, h - pad - 58 * u, 48 * u, 3 * u);
+    x.restore();
   }
   /** Copia la imagen trazada y aplica la viñeta y la firma, si se eligieron. */
   function finish(src: HTMLCanvasElement, w: number, h: number): HTMLCanvasElement {
@@ -545,7 +840,7 @@ export function showRenderStudio(host: RenderHost): void {
       x.fillStyle = "#e9d7b0";
       x.font = `600 ${15 * u}px "Futura", "Century Gothic", "Avenir Next", system-ui, sans-serif`;
       x.textBaseline = "middle";
-      x.fillText("ARKEN 360 · ARQUITECTURA · INGENIERÍA · CONSTRUCCIÓN", pad, h - 58 * u);
+      x.fillText(`${firm.toUpperCase()} · DISEÑO Y CONSTRUCCIÓN`, pad, h - 58 * u);
       x.fillStyle = "#ffffff";
       x.font = `500 ${24 * u}px "Futura", "Century Gothic", "Avenir Next", system-ui, sans-serif`;
       x.fillText(host.projectName().toUpperCase(), pad, h - 30 * u);
@@ -582,8 +877,8 @@ export function showRenderStudio(host: RenderHost): void {
         for (let i = 0, j = 0; i < data.length; i += 4, j += 3) (rgb[j] = data[i]!), (rgb[j + 1] = data[i + 1]!), (rgb[j + 2] = data[i + 2]!);
         const key = doc.addImage("render", { width: c.width, height: c.height, rgb });
         page.image(key, (pw - iw) / 2, m, iw, ih);
-        page.text("ARKEN 360", m, ph - m - 6, 5, { bold: true, color: "#16181a" });
-        page.text(`${host.projectName().toUpperCase()} · ${VIEWS.find(([k2]) => k2 === st.view)?.[1] ?? ""}`, m, ph - m - 0.5, 3.2, { color: "#41464c" });
+        page.text(firm.toUpperCase(), m, ph - m - 6, 5, { bold: true, color: "#16181a" });
+        page.text(`${host.projectName().toUpperCase()} · ${viewName(st.view)}`, m, ph - m - 0.5, 3.2, { color: "#41464c" });
         page.text("Imagen de referencia del diseño · ARKEN DISEÑO", pw - m, ph - m - 0.5, 2.6, { align: "right", color: "#767c83" });
         await host.save(`${resultName}.pdf`, new Blob([await doc.build()], { type: "application/pdf" }));
       }

@@ -76,10 +76,14 @@ function spacePlan(s: Space, mm: number): PlanPrimitive[] {
   const ly = s.properties?.["etiqueta_y"];
   const at = typeof lx === "number" && typeof ly === "number" ? { x: lx, y: ly } : polygonCentroid(s.boundary);
   const prims: PlanPrimitive[] = [{ kind: "polygon", points: s.boundary, style, fill: "tint", weight: 0 }];
-  prims.push({ kind: "text", at: { x: at.x, y: at.y + 2.2 * mm }, text: (s.name ?? "Espacio").toUpperCase(), height: 2.5 * mm, align: "center", bold: true, style });
-  prims.push({ kind: "text", at: { x: at.x, y: at.y - 1.4 * mm }, text: `${s.number} · ${area.toFixed(2)} m²`, height: 2 * mm, align: "center", style });
+  // `etiqueta_rot: true` gira el rótulo 90° (circulaciones y recintos angostos).
+  const rot = s.properties?.["etiqueta_rot"] === true ? Math.PI / 2 : 0;
+  const off = (d: number) => (rot ? { x: at.x - d, y: at.y } : { x: at.x, y: at.y + d });
+  const r = rot ? { rotation: rot } : {};
+  prims.push({ kind: "text", at: off(2.2 * mm), text: (s.name ?? "Espacio").toUpperCase(), height: 2.5 * mm, align: "center", bold: true, style, ...r });
+  prims.push({ kind: "text", at: off(-1.4 * mm), text: `${s.number} · ${area.toFixed(2)} m²`, height: 2 * mm, align: "center", style, ...r });
   const finish = str(s.properties?.["piso"]);
-  if (finish) prims.push({ kind: "text", at: { x: at.x, y: at.y - 4.4 * mm }, text: finish, height: 1.6 * mm, align: "center", style });
+  if (finish) prims.push({ kind: "text", at: off(-4.4 * mm), text: finish, height: 1.6 * mm, align: "center", style, ...r });
   return prims;
 }
 

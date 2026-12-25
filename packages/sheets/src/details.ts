@@ -218,8 +218,19 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
   const cp = { x0: num(pr, "parqueadero_xmin", NaN), x1: num(pr, "parqueadero_xmax", NaN), y0: num(pr, "parqueadero_ymin", NaN), y1: num(pr, "parqueadero_ymax", NaN), h: num(pr, "parqueadero_altura_m", 2.8) };
   const hasCp = Number.isFinite(cp.x0);
   // Escala: la mayor escala normalizada con la que las cuatro fachadas caben en su casilla.
-  const spanX = W + 2 * eave + 1 + (hasCp ? Math.max(0, X0 - cp.x0) + Math.max(0, cp.x1 - X1) : 0);
-  const spanY = L + 2 * eave + 1;
+  const spanX0 = W + 2 * eave + 1 + (hasCp ? Math.max(0, X0 - cp.x0) + Math.max(0, cp.x1 - X1) : 0);
+  let pgX = 0, pgY = 0;
+  try {
+    const pg = JSON.parse(str(pr, "pergola", "")) as { x0: number; y0: number; x1: number; y1: number };
+    if (pg && typeof pg.x0 === "number") {
+      pgX = Math.max(0, X0 - pg.x0) + Math.max(0, pg.x1 - X1);
+      pgY = Math.max(0, Y0 - pg.y0) + Math.max(0, pg.y1 - Y1);
+    }
+  } catch {
+    /* sin pérgola */
+  }
+  const spanY = L + 2 * eave + 1 + pgY;
+  const spanX = Math.max(spanX0, W + 2 * eave + 1 + pgX);
   const tall = Math.max(...vols.map((v) => v.floors * fh + Math.max(v.x1 - v.x0, v.y1 - v.y0) * (slope / 100) * 0.5)) + 1.2;
   // Dos acomodos posibles; se usa el que deja las fachadas más grandes: 2 × 2 con columnas a la medida
   // de cada fachada (sur y norte a la izquierda, oriente y occidente a la derecha) o una columna de cuatro.
@@ -244,12 +255,24 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
 
   const walls: Wall[] = [];
   for (const e of reader.entities()) if (e.kind === "Wall" && typeof e.properties?.["fachada"] === "string") walls.push(e);
+  // Nombres de fachada del proyecto (`fachada_nombres`: {"S": "...", ...}); si no, por orientación.
+  let names: Partial<Record<"S" | "W" | "N" | "E", string>> = {};
+  try {
+    names = JSON.parse(str(pr, "fachada_nombres", "{}")) as typeof names;
+  } catch {
+    names = {};
+  }
   const faces: { key: "S" | "W" | "N" | "E"; name: string }[] = [
-    { key: "S", name: "FACHADA PRINCIPAL (SUR)" },
-    { key: "W", name: "FACHADA OCCIDENTAL" },
-    { key: "N", name: "FACHADA POSTERIOR (NORTE)" },
-    { key: "E", name: "FACHADA ORIENTAL" },
+    { key: "S", name: names.S ?? "FACHADA PRINCIPAL (SUR)" },
+    { key: "W", name: names.W ?? "FACHADA OCCIDENTAL" },
+    { key: "N", name: names.N ?? "FACHADA POSTERIOR (NORTE)" },
+    { key: "E", name: names.E ?? "FACHADA ORIENTAL" },
   ];
+  // Acabado exterior por fachada (`acabado_ext` del muro: piedra, madera, estuco).
+  const faceFinish = (k: string) => {
+    const w = walls.find((x) => x.properties?.["fachada"] === k && typeof x.properties?.["acabado_ext"] === "string");
+    return w ? String(w.properties!["acabado_ext"]) : "";
+  };
   p.text(b.title ?? `FACHADAS · ${str(pr, "estilo_nombre", "").toUpperCase()} · ESCALA 1:${scale}`, b.x, b.y + b.h - 3, 2.6, "left", true, BRAND);
   const fill = (pts: [number, number][], color: string) => p.out.push({ kind: "polygon", points: pts.map(([x, y]) => p.w(x, y)), style: "hoja", fill: "solid", color, weight: 0 });
 
@@ -270,6 +293,21 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
     });
     let uL = -eave - 0.5,
       uR = width + eave + 0.5;
+    try {
+      const pg = JSON.parse(str(pr, "pergola", "")) as { x0: number; y0: number; x1: number; y1: number };
+      if (pg && typeof pg.x0 === "number") {
+        const ua = Math.min(toU(pg.x0, pg.y0), toU(pg.x1, pg.y1)),
+          ub = Math.max(toU(pg.x0, pg.y0), toU(pg.x1, pg.y1));
+        uL = Math.min(uL, ua - 0.5);
+        uR = Math.max(uR, ub + 0.5);
+      }
+    } catch {
+      /* sin pérgola */
+    }
+    if (hasCp && !along && ((fc.key === "E" && cp.x0 >= X1 - 0.2) || (fc.key === "W" && cp.x1 <= X0 + 0.2))) {
+      uL = Math.min(uL, toU(0, cp.y0), toU(0, cp.y1));
+      uR = Math.max(uR, toU(0, cp.y0), toU(0, cp.y1));
+    }
     if (hasCp && along) {
       const a = toU(cp.x0, 0),
         c = toU(cp.x1, 0);
@@ -295,8 +333,10 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
       const wallPoly: [number, number][] = [[0, 0]];
       for (let k = 0; k <= N; k++) wallPoly.push([(vw * k) / N, rv.wallTop((vw * k) / N)]);
       wallPoly.push([vw, 0]);
-      fill(wallPoly.map(([u, z]) => [X(u), Y(z)]), v.galeria ? "#e9ecee" : wallColor);
-      if (wallKind !== "estuco" && !v.galeria) hatch(p, wallKind, wallPoly, X, Y, "#5c4a3c", mm);
+      const ff = faceFinish(fc.key);
+      const kind = ff === "madera" ? "madera" : ff === "piedra" ? "piedra" : ff === "estuco" ? "estuco" : wallKind;
+      fill(wallPoly.map(([u, z]) => [X(u), Y(z)]), v.galeria ? "#e9ecee" : ff === "madera" ? accentColor : wallColor);
+      if (kind !== "estuco" && !v.galeria) hatch(p, kind, wallPoly, X, Y, "#5c4a3c", mm);
       // Zócalo
       fill([[X(0), Y(0)], [X(vw), Y(0)], [X(vw), Y(zb)], [X(0), Y(zb)]], base === "piedra" ? "#9a958a" : base === "ladrillo" ? "#9c4e33" : base === "concreto" ? "#b4b2ac" : "#d9d3c6");
       if (base !== "estuco") hatch(p, base, [[0, 0], [vw, 0], [vw, zb], [0, zb]], X, Y, "#4b463f", mm);
@@ -375,20 +415,48 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
       }
     }
     const X = (u: number) => cx0 + u * mm;
-    // Parqueadero cubierto
+    // Parqueadero cubierto (a cualquier lado de la casa): columnas en el borde libre.
     if (hasCp) {
+      const cpEast = cp.x0 >= X1 - 0.2;
+      const freeX = cpEast ? cp.x1 - 0.1 : cp.x0 + 0.1;
+      const post = (u: number) => p.rect(X(u) - 0.08 * mm, Y(0), 0.16 * mm, cp.h * mm, { weight: 0.25, fill: "solid", color: "#5c6670" });
       if (along) {
         const a = Math.min(toU(cp.x0, 0), toU(cp.x1, 0)),
           c = Math.max(toU(cp.x0, 0), toU(cp.x1, 0));
         fill([[X(a), Y(cp.h)], [X(c), Y(cp.h)], [X(c), Y(cp.h + 0.18)], [X(a), Y(cp.h + 0.18)]], roofColor);
-        const far = fc.key === "S" ? a + 0.15 : c - 0.15;
-        p.rect(X(far) - 0.08 * mm, Y(0), 0.16 * mm, cp.h * mm, { weight: 0.25, fill: "solid", color: "#5c6670" });
-      } else if (fc.key === "W") {
-        const a = toU(cp.x0, cp.y1),
-          c = toU(cp.x0, cp.y0);
+        post(toU(freeX, 0));
+      } else if ((fc.key === "W" && !cpEast) || (fc.key === "E" && cpEast)) {
+        const a = Math.min(toU(0, cp.y0), toU(0, cp.y1)),
+          c = Math.max(toU(0, cp.y0), toU(0, cp.y1));
         fill([[X(a), Y(cp.h)], [X(c), Y(cp.h)], [X(c), Y(cp.h + 0.18)], [X(a), Y(cp.h + 0.18)]], roofColor);
-        for (const u of [a + 0.15, c - 0.15]) p.rect(X(u) - 0.08 * mm, Y(0), 0.16 * mm, cp.h * mm, { weight: 0.25, fill: "solid", color: "#5c6670" });
+        for (const u of [a + 0.15, (a + c) / 2, c - 0.15]) post(u);
       }
+    }
+    // Pérgola (`pergola`: {x0, y0, x1, y1, h}) en acero y listones de madera.
+    try {
+      const pg = JSON.parse(str(pr, "pergola", "")) as { x0: number; y0: number; x1: number; y1: number; h?: number };
+      if (pg && typeof pg.x0 === "number") {
+        const ph = pg.h ?? 3;
+        const inFront = fc.key === "N" ? pg.y0 >= Y1 - 0.2 : fc.key === "S" ? pg.y1 <= Y0 + 0.2 : fc.key === "E" ? pg.x0 >= X1 - 0.2 : pg.x1 <= X0 + 0.2;
+        const ua = Math.min(toU(pg.x0, pg.y0), toU(pg.x1, pg.y1)),
+          ub = Math.max(toU(pg.x0, pg.y0), toU(pg.x1, pg.y1));
+        const hidden = (fc.key === "S" && pg.y0 >= Y1 - 0.2) || (fc.key === "N" && pg.y1 <= Y0 + 0.2) || (fc.key === "W" && pg.x0 >= X1 - 0.2) || (fc.key === "E" && pg.x1 <= X0 + 0.2);
+        if (!hidden) {
+          fill([[X(ua), Y(ph - 0.2)], [X(ub), Y(ph - 0.2)], [X(ub), Y(ph)], [X(ua), Y(ph)]], frame);
+          if (inFront) {
+            // Listones vistos de punta sobre la viga y columnas cada ~5 m.
+            for (let u = ua + 0.45; u < ub - 0.05; u += 0.45) p.rect(X(u) - 0.025 * mm, Y(ph), 0.05 * mm, 0.15 * mm, { weight: 0.05, fill: "solid", color: accentColor });
+            const n = Math.max(1, Math.round((ub - ua) / 5));
+            for (let k = 0; k <= n; k++) p.rect(X(ua + 0.1 + ((ub - ua - 0.2) * k) / n) - 0.06 * mm, Y(0), 0.12 * mm, (ph - 0.2) * mm, { weight: 0.2, fill: "solid", color: frame });
+          } else {
+            fill([[X(ua), Y(ph)], [X(ub), Y(ph)], [X(ub), Y(ph + 0.15)], [X(ua), Y(ph + 0.15)]], accentColor);
+            const edge = ua < 0 ? ua + 0.06 : ub - 0.06;
+            p.rect(X(edge) - 0.06 * mm, Y(0), 0.12 * mm, (ph - 0.2) * mm, { weight: 0.2, fill: "solid", color: frame });
+          }
+        }
+      }
+    } catch {
+      /* sin pérgola */
     }
     // Terreno
     p.line([[X(uL - 0.5), Y(0)], [X(uR + 0.5), Y(0)]], { weight: 0.7 });

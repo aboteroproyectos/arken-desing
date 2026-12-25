@@ -18,8 +18,10 @@
     "@arken/spatial": "*",
     "@arken/terrain": "*",
     "@types/three": "0.187.0",
+    "mp4-muxer": "^5.2.2",
     "three": "0.187.0",
     "three-gpu-pathtracer": "0.0.28",
-    "three-mesh-bvh": "0.9.18"
+    "three-mesh-bvh": "0.9.18",
+    "webm-muxer": "^5.1.4"
   }
 }

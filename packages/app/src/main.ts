@@ -41,7 +41,7 @@ import {
   type Wall,
 } from "@arken/core";
 import { PlanGeometryEngine, RUN_STYLES, SYMBOLS, buildWallFrame, toLocal } from "@arken/geometry";
-import { FINISHES, SPEC_FIELDS, buildLote01, checkSpec, defaultSpec, finishProps, generateHouse, type FinishLevel, type HouseSpec, type RoomType } from "@arken/projects";
+import { FINISHES, SPEC_FIELDS, buildBosqueAgua, buildLote01, checkSpec, defaultSpec, finishProps, generateHouse, type FinishLevel, type HouseSpec, type RoomType } from "@arken/projects";
 import { showDesignAssistant } from "./assistant";
 import { getProject, listProjects, putProject, summarize, type LibRecord } from "./library";
 import { makeRecord, showLibrary } from "./libraryui";
@@ -72,7 +72,7 @@ function initialModel(): { model: BimModel; restored: boolean } {
   } catch {
     /* sin almacenamiento local: se abre el proyecto de referencia */
   }
-  return { model: buildLote01(), restored: false };
+  return { model: buildBosqueAgua(), restored: false };
 }
 const init = initialModel();
 const store = new BimStore(init.model);
@@ -1291,17 +1291,17 @@ store.subscribe(() => {
   window.clearTimeout(libTimer);
   libTimer = window.setTimeout(() => void saveToLibrary("", true), 2500);
 });
-/** La Casa Lote 01 entra una vez a la biblioteca como proyecto de referencia (ya no tiene botón propio). */
+/** La Casa Bosque de Agua (DWG del cliente, reemplaza a la Lote 01) entra una vez a la biblioteca como proyecto de referencia. */
 async function seedLibrary(): Promise<void> {
   try {
-    if (localStorage.getItem(LIB_SEED_KEY)) return;
-    localStorage.setItem(LIB_SEED_KEY, "1");
+    if (localStorage.getItem(LIB_SEED_KEY) === "bosque-de-agua") return;
+    localStorage.setItem(LIB_SEED_KEY, "bosque-de-agua");
   } catch {
     return;
   }
-  if ((await listProjects()).some((r) => r.origen === "Proyecto de referencia")) return;
-  const m = buildLote01();
-  await putProject(makeRecord(m, "Proyecto de referencia", thumbnail(m), "Casa Lote 01 · Bosque de Agua"));
+  if ((await listProjects()).some((r) => r.nombre === "Casa Bosque de Agua · Lote 1")) return;
+  const m = buildBosqueAgua();
+  await putProject(makeRecord(m, "Proyecto de referencia", thumbnail(m), "Casa Bosque de Agua · Lote 1"));
 }
 void seedLibrary();
 $<HTMLButtonElement>("#library").addEventListener("click", async () => {

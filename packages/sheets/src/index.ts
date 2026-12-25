@@ -183,6 +183,10 @@ function titleBlockLayout(reader: ModelReader, sheet: Sheet, w: number, ts: numb
     [{ label: "CONTENIDO", value: sheet.title, size: 2.4, bold: true }, 11],
     [{ label: "DISEÑO", value: `${F["diseno"] ?? ""}${F["matricula"] ? " · " + F["matricula"] : ""}`, size: 2 }, 9],
   ];
+  // Datos para licencia de construcción (opcionales): predio, trámite y responsables técnicos.
+  if (F["predio"]) rows.splice(3, 0, [{ label: "DATOS DEL PREDIO", value: F["predio"], size: 1.8 }, 9]);
+  if (F["tramite"]) rows.push([{ label: "TRÁMITE", value: F["tramite"], size: 1.8 }, 8]);
+  if (F["responsables"]) rows.push([{ label: "RESPONSABLES TÉCNICOS", value: F["responsables"], size: 1.7 }, 9]);
   const rowH = rows.map(([c, h0]) => Math.max(h0, cellLayout(c, w, ts).need));
   const trio = (cells: Cell[]) => Math.max(8, ...cells.map((c) => cellLayout(c, w / 3, ts).need));
   const resp: Cell[] = [

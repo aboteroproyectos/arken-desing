@@ -337,6 +337,17 @@ const LIST: SymbolDef[] = [
     },
   },
   {
+    key: "banera",
+    discipline: "ARQ",
+    name: "Bañera exenta (dimensión indicada)",
+    realSize: true,
+    draw: (b, c) => {
+      const L = num(c.props["ancho_m"], 1.7);
+      const D = num(c.props["fondo_m"], 0.8);
+      b.rect(-L / 2, 0.05, L, D - 0.05, W).ellipse(0, D / 2 + 0.02, L / 2 - 0.1, D / 2 - 0.12, thin).circle(-L / 2 + 0.22, D / 2 + 0.02, 0.03, F);
+    },
+  },
+  {
     key: "cama",
     discipline: "ARQ",
     name: "Cama",
