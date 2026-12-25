@@ -3,7 +3,7 @@
 // WebP, TIFF o PDF. Todo corre en el navegador, con la GPU del equipo, sin servicios externos.
 
 import type { ModelReader } from "@arken/core";
-import { AgXToneMapping, DirectionalLight, MathUtils, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Group, type Texture } from "three";
+import { AgXToneMapping, DirectionalLight, HemisphereLight, MathUtils, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Group, type Texture } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { DenoiseMaterial, PhysicalCamera, WebGLPathTracer } from "three-gpu-pathtracer";
@@ -38,7 +38,7 @@ const VIEWS: [ViewKey, string][] = [
 ];
 const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const ASPECTS: [string, number][] = [["16:9", 16 / 9], ["3:2", 3 / 2], ["4:3", 4 / 3], ["1:1", 1], ["4:5 vertical", 4 / 5], ["9:16 vertical", 9 / 16]];
-const SIZES: [string, number][] = [["HD · 1920 px", 1920], ["2K · 2560 px", 2560], ["4K · 3840 px", 3840], ["6K · 6000 px", 6000]];
+const SIZES: [string, number][] = [["Prueba · 1280 px", 1280], ["HD · 1920 px", 1920], ["2K · 2560 px", 2560], ["4K · 3840 px", 3840], ["6K · 6000 px", 6000]];
 const VQUAL: [string, number][] = [["Rápida · sombras en tiempo real", 0], ["Alta · trazado 24 muestras por cuadro", 24], ["Muy alta · 64 muestras", 64], ["Cine · 160 muestras", 160]];
 const VSIZE: [string, number][] = [["HD 720p", 720], ["Full HD 1080p", 1080], ["4K 2160p", 2160]];
 const QUALITY: [string, number][] = [["Borrador · 64 muestras", 64], ["Alta · 400 muestras", 400], ["Máxima · 1500 muestras", 1500]];
@@ -628,6 +628,7 @@ export function showRenderStudio(host: RenderHost): void {
     const { w, h } = outSize();
     const keep = st.view;
     const hour0 = st.hour;
+    let lightsChanged = false;
     const jobs: { view: ViewKey; path: string }[] = [
       ...info.facades.map((f, i) => ({ view: `fachada:${f.key}`, path: `Fachadas/${i + 1} ${f.name}.jpg` })),
       ...info.rooms.flatMap((r, ri) => [0, 1, 2, 3].map((k) => ({ view: `esp:${ri}:${k}`, path: `Espacios/${r.num} ${captionOf(r.num, r.name)}/Vista ${k + 1}.jpg` }))),
@@ -643,6 +644,13 @@ export function showRenderStudio(host: RenderHost): void {
         if (hour !== st.hour) {
           st.hour = hour;
           lighting();
+        }
+        // Los interiores con las luces encendidas: baños y servicios no tienen ventana (fachada 4 cerrada).
+        if (job.view.startsWith("esp:") && !st.interiorLights) {
+          st.interiorLights = true;
+          lightsChanged = true;
+          syncInputs();
+          await rebuild();
         }
         setView(job.view);
         const r = await trace(w, h, st.samples, (p) => {
@@ -666,6 +674,11 @@ export function showRenderStudio(host: RenderHost): void {
         st.hour = hour0;
         lighting();
         syncInputs();
+      }
+      if (lightsChanged) {
+        st.interiorLights = false;
+        syncInputs();
+        await rebuild();
       }
       setView(keep);
     }
@@ -701,7 +714,14 @@ export function showRenderStudio(host: RenderHost): void {
     let r2: WebGLRenderer | undefined;
     let t2: WebGLPathTracer | undefined;
     const keep = st.view;
+    const lights0 = st.interiorLights;
+    let fill: HemisphereLight | undefined;
     try {
+      if (!st.interiorLights) {
+        st.interiorLights = true;
+        syncInputs();
+        await rebuild();
+      }
       const music = st.vMusic ? await ambientMusic(seconds) : undefined;
       const sink = await createVideoSink(Wd, H, fps, music);
       r2 = new WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
@@ -712,6 +732,11 @@ export function showRenderStudio(host: RenderHost): void {
       r2.shadowMap.type = PCFShadowMap;
       applyTone(r2);
       const cam = new PhysicalCamera(40, Wd / H, 0.05, 2000);
+      // Sin trazado de rayos no hay luz rebotada: una luz de cielo suave levanta los interiores.
+      if (st.vQuality === 0) {
+        fill = new HemisphereLight(0xf4efe6, 0x6f6452, 1.1);
+        scene.add(fill);
+      }
       const filmV = 36 / (16 / 9);
       if (st.vQuality > 0) {
         t2 = new WebGLPathTracer(r2);
@@ -771,10 +796,16 @@ export function showRenderStudio(host: RenderHost): void {
     } catch (err) {
       host.say(`No se pudo generar el video: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
+      if (fill) scene.remove(fill);
       t2?.dispose();
       r2?.dispose();
       busy.hidden = true;
       paused = false;
+      if (!lights0) {
+        st.interiorLights = false;
+        syncInputs();
+        await rebuild();
+      }
       setView(keep);
     }
   }

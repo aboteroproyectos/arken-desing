@@ -684,7 +684,7 @@ class DeviceTool implements Tool {
   }
 }
 
-const SYSTEM_DISCIPLINE: Record<string, Discipline> = { CIR: "ELE", ACO: "ELE", BUS: "DOM", DAT: "DOM", PRI: "HID", AF: "HID", AC: "HID", RC: "HID", AN: "SAN", AV: "SAN", ALL: "SAN", CANAL: "SAN", GAS: "GAS", DC: "SOL", ACS: "SOL" };
+const SYSTEM_DISCIPLINE: Record<string, Discipline> = { CIR: "ELE", ACO: "ELE", BUS: "DOM", DAT: "DOM", AUD: "DOM", PRI: "HID", AF: "HID", AC: "HID", RC: "HID", AN: "SAN", AV: "SAN", ALL: "SAN", CANAL: "SAN", GAS: "GAS", DC: "SOL", ACS: "SOL" };
 
 class RunTool implements Tool {
   readonly hint = "Recorrido: elige el sistema, clic en cada vértice (Mayús = ortogonal). Doble clic o Intro = terminar. Esc = cancelar.";

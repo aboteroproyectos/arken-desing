@@ -542,7 +542,7 @@ export function buildBosqueAgua(): BimModel {
 
   // ─── DOMÓTICA, TELECOMUNICACIONES Y SEGURIDAD ────────────────
   const RACK = v(13.7, 2.95);
-  b.device("DOM", "rack", RACK, 0.4, { descripcion: "Rack mural 12U: ONT fibra, router, switch PoE 24p, KNX IP, NVR, UPS 1.5 kVA, patch panel Cat 6A" }, { rot: -PI / 2 });
+  b.device("DOM", "rack", RACK, 0.4, { descripcion: "Rack mural 12U: ONT fibra, router, switch PoE 24p, controlador KNX IP, NVR 8 canales, matriz de audio multizona con streaming (8 zonas), amplificador 70 V 240 W, UPS 1.5 kVA, patch panel Cat 6A" }, { rot: -PI / 2 });
   const D = (sym: string, pts: [Vec2, number, string?][], props: Props = {}) => pts.map(([p, hh, name]) => (b.device("DOM", sym, p, hh, { ...props, ocultar_rotulo: true }, name ? { name } : {}), p));
   const bus: Vec2[] = [];
   bus.push(...D("pulsador", [[v(14.7, 6.3), 1.2, "Acceso: escenas Llegada / Salida"], [v(13.35, 3.2), 1.2, "Cocina"], [v(9.2, 7.2), 1.2, "Comedor"], [v(9.2, 11.5), 1.2, "Sala / pérgola"], [v(4.8, 9.2), 1.2, "Alcoba 2"], [v(4.8, 8.8), 1.2, "Alcoba 3"], [v(5.2, 6.3), 1.2, "Suite principal"], [v(4.8, 4.8), 1.2, "Alcoba principal"], [v(0.6, 2.2), 0.8, "Cabecero izq."], [v(4.2, 2.2), 0.8, "Cabecero der."], [v(6.5, 9.0), 1.2, "Oficina"], [v(13.35, 2.3), 1.2, "Ropas"]]));
@@ -562,8 +562,26 @@ export function buildBosqueAgua(): BimModel {
   lan.push(...D("camara", [[v(21.2, -0.2), 2.8, "Cámara acceso vehicular"], [v(15.3, 7.5), 2.6, "Cámara puerta principal"], [v(15.2, 15.8), 2.8, "Cámara pérgola / jardín"], [v(-0.2, 12.2), 2.6, "Cámara zona verde norte"], [v(-0.2, -0.2), 2.6, "Cámara zona verde sur"], [v(14.8, -0.2), 2.8, "Cámara costado sur"]]));
   lan.push(...D("ap-wifi", [[v(11.5, 9.0), 2.8], [v(11.25, 4.0), 2.8], [v(5.65, 8.6), 2.8], [v(2.4, 3.2), 2.8], [v(7.5, 14.0), 2.9, "AP exterior pérgola"]]));
   lan.push(...D("tv", [[v(9.2, 9.35), 1.5, "TV sala"], [v(2.4, 5.8), 1.5, "TV alcoba principal"], [v(2.4, 11.7), 1.5, "TV alcoba 2"], [v(2.3, 8.8), 1.5, "TV alcoba 3"], [v(9.0, 15.9), 2.2, "TV exterior pérgola"]]));
-  lan.push(...D("datos", [[v(7.65, 8.2), 0.8, "Escritorio oficina (2 puntos)"], [v(6.5, 9.6), 0.8, "Oficina"], [v(2.4, 11.75), 0.8, "Escritorio alcoba 2"], [v(13.35, 3.6), 1.2, "Pantalla domótica cocina"], [v(12.8, 13.2), 0.5, "Control jacuzzi futuro"]]));
+  lan.push(...D("datos", [[v(7.65, 8.2), 0.8, "Escritorio oficina (2 puntos)"], [v(6.5, 9.6), 0.8, "Oficina"], [v(2.4, 11.75), 0.8, "Escritorio alcoba 2"], [v(12.8, 13.2), 0.5, "Control jacuzzi futuro"]]));
   lan.push(...D("videoportero", [[v(16.2, -0.1), 1.5, "Frente exterior (portón)"], [v(14.7, 7.2), 1.5, "Monitor interior"]]));
+  lan.push(...D("pantalla-control", [[v(13.35, 3.6), 1.4, "Pantalla táctil cocina (control general)"], [v(5.2, 5.9), 1.4, "Pantalla táctil suite principal"]]));
+  // Audio multizona: matriz con streaming en el rack, parlantes de cielo por zona y línea de 70 V al exterior.
+  const aud: Vec2[] = [];
+  aud.push(...D("parlante", [
+    [v(10.6, 10.9), 2.8, "Sala · izquierdo"], [v(13.6, 10.9), 2.8, "Sala · derecho"], [v(10.6, 9.0), 2.8, "Sala · envolvente izq."], [v(13.6, 9.0), 2.8, "Sala · envolvente der."],
+    [v(10.8, 7.3), 2.8, "Comedor · izquierdo"], [v(13.4, 7.3), 2.8, "Comedor · derecho"],
+    [v(10.6, 5.0), 2.8, "Cocina · izquierdo"], [v(12.6, 5.0), 2.8, "Cocina · derecho"],
+    [v(7.4, 9.6), 2.8, "Oficina"],
+    [v(1.4, 10.6), 2.8, "Alcoba 2 · izquierdo"], [v(3.6, 10.6), 2.8, "Alcoba 2 · derecho"],
+    [v(1.4, 7.6), 2.8, "Alcoba 3 · izquierdo"], [v(3.6, 7.6), 2.8, "Alcoba 3 · derecho"],
+    [v(1.4, 4.6), 2.8, "Alcoba principal · izquierdo"], [v(3.6, 4.6), 2.8, "Alcoba principal · derecho"],
+    [v(3.0, 1.2), 2.6, "Baño principal (IP44, a prueba de humedad)"],
+  ]));
+  aud.push(...D("control-audio", [[v(9.2, 11.1), 1.2, "Zona 1 · sala"], [v(9.2, 7.6), 1.2, "Zona 2 · comedor y cocina"], [v(6.5, 9.3), 1.2, "Zona 3 · oficina"], [v(4.8, 9.6), 1.2, "Zona 4 · alcoba 2"], [v(4.8, 8.4), 1.2, "Zona 5 · alcoba 3"], [v(4.8, 5.2), 1.2, "Zona 6 · suite principal y baño"], [v(9.6, 12.25), 1.2, "Zona 7 · pérgola y jardín"]]));
+  aud.push(...D("parlante-ext", [[v(2.0, 15.7), 2.9, "Pérgola · 1"], [v(6.0, 15.7), 2.9, "Pérgola · 2"], [v(10.0, 15.7), 2.9, "Pérgola · 3"], [v(14.0, 15.7), 2.9, "Pérgola · 4"]]));
+  aud.push(...D("parlante-jardin", [[v(-1.6, 10.0), 0.3, "Jardín zona verde · norte"], [v(-1.6, 6.0), 0.3, "Jardín zona verde · centro"], [v(-1.6, 2.0), 0.3, "Jardín zona verde · sur"], [v(4.0, 17.4), 0.3, "Jardín frente a pérgola · oeste"], [v(12.0, 17.4), 0.3, "Jardín frente a pérgola · este"]]));
+  aud.push(...D("subwoofer", [[v(8.0, 17.6), 0, "Subwoofer enterrado frente a la pérgola"]]));
+  b.run_("DOM", "AUD", orthoPath([RACK, ...chain(RACK, aud)], "y"), {}, "Audio 2 × 16 AWG CL3 / línea 70 V exterior");
   b.run_("DOM", "DAT", orthoPath([RACK, ...chain(RACK, lan)], "y"), {}, "Cat 6A / PoE");
   b.run_("DOM", "DAT", orthoPath([RACK, v(20.8, 1.5), v(20.8, 4.5)], "x"), {}, "OCPP: gestión de carga EV");
   b.run_("DOM", "DAT", orthoPath([RACK, v(14.0, 2.7)], "y"), {}, "Monitoreo inversor");
@@ -953,6 +971,8 @@ const NOTES: Record<string, string[]> = {
     "Iluminación regulable, cortinas motorizadas, clima, chimenea y gestión de energía en la misma interfaz.",
     "Telecomunicaciones: acometida de fibra óptica y coaxial hasta el rack; cableado estructurado Cat 6A; WiFi con puntos de acceso PoE (uno exterior en la pérgola).",
     "Seguridad: cámaras IP PoE con NVR, contactos magnéticos, videoportero IP y cerradura inteligente.",
+    "Audio multizona (7 zonas): matriz con streaming y amplificador en el rack; parlantes de cielo 6.5\" en interiores, línea de 70 V para pérgola y jardín; teclado de audio por zona.",
+    "Control: pantallas táctiles KNX 7\" en cocina y suite principal, y aplicación móvil con acceso remoto seguro (VPN).",
     "Protección técnica: sensores de inundación que cierran la electroválvula de agua; detectores de gas que cierran la de gas.",
   ],
   HID: [

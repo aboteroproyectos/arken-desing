@@ -7,7 +7,7 @@
 
 import { getOfKind, type Device, type Door, type Entity, type Level, type ModelReader, type Opening, type Project, type Space, type Vec2, type Wall, type Window } from "@arken/core";
 import { buildWallFrame } from "@arken/geometry";
-import { Box3, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, ShapeUtils, Vector2, Vector3, type Material } from "three";
+import { Box3, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Raycaster, ShapeUtils, Vector2, Vector3, type Material, type Side } from "three";
 import { brickTex, concreteTex, grassTex, marbleTex, paverTex, plasterTex, rng, roofTex, stoneTex, tileTex, woodTex, type TexSpec } from "./textures";
 
 export interface SceneOptions {
@@ -236,7 +236,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     trunk: () => use("trunk", () => std("#5d4a3a", 0.95)),
     leaf: (k: number) => use(`leaf${k}`, () => std(["#3a5a2b", "#46642f", "#2f4a26", "#56703a", "#3d5530", "#4f6a2c"][k % 6]!, 0.8)),
     lamp: () =>
-      use("lamp", () => ({ mat: new MeshStandardMaterial({ color: "#fff4e0", emissive: new Color("#ffd7a0"), emissiveIntensity: o.interiorLights ? 6 : 0, side: DoubleSide }) })),
+      use("lamp", () => ({ mat: new MeshStandardMaterial({ color: "#fff4e0", emissive: new Color("#ffd7a0"), emissiveIntensity: o.interiorLights ? 12 : 0, side: DoubleSide }) })),
   };
   const floorMat = (sp: Space): Acc => {
     const p = (sp.properties ?? {}) as Props;
@@ -856,6 +856,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     rooms.push({ num: sp.number ?? "", name: sp.name ?? "Espacio", area, exterior: ext, shots });
   }
   rooms.sort((a, c) => a.num.localeCompare(c.num, "es", { numeric: true }));
+  freeShots(group, rooms);
   let fnames: Partial<Record<"E" | "N" | "W" | "S", string>> = {};
   try {
     fnames = JSON.parse(str(pr, "fachada_nombres", "{}")) as typeof fnames;
@@ -873,4 +874,42 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   ];
   const d = styleDefaults(reader);
   return { group, lights, info: { box: hb, front, frontDir: frontNormal ?? new Vector3(0, 0, 1), ...(doorPos ? { door: doorPos } : {}), ...(interior ? { interior } : {}), rooms, facades, styleName: d.name, defaults: d } };
+}
+
+/**
+ * Saca la cámara de los muebles altos y de los muros: si hay un objeto a menos de 35 cm en alguna
+ * dirección horizontal, o lo primero que ve hacia su objetivo es la cara interior de un sólido, la
+ * corre hacia el centro del espacio hasta que quede libre.
+ */
+function freeShots(group: Group, rooms: RoomShots[]): void {
+  const meshes: Mesh[] = [];
+  const sides: Side[] = [];
+  group.traverse((o) => {
+    const m = o as Mesh;
+    if (!m.isMesh || m.name === "glass" || m.name === "lamp") return;
+    meshes.push(m);
+    const mat = m.material as Material;
+    sides.push(mat.side);
+    mat.side = DoubleSide;
+  });
+  group.updateMatrixWorld(true);
+  const ray = new Raycaster();
+  const dirs = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => new Vector3(Math.cos((k * Math.PI) / 4), 0, Math.sin((k * Math.PI) / 4)));
+  const blocked = (eye: Vector3, look: Vector3) => {
+    const to = look.clone().sub(eye).normalize();
+    ray.set(eye, to);
+    ray.far = 60;
+    const h = ray.intersectObjects(meshes, false)[0];
+    if (h?.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(to) > 0.05) return true;
+    if (h && h.distance < 0.5) return true;
+    ray.far = 0.35;
+    return dirs.some((d) => (ray.set(eye, d), ray.intersectObjects(meshes, false).length > 0));
+  };
+  for (const r of rooms) {
+    const c = r.shots.reduce((a, s) => a.add(s.eye), new Vector3()).multiplyScalar(1 / r.shots.length);
+    for (const s of r.shots as Shot[]) {
+      for (let k = 0; k < 10 && blocked(s.eye, s.look); k++) s.eye.lerp(new Vector3(c.x, s.eye.y, c.z), 0.18);
+    }
+  }
+  meshes.forEach((m, i) => ((m.material as Material).side = sides[i]!));
 }

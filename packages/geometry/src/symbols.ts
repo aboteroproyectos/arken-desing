@@ -185,6 +185,12 @@ const LIST: SymbolDef[] = [
   { key: "valvula-motorizada", discipline: "DOM", name: "Electroválvula de corte (agua o gas) comandada por domótica", draw: (b) => { bowtie(b, 1.4, 1, W); b.text("EV", 0, 2, 1.3); } },
   { key: "termostato", discipline: "DOM", name: "Sensor de temperatura y humedad / termostato KNX", draw: (b) => labeled(b, "T°", 2.4, 2.4) },
   { key: "magnetico", discipline: "DOM", name: "Contacto magnético de apertura (puerta exterior)", draw: (b) => labeled(b, "SM", 2.6, 1.6) },
+  { key: "parlante", discipline: "DOM", name: "Parlante de empotrar en cielo 6.5\" 2 vías 8 Ω (audio multizona)", draw: (b) => { b.box(0, 0, 3.2, 3.2, W).circle(0, 0, 1.15, W).circle(0, 0, 0.35, F); } },
+  { key: "parlante-ext", discipline: "DOM", name: "Parlante exterior IP66 para pérgola / alero, 70 V", draw: (b) => { b.box(0, 0, 3.4, 2.4, F).circle(0, 0, 0.8, W); } },
+  { key: "parlante-jardin", discipline: "DOM", name: "Parlante de jardín tipo roca / estaca IP67, 70 V", draw: (b) => { b.circle(0, 0, 1.7, F).circle(0, 0, 0.7, W); } },
+  { key: "subwoofer", discipline: "DOM", name: "Subwoofer enterrado de jardín 10\", 70 V", draw: (b) => labeled(b, "SW", 3.2, 2.4, W) },
+  { key: "pantalla-control", discipline: "DOM", name: "Pantalla táctil de control KNX 7\" (escenas, clima, audio, cámaras), h = 1.40 m", draw: (b) => { b.box(0, 0, 3.6, 2.6, W).box(0, 0, 2.6, 1.6, F); } },
+  { key: "control-audio", discipline: "DOM", name: "Teclado de audio de zona (fuente y volumen), h = 1.20 m", draw: (b) => labeled(b, "AU", 2.8, 2.4) },
   { key: "rack", discipline: "DOM", name: "Rack de comunicaciones: router, switch PoE, controlador KNX IP, NVR, UPS", draw: (b) => { b.box(0, 0, 5, 3, W).line([[-2.5, -1.5], [2.5, 1.5]], thin).line([[-2.5, 1.5], [2.5, -1.5]], thin); b.text("RACK", 0, 2.4, 1.6, "center", true); } },
 
   // ─── Hidráulica ───

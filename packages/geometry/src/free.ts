@@ -21,6 +21,7 @@ export const RUN_STYLES: Readonly<Record<string, { name: string; paint: Paint }>
   ACO: { name: "Acometida / alimentador principal", paint: { weight: 0.7 } },
   BUS: { name: "Bus KNX (cable 2×2×0.8 mm apantallado)", paint: { weight: 0.3, dash: [2, 1] } },
   DAT: { name: "Cableado estructurado Cat 6A / PoE", paint: { weight: 0.25, dash: [0.6, 0.8] } },
+  AUD: { name: "Cable de audio 2 × 16 AWG CL3 (interior) / línea de 70 V (exterior)", paint: { weight: 0.3, color: "#7a4fb3", dash: [3, 0.8, 0.8, 0.8] } },
   PRI: { name: "Suministro de agua (acometida) PVC presión", paint: { weight: 0.7, color: "#1c6dd0" } },
   AF: { name: "Agua fría: tubería multicapa PEX-AL-PEX", paint: { weight: 0.5, color: "#1c6dd0" } },
   AC: { name: "Agua caliente: tubería multicapa PEX-AL-PEX aislada", paint: { weight: 0.5, color: "#d0342c", dash: [3, 1.2] } },
