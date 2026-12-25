@@ -263,7 +263,7 @@ export function buildBosqueAgua(): BimModel {
   b.space("1.11", "Vestier principal", rect(5.075, 2.075, 7.425, 5.925), { piso: madera, lux_objetivo: 300, etiqueta_x: 6.3, etiqueta_y: 3.7, etiqueta_rot: true });
   b.space("1.12", "Baño principal", [v(i0, i0), v(6.815, i0), v(6.815, 1.275), v(8.325, 1.275), v(8.325, 1.925), v(i0, 1.925)], { piso: bano, lux_objetivo: 250, etiqueta_x: 4.4, etiqueta_y: 1.45 });
   b.space("1.13", "WC suite", rect(6.965, i0, 8.015, 1.125), { piso: bano, lux_objetivo: 200, etiqueta_x: 7.85, etiqueta_y: 0.62, etiqueta_rot: true });
-  b.space("1.14", "Baño social", rect(13.575, 3.585, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 13.95, etiqueta_y: 5.0 });
+  b.space("1.14", "Baño social", rect(13.575, 3.585, i1x, 5.925), { piso: bano, lux_objetivo: 200, etiqueta_x: 14.21, etiqueta_y: 5.3 });
   b.space("1.15", "Cto. técnico", rect(13.575, 2.585, i1x, 3.435), { piso: servicio, lux_objetivo: 300, etiqueta_x: 14.2, etiqueta_y: 3.25 });
   b.space("1.16", "Hall serv.", rect(13.575, 1.685, i1x, 2.435), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 2.3 });
   b.space("1.17", "Cto. útil", rect(13.575, i0, i1x, 1.535), { piso: servicio, lux_objetivo: 150, etiqueta_x: 14.2, etiqueta_y: 1.2 });
