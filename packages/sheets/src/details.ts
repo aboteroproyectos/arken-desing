@@ -656,7 +656,7 @@ interface DoorItem {
 
 function doorKind(name: string, principal: boolean): string {
   const n = name.toLowerCase();
-  if (principal) return "principal";
+  if (principal) return /vidrio/.test(n) ? "principal-vidrio" : "principal";
   if (/corrediza/.test(n)) return "corrediza";
   if (/aluminio|exterior/.test(n)) return "aluminio";
   if (/lámina|rejilla/.test(n)) return "metalica";
@@ -667,6 +667,7 @@ function doorKind(name: string, principal: boolean): string {
 
 const DOOR_SPEC: Record<string, string> = {
   principal: "Puerta principal (ver especificación del estilo)",
+  "principal-vidrio": "Pivotante en vidrio templado laminado y aluminio negro, con sobreluz fija",
   corrediza: "Puerta corrediza en madera con riel oculto y cierre lento",
   aluminio: "Puerta en aluminio arquitectónico y vidrio templado",
   metalica: "Puerta en lámina cold rolled cal. 18 con rejilla de ventilación, pintura electrostática",
@@ -703,7 +704,7 @@ export function drawDoorSchedule(p: Pen, reader: ModelReader, b: SheetBlock): vo
     const w = d.width * mm,
       h = d.height * mm;
     const x = cx - w / 2;
-    const color = d.kind === "principal" ? "#a8744c" : d.kind === "roble" ? "#c39a6b" : d.kind === "aluminio" ? GLASS : d.kind === "metalica" ? "#9aa1a8" : "#f3f1ec";
+    const color = d.kind === "principal" ? "#a8744c" : d.kind === "roble" ? "#c39a6b" : d.kind === "aluminio" || d.kind === "principal-vidrio" ? GLASS : d.kind === "metalica" ? "#9aa1a8" : "#f3f1ec";
     p.rect(x - 0.06 * mm, by, w + 0.12 * mm, h + 0.06 * mm, { weight: 0.4 });
     p.rect(x, by, w, h, { fill: "solid", color, weight: 0.25 });
     if (d.kind === "corrediza") p.line([[x + w * 0.5, by + h * 0.5], [x + w * 0.85, by + h * 0.5]], { weight: 0.25 }).line([[x + w * 0.78, by + h * 0.55], [x + w * 0.85, by + h * 0.5], [x + w * 0.78, by + h * 0.45]], { weight: 0.25 });
@@ -711,6 +712,7 @@ export function drawDoorSchedule(p: Pen, reader: ModelReader, b: SheetBlock): vo
       p.line([[x, by + h], [x + w, by + h / 2], [x, by]], { weight: 0.15, dash: [1.2, 0.8] });
       p.line([[x + w - 0.12 * mm, by + 1.0 * mm], [x + w - 0.12 * mm, by + 1.15 * mm]], { weight: 0.5 });
     }
+    if (d.kind === "principal-vidrio") p.rect(x + 0.05 * mm, by + 0.05 * mm, w - 0.1 * mm, h - 0.1 * mm, { weight: 0.6, color: INK });
     if (d.kind === "metalica") for (let k = 1; k < 6; k++) p.line([[x + w * 0.2, by + (h * k) / 14], [x + w * 0.8, by + (h * k) / 14]], { weight: 0.1 });
     p.text(fmt(d.width), cx, by - 2.2, 1.6, "center");
     p.text(fmt(d.height), x - 1.2, by + h / 2, 1.6, "right");
@@ -735,6 +737,8 @@ export function drawWindowSchedule(p: Pen, reader: ModelReader, b: SheetBlock): 
     height: number;
     sill: number;
     op: string;
+    mods?: number;
+    trav?: number;
   }
   const items: Win[] = [];
   const opOf = openingsByFilling(reader);
@@ -742,7 +746,7 @@ export function drawWindowSchedule(p: Pen, reader: ModelReader, b: SheetBlock): 
     if (e.kind !== "Window") continue;
     const w = e as Window;
     const o = opOf.get(w.id);
-    items.push({ name: w.name ?? "", width: o?.width ?? w.frameWidth, height: o?.height ?? w.frameHeight, sill: o?.sillHeight ?? 0, op: w.operation });
+    items.push({ name: w.name ?? "", width: o?.width ?? w.frameWidth, height: o?.height ?? w.frameHeight, sill: o?.sillHeight ?? 0, op: w.operation, mods: typeof w.properties?.["modulos"] === "number" ? (w.properties["modulos"] as number) : undefined, trav: typeof w.properties?.["travesano_m"] === "number" ? (w.properties["travesano_m"] as number) : undefined });
   }
   const groups = groupBy(items, (w) => `${w.op}|${w.width.toFixed(2)}|${w.height.toFixed(2)}|${w.sill.toFixed(2)}`);
   const types = [...groups.values()].sort((a, c) => c[0]!.width * c[0]!.height - a[0]!.width * a[0]!.height);
@@ -764,13 +768,16 @@ export function drawWindowSchedule(p: Pen, reader: ModelReader, b: SheetBlock): 
       y = fy + w0.sill * mm;
     p.line([[x - 3, fy], [x + w + 3, fy]], { weight: 0.15, dash: [1, 0.6] });
     p.rect(x, y, w, h, { fill: "solid", color: GLASS, weight: 0.45 });
-    const parts = Math.max(1, Math.round(w0.width / 1.2));
+    const parts = w0.mods ?? Math.max(1, Math.round(w0.width / 1.2));
     for (let k = 1; k < parts; k++) p.line([[x + (w * k) / parts, y], [x + (w * k) / parts, y + h]], { weight: 0.35 });
+    const ty = w0.trav && w0.trav < w0.height ? y + w0.trav * mm : null;
+    if (ty !== null) p.line([[x, ty], [x + w, ty]], { weight: 0.35 });
+    const ah = ty !== null ? (ty - y) / 2 : h / 2;
     if (w0.op === "sliding" && parts > 1)
       for (let k = 0; k < parts; k++) {
         const ax = x + (w * (k + 0.5)) / parts;
         const dir = k % 2 ? -1 : 1;
-        p.line([[ax - dir * 2, y + h / 2], [ax + dir * 2, y + h / 2]], { weight: 0.2 }).line([[ax + dir * 1.2, y + h / 2 + 0.7], [ax + dir * 2, y + h / 2], [ax + dir * 1.2, y + h / 2 - 0.7]], { weight: 0.2 });
+        p.line([[ax - dir * 2, y + ah], [ax + dir * 2, y + ah]], { weight: 0.2 }).line([[ax + dir * 1.2, y + ah + 0.7], [ax + dir * 2, y + ah], [ax + dir * 1.2, y + ah - 0.7]], { weight: 0.2 });
       }
     if (w0.op === "fixed") p.text("F", cx, y + h / 2, 2, "center", true, "#5b6068");
     p.text(fmt(w0.width), cx, fy - 2.2, 1.5, "center");
