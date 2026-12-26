@@ -401,13 +401,20 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       u = b;
       const nMid = facade ? f.faceExt - Math.min(0.08, f.thickness * 0.3) : (f.faceExt + f.faceInt) / 2;
       if (fill) setGroup(`${fill.kind === "Window" ? "Ventana" : "Puerta"} · ${fill.name ?? fill.id}`);
-      if (fill?.kind === "Window") glazing(a, b, s0, s1, nMid, (fill as Window).operation, false, fp);
       if (fill && sobre > s1 + 0.01) glazing(a, b, s1, sobre, nMid, "fixed", false, { modulos: 1 });
+      if (fill?.kind === "Window") glazing(a, b, s0, s1, nMid, (fill as Window).operation, false, fp);
       else if (fill?.kind === "Door") {
         const d = fill as Door;
         const nm = (d.name ?? "").toLowerCase();
         const glazed = /aluminio|vidrio|ventanal|plegable|acristalad/.test(nm) || (d.operation === "sliding" && facade && op.width > 1.6);
-        if (glazed) glazing(a, b, s0, s1, nMid, "sliding", true);
+        if (glazed) {
+          glazing(a, b, s0, s1, nMid, "sliding", true);
+          if (d.id === mainDoor?.id) {
+            // Manija vertical en acero negro, del lado opuesto al pivote, por dentro y por fuera.
+            const hu = d.swingSide === "left" ? b - 0.15 : a + 0.15;
+            boxPlan([at(hu - 0.015, nMid - 0.09), at(hu + 0.015, nMid - 0.09), at(hu + 0.015, nMid + 0.09), at(hu - 0.015, nMid + 0.09)], s0 + 0.9, s0 + 2.0, () => M.frame(), M.frame());
+          }
+        }
         else {
           const leaf = d.id === mainDoor?.id ? M.doorWood() : /roble|madera/.test(nm) && !/lacad/.test(nm) ? M.oak() : /lámina|rejilla|met[áa]lica/.test(nm) ? M.steel() : M.lacquer();
           const n0 = (f.faceExt + f.faceInt) / 2 - 0.025;
