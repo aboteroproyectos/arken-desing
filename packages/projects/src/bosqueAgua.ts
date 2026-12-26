@@ -234,9 +234,9 @@ export function buildBosqueAgua(): BimModel {
   b.door(F1, v(X1, 10.9), 1.2, v(14, 10.9), v(X1, 11.5), "P-1 Puerta principal pivotante, madera maciza y vidrio, 1.20 × 2.40", { cerradura: "inteligente", principal: true });
   b.door(F1, v(X1, 2.085), 0.7, v(14.2, 2.085), v(X1, 2.43), "P-2 Puerta cuarto útil (entrada de servicio desde el parqueadero), 0.70");
   b.door(F1, v(X1, 2.935), 0.7, v(15.8, 2.935), v(X1, 2.59), "P-3 Puerta cuarto técnico, lámina con rejilla de ventilación, abre hacia afuera, 0.70");
-  b.door(Wx5, v(5.0, 9.55), 0.8, v(4.0, 9.55), v(5.0, 9.15), "P-4 Puerta alcoba 2, madera de roble, 0.80");
-  b.door(Wx5, v(5.0, 8.45), 0.8, v(4.0, 8.45), v(5.0, 8.85), "P-5 Puerta alcoba 3, madera de roble, 0.80");
-  b.door(Wsuite, v(5.725, 7.2), 1.0, v(5.725, 6.2), v(6.225, 7.2), "P-6 Puerta suite principal, madera de roble, 1.00");
+  b.door(Wx5, v(5.0, 9.55), 0.8, v(4.0, 9.55), v(5.0, 9.15), "P-4 Puerta alcoba 2, madera tono miel, 0.80");
+  b.door(Wx5, v(5.0, 8.45), 0.8, v(4.0, 8.45), v(5.0, 8.85), "P-5 Puerta alcoba 3, madera tono miel, 0.80");
+  b.door(Wsuite, v(5.725, 7.2), 1.0, v(5.725, 6.2), v(6.225, 7.2), "P-6 Puerta suite principal, madera tono miel, 1.00");
   b.door(Wx69, v(6.9, 0.75), 0.7, v(7.6, 0.75), v(6.9, 1.1), "P-7 Puerta sanitario baño principal, 0.70");
   b.door(Wx69, v(6.9, 1.625), 0.65, v(7.6, 1.625), v(6.9, 1.28), "P-8 Puerta baño principal – vestier 2, 0.65");
   b.door(Wx63, v(6.3, 7.575), 0.7, v(7.0, 7.575), v(6.3, 7.925), "P-9 Puerta baño alcobas, 0.70");
@@ -982,7 +982,7 @@ const NOTES: Record<string, string[]> = {
     "Casa de un piso de 180 m² construidos (15.00 × 12.00 m a caras exteriores), según el DWG del cliente, más parqueadero cubierto de 36 m² y pérgola de 60 m² sobre la fachada 2.",
     "Cotas en metros. Cotas exteriores a ejes; cotas interiores a caras terminadas. Todos los muros de 0.15 m.",
     "Fachadas 1, 2 y 3 en vidrio de piso a techo con perfilería negra mate; fachada 4 totalmente cerrada, sin vanos, en piedra laja beige.",
-    "Acceso a alcobas con puertas de 0.90 m; suite y alcoba principal con puertas de 1.00 m.",
+    "Puertas: alcobas 2 y 3 de 0.80 m; alcoba principal de 1.00 m; baños social y de alcobas, alacena, cuarto útil y cuarto técnico de 0.70 m; alcoba y baño de servicio de 0.60 m.",
     "Suite principal: alcoba, vestier (Ana y Camilo) por fuera del baño, baño con bañera, ducha, mesón largo de dos lavamanos y mueble de maquillaje con espejo iluminado.",
     "Oficina abierta hacia el hall y el ventanal de la fachada 2. Alcoba de servicio según el DWG, con extracción mecánica.",
     "Cuarto técnico con acceso desde el parqueadero: tableros de breakers TG y TR, inversor, baterías, caja combinadora DC y rack de comunicaciones (equipos murales).",
