@@ -316,7 +316,7 @@ export function buildBosqueAgua(): BimModel {
   spc("1.19", "Alc. servicio", [v(10.175, i0), v(11.525, i0), v(11.525, 2.435), v(9.075, 2.435), v(9.075, 1.275), v(10.175, 1.275)], { piso: servicio, lux_objetivo: 150, etiqueta_x: 10.3, etiqueta_y: 2.1 });
   spc("1.20", "B. servicio", rect(8.175, i0, 10.025, 1.125), { piso: servicio, lux_objetivo: 200, etiqueta_x: 9.1, etiqueta_y: 0.95 });
   spc("2.01", "Parqueadero cubierto", rect(15.0, 0, 21.0, 6.0), { piso: "Adoquín de concreto sobre base granular", exterior: true, etiqueta_x: 18.0, etiqueta_y: 3.0 });
-  spc("2.02", "Terraza bajo pérgola", [v(0, 12.0), v(15.0, 12.0), v(15.0, 16.0), v(14.0, 16.0), v(14.0, 13.6), v(11.6, 13.6), v(11.6, 16.0), v(0, 16.0)], { piso: "Deck en madera teca inmunizada", exterior: true, etiqueta_x: 7.5, etiqueta_y: 15.3 });
+  spc("2.02", "Terraza bajo pérgola", [v(0, 12.0), v(15.0, 12.0), v(15.0, 16.0), v(14.0, 16.0), v(14.0, 13.6), v(11.6, 13.6), v(11.6, 16.0), v(0, 16.0)], { piso: "Deck en madera teca inmunizada", exterior: true, etiqueta_x: 10.0, etiqueta_y: 12.8 });
 
   // ─── Mobiliario y aparatos (planta amoblada) ─────────────────
   const A = (sym: string, at: Vec2, rot: number, props: Props = {}, name?: string) => b.device("ARQ", sym, at, 0, props, name ? { rot, name } : { rot });
@@ -573,7 +573,8 @@ export function buildBosqueAgua(): BimModel {
   c2.push(...I("C2", "downlight", grid(i0, 4.925, 6.075, 8.925, 2, 2), L18));
   c2.push(...I("C2", "downlight", grid(i0, 4.325, 2.075, 5.925, 2, 2), L18));
   c2.push(...I("C2", "tira", [v(2.2, 2.25)], { w: 30, va: 30, lm: 2700, largo_m: 3.0, descripcion: "Tira LED en cabecero" }));
-  c2.push(...I("C2", "downlight", [v(5.7, 2.8), v(5.7, 4.2), v(5.7, 5.4), v(5.65, 6.6), v(8.25, 2.3)], L12));
+  c2.push(...I("C2", "downlight", [v(5.7, 2.8), v(5.7, 4.2), v(5.7, 5.4), v(5.65, 6.6)], L12));
+  c2.push(...I("C2", "downlight", [v(8.25, 2.3)], L18));
   c2.push(...I("C2", "tira", [v(5.15, 3.4), v(6.75, 4.0)], { w: 30, va: 30, lm: 2700, largo_m: 3.0, descripcion: "Tira LED en repisas del vestier" }, 1.0, PI / 2));
   c2.push(...I("C2", "downlight-ip", [v(0.6, 1.05), v(1.75, 0.9), v(3.5, 1.2), v(5.6, 1.2), v(7.5, 0.65), v(7.2, 1.6)], L12IP));
   c2.push(...I("C2", "aplique-espejo", [v(2.93, 0.3), v(3.99, 0.3), v(5.2, 0.3)], { w: 15, va: 15, lm: 1000 }, 1.9));
@@ -896,7 +897,7 @@ export function buildBosqueAgua(): BimModel {
   const VP = { x: 30, y: 15, w: 616, h: 564 };
   const col = { x: 657, w: 168 };
   type Blk = { type: string; x: number; y: number; w: number; h: number; title?: string; lines?: readonly string[] };
-  const center = v(10.3, 5.6);
+  const center = v(8.7, 5.6);
   const sheet = (order: number, number: string, title: string, levelId: Id, disciplines: string[], background: string[], blocks: Blk[], c: Vec2 = center, fields: Record<string, string> = {}) =>
     b.sheet({ order, number, title, levelId, disciplines: disciplines as never, background: background as never, paper: "A1", scale: 50, viewCenter: c, viewport: VP, blocks, fields });
   sheet(1, "A-01", "Planta arquitectónica amoblada", level, ["ARQ"], [], [
@@ -928,7 +929,7 @@ export function buildBosqueAgua(): BimModel {
   ], v(1000, 1000), { escala: "Sin escala" });
   sheet(7, "ES-01", "Estructura: cimentación, zapatas 1.00 × 1.00 y columnas", level, ["EST"], ["ARQ"], [
     { type: "notas", x: col.x, y: 112, w: col.w, h: 430, lines: NOTES.EST },
-  ], v(11.2, 7.6));
+  ], v(9.6, 7.6));
   sheet(8, "E-01", "Instalaciones eléctricas: tomas, fuerza, calentadores y cargadores EV", level, ["ELE", "SOL"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 345, w: col.w, h: 200 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 228, lines: NOTES.ELE },
@@ -937,7 +938,7 @@ export function buildBosqueAgua(): BimModel {
     { type: "convenciones", x: col.x, y: 440, w: col.w, h: 105 },
     { type: "cuadro-iluminacion", x: col.x, y: 275, w: col.w, h: 160 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 158, lines: NOTES.ILU },
-  ], v(10.3, 7.4));
+  ], v(8.7, 7.4));
   sheet(10, "E-03", "Diagrama unifilar, cuadros de cargas y acometida", level, [], [], [
     { type: "unifilar", x: 34, y: 20, w: 260, h: 555 },
     { type: "cuadro-cargas-TG", x: 300, y: 300, w: 345, h: 275 },
@@ -948,23 +949,23 @@ export function buildBosqueAgua(): BimModel {
   sheet(11, "D-01", "Domótica, seguridad y telecomunicaciones", level, ["DOM"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 300, w: col.w, h: 245 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 183, lines: NOTES.DOM },
-  ], v(10.3, 7.4));
+  ], v(8.7, 7.4));
   sheet(12, "H-01", "Instalaciones hidráulicas: agua fría y caliente", level, ["HID"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 425, w: col.w, h: 120 },
     { type: "cuadro-hidraulico", x: col.x, y: 260, w: col.w, h: 160 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 143, lines: NOTES.HID },
-  ], v(10.3, 7.4));
+  ], v(8.7, 7.4));
   sheet(13, "S-01", "Instalaciones sanitarias y aguas lluvias", level, ["SAN"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 445, w: col.w, h: 100 },
     { type: "cuadro-sanitario", x: col.x, y: 300, w: col.w, h: 140 },
     { type: "cuadro-lluvias", x: col.x, y: 235, w: col.w, h: 60 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 118, lines: NOTES.SAN },
-  ], v(10.3, 5.0));
+  ], v(8.7, 5.0));
   sheet(14, "G-01", "Instalaciones de gas", level, ["GAS"], ["ARQ", "EST"], [
     { type: "convenciones", x: col.x, y: 460, w: col.w, h: 85 },
     { type: "cuadro-gas", x: col.x, y: 330, w: col.w, h: 125 },
     { type: "notas", x: col.x, y: 112, w: col.w, h: 213, lines: NOTES.GAS },
-  ], v(10.3, 7.0));
+  ], v(8.7, 7.0));
   sheet(15, "FV-01", "Sistema solar fotovoltaico", roof, ["SOL"], ["ARQ"], [
     { type: "convenciones", x: col.x, y: 470, w: col.w, h: 75 },
     { type: "cuadro-solar", x: col.x, y: 385, w: col.w, h: 80 },
