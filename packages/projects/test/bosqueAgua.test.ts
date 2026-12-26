@@ -63,7 +63,10 @@ describe("Casa Bosque de Agua (DWG del cliente)", () => {
       const g = buildSheet(store, s);
       expect(g.primitives.length).toBeGreaterThan(50);
       const texts = g.primitives.filter((p) => p.kind === "text").map((p) => (p as { text: string }).text);
-      expect(texts).toContain("SOLUCIONES INTEGRALES");
+      // Encabezado solo con el logo (sin franja azul ni nombre repetido).
+      expect(texts).not.toContain("SOLUCIONES INTEGRALES");
+      expect(g.primitives.some((p) => p.kind === "image")).toBe(true);
+      expect(texts.some((t) => t.startsWith("Soluciones Integrales para la Construcción"))).toBe(true);
     }
   });
 });

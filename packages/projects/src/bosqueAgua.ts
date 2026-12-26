@@ -51,6 +51,8 @@ export function buildBosqueAgua(): BimModel {
         empresa_web: "",
         logo: LOGO_SOLUCIONES,
         logo_aspecto: String(LOGO_SOLUCIONES_ASPECTO),
+        encabezado: "logo",
+        rotulo_ajuste: "llenar",
         proyecto: "CASA BOSQUE DE AGUA · LOTE 1",
         localizacion: "Parcelación Bosque de Agua, Lote 1 · vereda El Cebadero, Alto de Las Palmas · Municipio de Envigado, Antioquia · 6.166983° N, 75.485231° O",
         predio: "Lote 1 · Matrícula inmobiliaria: por diligenciar · Ficha catastral: por diligenciar · Uso: vivienda unifamiliar · Área construida 180 m² + parqueadero 36 m²",

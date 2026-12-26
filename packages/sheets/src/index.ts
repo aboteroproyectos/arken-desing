@@ -143,11 +143,16 @@ interface Cell {
   readonly value: string;
   readonly size: number;
   readonly bold?: boolean;
+  /** Medida real de Arial (rótulo ajustado): aprovecha el ancho de la casilla antes de partir la línea. */
+  readonly tight?: boolean;
 }
+
+/** Ancho de un carácter respecto a su altura. */
+const charW = (c: Cell) => (c.tight ? (c.bold ? 0.64 : 0.55) : c.bold ? 0.72 : 0.64);
 
 /** Disposición de una casilla del rótulo: título arriba y el valor en hasta 2 líneas (3 si el texto es grande). */
 function cellLayout(c0: Cell, w: number, ts: number): { cell: Cell; lines: string[]; labelY: number; firstY: number; gap: number; need: number } {
-  const cw = c0.bold ? 0.72 : 0.64; // ancho de un carácter / altura
+  const cw = charW(c0);
   // Una palabra más larga que la casilla no se puede partir: se reduce la letra de esa casilla.
   const longest = Math.max(1, ...c0.value.split(/\s+/).map((t) => t.length));
   const c = { ...c0, size: Math.min(c0.size, (w - 3) / (longest * cw * ts)) };
@@ -187,29 +192,71 @@ function titleBlockLayout(reader: ModelReader, sheet: Sheet, w: number, ts: numb
   if (F["predio"]) rows.splice(3, 0, [{ label: "DATOS DEL PREDIO", value: F["predio"], size: 1.8 }, 9]);
   if (F["tramite"]) rows.push([{ label: "TRÁMITE", value: F["tramite"], size: 1.8 }, 8]);
   if (F["responsables"]) rows.push([{ label: "RESPONSABLES TÉCNICOS", value: F["responsables"], size: 1.7 }, 9]);
-  const rowH = rows.map(([c, h0]) => Math.max(h0, cellLayout(c, w, ts).need));
-  const trio = (cells: Cell[]) => Math.max(8, ...cells.map((c) => cellLayout(c, w / 3, ts).need));
-  const resp: Cell[] = [
+  // `rotulo_ajuste: "llenar"`: el rótulo conserva su alto total y los textos crecen todos por igual
+  // hasta llenarlo; las casillas se reparten ese alto y la del número cede lo que le sobra. Un valor
+  // largo que a ese tamaño no quepa en 3 líneas usa la letra más grande con la que sí cabe.
+  const fill = (F["rotulo_ajuste"] ?? "").trim().toLowerCase() === "llenar";
+  const resp0: Cell[] = [
     { label: "DIBUJÓ", value: F["dibujo"] ?? "", size: 1.9 },
     { label: "REVISÓ", value: F["reviso"] ?? "", size: 1.9 },
     { label: "APROBÓ", value: F["aprobo"] ?? "", size: 1.9 },
   ];
-  const meta: Cell[] = [
+  const meta0: Cell[] = [
     { label: "ESCALA", value: F["escala"] ?? `1:${sheet.scale}`, size: 2, bold: true },
     { label: "FECHA", value: F["fecha"] ?? "", size: 2, bold: true },
     { label: "REVISIÓN", value: F["revision"] ?? "0", size: 2, bold: true },
   ];
+  const whole = (c: Cell, cw: number, k: number) => {
+    const L = cellLayout(c, cw, k);
+    const full = wrap(c.value, Math.max(1, Math.floor((cw - 3) / (L.cell.size * k * charW(c))))).length;
+    return full <= L.lines.length;
+  };
+  const ownK = (c: Cell, cw: number, K: number) => {
+    let k = K;
+    while (k > 1 && !whole(c, cw, k)) k -= 0.05;
+    return k;
+  };
+  const baseRowH = rows.map(([c, h0]) => Math.max(h0, cellLayout(c, w, ts).need));
+  const baseTrio = (cells: Cell[]) => Math.max(8, ...cells.map((c) => cellLayout(c, w / 3, ts).need));
+  const baseNum = Math.max(96 - (11 + 9 + 7 + 11 + 9 + 8 + 8), 9 * ts * 1.15 + 1.6 * ts + 6);
+  const total = baseRowH.reduce((t, x) => t + x, 0) + baseTrio(resp0) + baseTrio(meta0) + baseNum;
+  // Al llenar, los valores largos se igualan a los demás y los títulos (proyecto y contenido) se destacan.
+  if (fill) {
+    rows.forEach((r, i) => (rows[i] = [{ ...r[0], size: r[0].bold ? 2.8 : 2, tight: true }, r[1]]));
+    for (const a of [resp0, meta0]) a.forEach((c, i) => (a[i] = { ...c, tight: true }));
+  }
+  let K = ts;
+  let kRow: number[] = rows.map(() => ts);
+  let kT = ts;
+  if (fill) {
+    const numMin = (k: number) => 9 * 1.15 + 1.6 * k + 4;
+    for (let k = 2.4; k >= ts; k -= 0.05) {
+      const kr = rows.map(([c]) => ownK(c, w, k));
+      const hr = rows.map(([c], i) => cellLayout(c, w, kr[i]!).need + 0.3 * k);
+      const ht = Math.max(...[...resp0, ...meta0].map((c) => cellLayout(c, w / 3, k).need + 0.3 * k));
+      if (hr.reduce((t, x) => t + x, 0) + 2 * ht + numMin(k) <= total) {
+        K = k;
+        kRow = kr;
+        kT = k;
+        break;
+      }
+    }
+  }
+  const rowH = fill ? rows.map(([c], i) => cellLayout(c, w, kRow[i]!).need + 0.3 * K) : baseRowH;
+  const trio = (cells: Cell[]) => (fill ? Math.max(...[...resp0, ...meta0].map((c) => cellLayout(c, w / 3, K).need + 0.3 * K)) : baseTrio(cells));
+  const resp = resp0;
+  const meta = meta0;
   const respH = trio(resp);
   const metaH = trio(meta);
   const upper = rowH.reduce((t, h) => t + h, 0) + respH + metaH;
   // Casilla del número: alto de diseño (96 − el resto) o lo que pida el número a ese tamaño de letra.
-  const numH = Math.max(96 - (11 + 9 + 7 + 11 + 9 + 8 + 8), 9 * ts * 1.15 + 1.6 * ts + 6);
+  const numH = fill ? total - upper : baseNum;
   const h = upper + numH;
   const draw = (p: Pen, x: number, y: number) => {
     p.rect(x, y, w, h, { weight: 0.5 });
     let top = y + h;
     rows.forEach(([c], i) => {
-      drawCell(p, c, x, top, w);
+      drawCell(fill ? p.withText(kRow[i]!) : p, c, x, top, w);
       top -= rowH[i]!;
       p.line([[x, top], [x + w, top]], { weight: 0.18 });
     });
@@ -217,23 +264,25 @@ function titleBlockLayout(reader: ModelReader, sheet: Sheet, w: number, ts: numb
       cells.forEach((c, i) => {
         const cx = x + (w / 3) * i;
         if (i > 0) p.line([[cx, top], [cx, top - ch]], { weight: 0.18 });
-        drawCell(p, c, cx, top, w / 3);
+        drawCell(fill ? p.withText(kT) : p, c, cx, top, w / 3);
       });
       top -= ch;
       p.line([[x, top], [x + w, top]], { weight: 0.18 });
     }
     // Número de plano y hoja
     const bottom = y;
-    const labelY = 1.6 + 0.8 * p.ts;
-    p.line([[x + w * 0.62, bottom], [x + w * 0.62, top]], { weight: 0.18 });
-    p.text("PLANO N.º", x + 1.5, top - labelY, 1.6, "left", false, "#5b6068");
-    const midY = bottom + (top - labelY - 0.8 * p.ts - bottom) / 2;
-    const fit = (t: string, size: number, room: number) => Math.min(size, room / (Math.max(1, t.length) * 0.68 * p.ts));
+    const q = fill ? p.withText(K) : p;
+    const labelY = 1.6 + 0.8 * q.ts;
+    q.line([[x + w * 0.62, bottom], [x + w * 0.62, top]], { weight: 0.18 });
+    q.text("PLANO N.º", x + 1.5, top - labelY, 1.6, "left", false, "#5b6068");
+    const midY = bottom + (top - labelY - 0.8 * q.ts - bottom) / 2;
+    const fit = (t: string, size: number, room: number) => Math.min(size, room / (Math.max(1, t.length) * 0.68 * q.ts));
+    // El número del plano ya es grande: no crece con el ajuste.
     p.text(sheet.number, x + w * 0.31, midY, fit(sheet.number, 9, w * 0.62 - 4), "center", true, BRAND);
-    p.text("HOJA", x + w * 0.62 + 1.5, top - labelY, 1.6, "left", false, "#5b6068");
+    q.text("HOJA", x + w * 0.62 + 1.5, top - labelY, 1.6, "left", false, "#5b6068");
     const hoja = F["hoja"] || `${idx} DE ${sheets.length}`;
-    p.text(hoja, x + w * 0.81, midY, fit(hoja, 3.2, w * 0.38 - 3), "center", true);
-    p.text(F["archivo"] ?? "", x + w * 0.81, bottom + 1.2 + 0.7 * p.ts, 1.4, "center", false, "#5b6068");
+    q.text(hoja, x + w * 0.81, midY, fit(hoja, fill ? 4.4 / K : 3.2, w * 0.38 - 3), "center", true);
+    q.text(F["archivo"] ?? "", x + w * 0.81, bottom + 1.2 + 0.7 * q.ts, 1.4, "center", false, "#5b6068");
   };
   return { h, draw };
 }
@@ -245,7 +294,7 @@ export function titleLogo(F: Record<string, string>): string | undefined {
   return v.startsWith("data:image/") ? v : LOGO_ARKEN_DISENO;
 }
 
-/** Encabezado azul con el logo y la empresa; crece hacia abajo si el lema o el contacto crecen. */
+/** Encabezado azul con el logo y la empresa (o solo el logo, con `encabezado: "logo"`); crece hacia abajo si el lema o el contacto crecen. */
 function headerLayout(reader: ModelReader, sheet: Sheet, w: number, ts: number): { h: number; draw: (p: Pen, x: number, y: number) => void } {
   const F = titleFields(reader, sheet);
   const logo = titleLogo(F);
@@ -262,6 +311,18 @@ function headerLayout(reader: ModelReader, sheet: Sheet, w: number, ts: number):
   const contY = lemaEnd + 1.1 * ts + 0.85 * ts + 5.05;
   const contEnd = contY + Math.max(0, contLines.length - 1) * contGap;
   const h = Math.max(30, contLines.length ? contEnd + 0.85 * ts + 3.15 : lemaEnd + 1.1 * ts + 3);
+  // `encabezado: "logo"`: sin fondo de color ni textos, solo el logo centrado y tan grande como quepa.
+  if (logo && (F["encabezado"] ?? "").trim().toLowerCase() === "logo") {
+    const asp = lw / 24;
+    const lh = Math.min(30 - 4, (w - 8) / asp);
+    return {
+      h: 30,
+      draw: (p: Pen, x: number, y: number) => {
+        p.rect(x, y, w, 30, { weight: 0.5 });
+        p.image(logo, x + (w - lh * asp) / 2, y + (30 - lh) / 2, lh * asp, lh);
+      },
+    };
+  }
   const draw = (p: Pen, x: number, y: number) => {
     const top = y + h;
     p.rect(x, y, w, h, { weight: 0.5 });
