@@ -187,6 +187,7 @@ const LIST: SymbolDef[] = [
   { key: "humo", discipline: "DOM", name: "Detector de humo fotoeléctrico", draw: (b) => circled(b, "DH") },
   { key: "fuga-agua", discipline: "DOM", name: "Sensor de inundación (fuga de agua) a nivel de piso", draw: (b) => circled(b, "FA") },
   { key: "detector-gas", discipline: "DOM", name: "Detector de gas con salida a electroválvula", draw: (b) => circled(b, "DG") },
+  { key: "detector-co", discipline: "DOM", name: "Detector de monóxido de carbono (CO)", draw: (b) => circled(b, "CO") },
   { key: "valvula-motorizada", discipline: "DOM", name: "Electroválvula de corte (agua o gas) comandada por domótica", draw: (b) => { bowtie(b, 1.4, 1, W); b.text("EV", 0, 2, 1.3); } },
   { key: "termostato", discipline: "DOM", name: "Sensor de temperatura y humedad / termostato KNX", draw: (b) => labeled(b, "T°", 2.4, 2.4) },
   { key: "magnetico", discipline: "DOM", name: "Contacto magnético de apertura (puerta exterior)", draw: (b) => labeled(b, "SM", 2.6, 1.6) },
@@ -460,6 +461,13 @@ const LIST: SymbolDef[] = [
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 2.2);
       const d = num(c.props["fondo_m"], 1.0);
+      if (str(c.props["tipo"]) === "centro") {
+        // Mesa de centro: cubierta en piedra con canto, bandeja y florero.
+        b.rrect(-w / 2, -d / 2, w, d, 0.08, W).rrect(-w / 2 + 0.035, -d / 2 + 0.035, w - 0.07, d - 0.07, 0.06, L);
+        b.rrect(-0.22, -0.13, 0.44, 0.26, 0.04, D).circle(w / 2 - 0.2, 0, 0.07, D).circle(w / 2 - 0.2, 0, 0.035, L);
+        for (let i = 0; i < 3; i++) b.line(sag(-w / 2 + 0.1, -0.28, -d / 2 + 0.15 + i * 0.2, 0.01), L);
+        return;
+      }
       const n = Math.max(1, Math.round(num(c.props["sillas_lado"], 3)));
       for (let i = 0; i < n; i++) {
         const x = -w / 2 + (w * (i + 0.5)) / n;
@@ -531,6 +539,20 @@ const LIST: SymbolDef[] = [
     realSize: true,
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 0.9);
+      if (str(c.props["tipo"]) === "tanque") {
+        // Lavadero con tanque de agua (atrás a la izquierda) y fregadero estriado con poceta.
+        const d = num(c.props["fondo_m"], 0.6);
+        const tw = w * 0.45;
+        b.rrect(-w / 2, 0, w, d, 0.03, W);
+        b.rrect(-w / 2 + 0.04, 0.04, tw - 0.06, d - 0.08, 0.04, D).rrect(-w / 2 + 0.07, 0.07, tw - 0.12, d - 0.14, 0.03, L);
+        for (let y = 0.14; y < d - 0.1; y += 0.07) b.line(sag(-w / 2 + 0.1, -w / 2 + tw - 0.08, y, 0.006), L);
+        const fx = -w / 2 + tw + 0.02, fw = w - tw - 0.06;
+        b.rrect(fx, 0.04, fw, d - 0.08, 0.03, D);
+        for (let x = fx + 0.05; x < fx + fw - 0.04; x += 0.035) b.line([[x, 0.2], [x, d - 0.08]], L);
+        b.rrect(fx + 0.03, 0.06, fw - 0.06, 0.13, 0.03, D).circle(fx + fw / 2, 0.125, 0.022, D);
+        b.circle(fx - 0.01, 0.05, 0.022, D).rrect(fx - 0.02, 0.05, 0.02, 0.1, 0.008, D);
+        return;
+      }
       b.rrect(-w / 2, 0.04, w, 0.5, 0.03, W);
       const basins: [number, number][] = w >= 0.8 ? [[-w / 2 + 0.04, w * 0.55], [-w / 2 + 0.08 + w * 0.55, w * 0.45 - 0.12]] : [[-w / 2 + 0.04, w - 0.08]];
       for (const [x, bw] of basins) {
@@ -549,6 +571,12 @@ const LIST: SymbolDef[] = [
       const w = num(c.props["ancho_m"], 0.6);
       const d = num(c.props["fondo_m"], 0.6);
       const label = str(c.props["rotulo"], "");
+      if (str(c.props["tipo"]) === "elevado") {
+        // Equipo colgado en el muro sobre otro mueble: contorno a trazos.
+        b.rrect(-w / 2, 0, w, d, 0.02, { weight: 0.13, dash: [0.8, 0.5] });
+        b.text(label, 0, d / 2, 1.3, "center", true);
+        return;
+      }
       b.rrect(-w / 2, 0, w, d, 0.02, W);
       if (label === "NEV") {
         // Nevecón de dos puertas: hojas, manijas y empaque.

@@ -93,6 +93,8 @@ function spacePlan(s: Space, mm: number): PlanPrimitive[] {
 function devicePlan(d: Device, mm: number, tm = mm): PlanPrimitive[] {
   const style = `d:${d.discipline}`;
   const props = d.properties ?? {};
+  // `solo_3d: true` = elemento que va en el modelo 3D (renders) pero no se dibuja en los planos.
+  if (props["solo_3d"] === true) return [];
   const prims = drawSymbol(d.symbol, { position: d.position, rotation: d.rotation, mm, style, props, ...(d.tag ? { tag: d.tag } : {}) });
   // Rótulo corto junto al símbolo: el circuito (eléctrica) o la etiqueta que se indique.
   const label = str(props["rotulo_plano"]) || (d.symbol === "tablero" || d.symbol === "caja" ? "" : str(props["circuito"]));

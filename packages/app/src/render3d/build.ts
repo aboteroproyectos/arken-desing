@@ -713,6 +713,12 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       }
       case "sofa": {
         const ww = num(p, "ancho_m", 2.4), dd = num(p, "fondo_m", 0.9);
+        if (ww < 0.75) {
+          // Puf tapizado: solo el cojín, sin espaldar ni brazos.
+          box(-ww / 2, 0, ww / 2, dd, 0.04, 0.44, M.fabric());
+          box(-ww / 2 + 0.03, 0.03, ww / 2 - 0.03, dd - 0.03, 0, 0.04, M.oak());
+          break;
+        }
         box(-ww / 2, 0, ww / 2, dd, 0.05, 0.42, M.fabric());
         box(-ww / 2, 0, ww / 2, 0.22, 0.42, 0.82, M.fabric());
         box(-ww / 2, 0, -ww / 2 + 0.2, dd, 0.42, 0.62, M.fabric());
@@ -722,15 +728,23 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       }
       case "mesa": {
         const ww = num(p, "ancho_m", 2.2), dd = num(p, "fondo_m", 1.0);
-        box(-ww / 2, 0, ww / 2, dd, 0.72, 0.76, /comedor/i.test(d.name ?? "") || ww > 1.6 ? M.oak() : M.marble());
-        for (const [x, y] of [[-ww / 2 + 0.08, 0.08], [ww / 2 - 0.12, 0.08], [-ww / 2 + 0.08, dd - 0.12], [ww / 2 - 0.12, dd - 0.12]] as const) box(x, y, x + 0.05, y + 0.05, 0, 0.72, M.darkWood());
-        const n = Math.max(1, Math.round(ww / 0.65));
+        if (str(p, "tipo", "") === "centro") {
+          // Mesa de centro baja en piedra sobre base de madera, centrada en su punto como en planta.
+          box(-ww / 2, -dd / 2, ww / 2, dd / 2, 0.34, 0.4, M.marble());
+          box(-ww / 2 + 0.08, -dd / 2 + 0.08, ww / 2 - 0.08, dd / 2 - 0.08, 0, 0.34, M.darkWood());
+          break;
+        }
+        // Centrada en su punto, igual que en planta.
+        const y0 = -dd / 2;
+        box(-ww / 2, y0, ww / 2, y0 + dd, 0.72, 0.76, /comedor/i.test(d.name ?? "") || ww > 1.6 ? M.oak() : M.marble());
+        for (const [x, y] of [[-ww / 2 + 0.08, 0.08], [ww / 2 - 0.12, 0.08], [-ww / 2 + 0.08, dd - 0.12], [ww / 2 - 0.12, dd - 0.12]] as const) box(x, y0 + y, x + 0.05, y0 + y + 0.05, 0, 0.72, M.darkWood());
+        const n = Math.max(1, Math.round(num(p, "sillas_lado", Math.round(ww / 0.65))));
         for (let i = 0; i < n; i++) {
           const cx = -ww / 2 + (ww * (i + 0.5)) / n;
-          box(cx - 0.22, -0.55, cx + 0.22, -0.1, 0.44, 0.48, M.fabric());
-          box(cx - 0.22, -0.58, cx + 0.22, -0.54, 0.48, 0.9, M.fabric());
-          box(cx - 0.22, dd + 0.1, cx + 0.22, dd + 0.55, 0.44, 0.48, M.fabric());
-          box(cx - 0.22, dd + 0.54, cx + 0.22, dd + 0.58, 0.48, 0.9, M.fabric());
+          box(cx - 0.22, y0 - 0.55, cx + 0.22, y0 - 0.1, 0.44, 0.48, M.fabric());
+          box(cx - 0.22, y0 - 0.58, cx + 0.22, y0 - 0.54, 0.48, 0.9, M.fabric());
+          box(cx - 0.22, y0 + dd + 0.1, cx + 0.22, y0 + dd + 0.55, 0.44, 0.48, M.fabric());
+          box(cx - 0.22, y0 + dd + 0.54, cx + 0.22, y0 + dd + 0.58, 0.48, 0.9, M.fabric());
         }
         break;
       }
@@ -770,12 +784,22 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
         box(-0.45, 0, 0.45, 0.52, 0.88, 0.9, M.frame());
         break;
       case "lavaplatos":
+        if (str(p, "tipo", "") === "tanque") {
+          // Lavadero con tanque y fregadero en piedra.
+          box(-w / 2, 0, w / 2, dp, 0, 0.9, M.marble());
+          break;
+        }
         box(-w / 2, 0.05, w / 2, 0.53, 0.1, 0.88, M.lacquer());
         box(-w / 2, 0.05, w / 2, 0.53, 0.88, 0.91, M.marble());
         break;
-      case "electrodomestico":
-        box(-0.45, 0, 0.45, 0.7, 0, 1.85, M.steel());
+      case "electrodomestico": {
+        const tipo = str(p, "tipo", "");
+        const ew = num(p, "ancho_m", 0.9), ed = num(p, "fondo_m", 0.7);
+        if (tipo === "elevado") box(-ew / 2, 0, ew / 2, ed, 1.45, 2.15, M.ceramic());
+        else if (tipo === "redondo") box(-ew / 2 + 0.01, 0, ew / 2 - 0.01, ed, 0, 0.85, M.ceramic());
+        else box(-ew / 2, 0, ew / 2, ed, 0, 1.85, M.steel());
         break;
+      }
       case "jacuzzi": {
         // Jacuzzi empotrado en el deck: borde en piedra al nivel del piso y espejo de agua 0.15 m abajo.
         const L = num(p, "ancho_m", 2.4), D = num(p, "fondo_m", 2.4), b = 0.25;
