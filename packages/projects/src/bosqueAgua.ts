@@ -998,7 +998,7 @@ const NOTES: Record<string, string[]> = {
     "Puertas: alcobas 2 y 3 de 0.80 m; alcoba principal de 1.00 m; baños social y de alcobas, alacena, cuarto útil y cuarto técnico de 0.70 m; alcoba y baño de servicio de 0.60 m.",
     "Suite principal: alcoba, vestier (Ana y Camilo) por fuera del baño, baño con bañera, ducha, mesón largo de dos lavamanos y mueble de maquillaje con espejo iluminado.",
     "Ducha del baño principal abierta (walk-in): dos vidrios fijos templados de 10 mm sin marco, de 0.90 m de largo desde el muro sur (fachada 4); entre la ducha y la bañera, piso en piedra abujardada con pendiente del 2 % hacia la rejilla lineal.",
-    "Baño de alcobas: lavamanos suspendido en la esquina suroccidental, ducha de 1.00 × 1.00 m con mampara en la esquina suroriental y sanitario suspendido en el muro oriente.",
+    "Baño de alcobas: lavamanos suspendido en la esquina suroccidental, ducha de 0.93 × 0.93 m libres (1.00 × 1.00 a ejes del DWG) con mampara en la esquina suroriental y sanitario suspendido en el muro oriente.",
     "Cocina: torre de hornos empotrada en la alacena y nevecón en nicho, ambos con el frente a ras del muro de la alacena; acceso a la alacena por P-10 junto a la torre.",
     "Oficina abierta hacia el hall y el ventanal de la fachada 2. Alcoba de servicio según el DWG, con clóset contra el muro occidental y extracción mecánica.",
     "Cuarto técnico con acceso desde el parqueadero: tableros de breakers TG y TR, inversor, baterías, caja combinadora DC y rack de comunicaciones (equipos murales).",
