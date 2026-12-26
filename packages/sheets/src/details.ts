@@ -661,7 +661,7 @@ function doorKind(name: string, principal: boolean): string {
   if (/aluminio|exterior/.test(n)) return "aluminio";
   if (/lámina|rejilla/.test(n)) return "metalica";
   if (/vaivén/.test(n)) return "vaiven";
-  if (/roble/.test(n)) return "roble";
+  if (/roble|tono miel/.test(n)) return "roble";
   return "lacada";
 }
 
@@ -672,7 +672,7 @@ const DOOR_SPEC: Record<string, string> = {
   aluminio: "Puerta en aluminio arquitectónico y vidrio templado",
   metalica: "Puerta en lámina cold rolled cal. 18 con rejilla de ventilación, pintura electrostática",
   vaiven: "Puerta de vaivén en madera lacada con bisagra de piso",
-  roble: "Puerta entamborada con chapa de roble natural, marco en roble",
+  roble: "Puerta entamborada con chapa de roble natural tono miel, marco en roble",
   lacada: "Puerta entamborada en MDF 30 mm lacada blanca, marco en madera",
 };
 

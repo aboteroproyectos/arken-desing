@@ -223,6 +223,12 @@ export function buildBosqueAgua(): BimModel {
   b.wall(interior, v(8.2, 4.2), v(8.2, 5.0), h, {}, "Muro posterior de la torre de hornos");
   b.wall(interior, v(7.5, 3.3), v(9.0, 3.3), h, {}, "Muro vestier 2 – alacena");
   b.wall(interior, v(7.5, 5.0), v(9.0, 5.0), h, {}, "Muro alacena – nevera");
+  // Muro a ras sobre la torre de hornos y el nevecón (coordinación de renders, 26-12-2026): cierra la parte alta,
+  // de 2.42 m al cielo, para que desde el comedor no se vea la cubierta. Sobre el nevecón lleva rejilla de ventilación.
+  const Wtorre = b.wall(interior, v(9.0, 4.2), v(9.0, 5.0), h, {}, "Muro a ras sobre la torre de hornos, desde 2.42 m al cielo");
+  const Wnev = b.wall(interior, v(9.0, 5.0), v(9.0, 6.0), h, {}, "Muro a ras sobre el nevecón, desde 2.42 m al cielo, con rejilla de ventilación");
+  b.vano(Wtorre, v(9.0, 4.6), 0.65, 0, 2.42);
+  b.vano(Wnev, v(9.0, 5.5), 0.85, 0, 2.42);
   b.wall(interior, v(9.0, 2.51), v(12.5, 2.51), h, {}, "Muro cocina – alcoba de servicio");
   b.wall(interior, v(12.5, 2.51), v(12.5, 3.31), h);
   const Wrop = b.wall(interior, v(12.5, 3.31), v(13.5, 3.31), h, {}, "Muro cocina – zona de ropas");
@@ -245,14 +251,14 @@ export function buildBosqueAgua(): BimModel {
   b.door(Wx5, v(5.0, 9.55), 0.8, v(4.0, 9.55), v(5.0, 9.15), "P-4 Puerta alcoba 2, madera tono miel, 0.80");
   b.door(Wx5, v(5.0, 8.45), 0.8, v(4.0, 8.45), v(5.0, 8.85), "P-5 Puerta alcoba 3, madera tono miel, 0.80");
   b.door(Wsuite, v(5.725, 7.2), 1.0, v(5.725, 6.2), v(6.225, 7.2), "P-6 Puerta suite principal, madera tono miel, 1.00");
-  b.door(Wx69, v(6.9, 0.75), 0.7, v(7.6, 0.75), v(6.9, 1.1), "P-7 Puerta sanitario baño principal, 0.70");
-  b.door(Wx69, v(6.9, 1.625), 0.65, v(7.6, 1.625), v(6.9, 1.28), "P-8 Puerta baño principal – vestier 2, 0.65");
-  b.door(Wx63, v(6.3, 7.575), 0.7, v(7.0, 7.575), v(6.3, 7.925), "P-9 Puerta baño alcobas, 0.70");
-  b.door(Wala, v(9.0, 3.75), 0.7, v(8.3, 3.75), v(9.0, 3.4), "P-10 Puerta alacena, 0.70");
-  b.door(Wsoc, v(14.5, 6.0), 0.7, v(14.5, 5.3), v(14.85, 6.0), "P-11 Puerta baño social, 0.70, contra el ventanal de la fachada 1");
-  b.door(Wsv, v(9.725, 1.2), 0.6, v(9.725, 0.6), v(10.025, 1.2), "P-12 Puerta baño de servicio, 0.60");
-  b.door(Was, v(11.6, 2.135), 0.6, v(11.0, 2.135), v(11.6, 2.435), "P-13 Puerta alcoba de servicio, 0.60");
-  b.door(Wrop, v(13.0, 3.31), 0.8, v(13.0, 2.6), v(13.425, 3.31), "P-14 Puerta cocina – zona de ropas, 0.80");
+  b.door(Wx69, v(6.9, 0.75), 0.7, v(7.6, 0.75), v(6.9, 1.1), "P-7 Puerta sanitario baño principal, madera tono miel, 0.70");
+  b.door(Wx69, v(6.9, 1.625), 0.65, v(7.6, 1.625), v(6.9, 1.28), "P-8 Puerta baño principal – vestier 2, madera tono miel, 0.65");
+  b.door(Wx63, v(6.3, 7.575), 0.7, v(7.0, 7.575), v(6.3, 7.925), "P-9 Puerta baño alcobas, madera tono miel, 0.70");
+  b.door(Wala, v(9.0, 3.75), 0.7, v(8.3, 3.75), v(9.0, 3.4), "P-10 Puerta alacena, madera tono miel, 0.70");
+  b.door(Wsoc, v(14.5, 6.0), 0.7, v(14.5, 5.3), v(14.85, 6.0), "P-11 Puerta baño social, madera tono miel, 0.70, abre contra la ventana de la fachada 1");
+  b.door(Wsv, v(9.725, 1.2), 0.6, v(9.725, 0.6), v(10.025, 1.2), "P-12 Puerta baño de servicio, madera tono miel, 0.60");
+  b.door(Was, v(11.6, 2.135), 0.6, v(11.0, 2.135), v(11.6, 2.435), "P-13 Puerta alcoba de servicio, madera tono miel, 0.60");
+  b.door(Wrop, v(13.0, 3.31), 0.8, v(13.0, 2.6), v(13.425, 3.31), "P-14 Puerta cocina – zona de ropas, madera tono miel, 0.80");
 
   // ─── Ventanería: vidrio de piso a techo en las fachadas 1, 2 y 3; fachada 4 cerrada ─────
   const glass = "Ventanería en aluminio arquitectónico negro mate, vidrio laminado 6+6 mm con control solar";

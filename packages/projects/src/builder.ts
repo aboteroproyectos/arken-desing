@@ -6,6 +6,7 @@ import {
   createEntity,
   createLevelElement,
   createWall,
+  deleteElements,
   emptyModel,
   getOfKind,
   insertDoor,
@@ -95,6 +96,17 @@ export class ProjectBuilder {
     const w = getOfKind(this.store, cmd.windowId, "Window")!;
     this.put({ ...w, operation: (props?.["operacion"] as "fixed" | "sliding" | "casement") ?? "sliding", ...(name ? { name } : {}), properties: { ...(props ?? {}) } });
     return cmd.windowId;
+  }
+
+  /**
+   * Vano sin relleno: hueco libre en el muro desde `sill` hasta `sill + height` (el muro sigue arriba y abajo).
+   * Sirve, por ejemplo, para un muro a ras que solo cierra la parte alta sobre un nicho de electrodomésticos.
+   */
+  vano(wallId: Id, center: Vec2, width: number, sill: number, height: number): Id {
+    const { offset } = this.along(wallId, center, width);
+    const cmd = this.run(insertWindow({ wallId, offsetAlongAxis: offset, width, height, sillHeight: sill }));
+    this.run(deleteElements([cmd.windowId]));
+    return cmd.openingId;
   }
 
   space(number: string, name: string, boundary: Vec2[], props: Props = {}): Id {
