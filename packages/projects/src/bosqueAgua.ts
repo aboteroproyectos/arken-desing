@@ -107,7 +107,7 @@ export function buildBosqueAgua(): BimModel {
         longitud: -75.485231,
         fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · SALA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA (SUR)" }),
         // Estilo de la imagen de referencia: cubierta negra, volumen en piedra beige (decisión del propietario 2026-12-26), madera y vidrio con marco negro.
-        materiales: JSON.stringify([["Estructura principal", "Pórticos en acero estructural: columnas HSS 150×150×6 mm y vigas IPE / HSS", "Pintura anticorrosiva epóxica + esmalte poliuretano negro mate"], ["Cimentación", "Zapatas en concreto reforzado 1.00 × 1.00 × 0.40 m y vigas de amarre 0.30 × 0.30 m", "Concreto 28 MPa, acero fy 420 MPa"], ["Muros", "Mampostería / sistema liviano de 15 cm de espesor (todos los muros)", "Ver acabados por fachada y por espacio"], ["Fachada 1 (oriente) y fachada 4 (sur, cerrada)", "Enchape en piedra laja beige natural (caliza) sobre muro", "Juntas finas, sello hidrofugante mate"], ["Fachadas 2 y 3 (norte y occidente)", "Madera termotratada (pino o fresno) en listones verticales y vidrio piso-techo", "Aceite protector UV, tono miel"], ["Cubierta", "Panel sándwich termoacústico e = 75 mm a una agua (10 %), lámina negra mate", "Flanches y goteros en lámina galvanizada cal. 22; sin alero sobre el lindero sur"], ["Alero y cielo exterior", "Listones de madera termotratada", "Aceite protector UV"], ["Cielos interiores", "Drywall en placa de yeso liso, inclinado siguiendo la cubierta (RH en baños y servicios)", "Pintura blanca cálida mate; línea negra de iluminación lineal embutida y foseado de luz cálida sobre los muros de piedra"], ["Ventanería", "Perfilería de aluminio arquitectónico negro mate, corrediza y fija", "Vidrio laminado de seguridad 6+6 mm claro (esmerilado en baños)"], ["Puerta principal", "Puerta pivotante 1.20 m en madera maciza con alma estructural", "Cerradura inteligente, manija vertical en acero negro"], ["Puertas interiores", "Puertas batientes de piso a cielo en chapa natural de madera tono miel, marco en madera", "Laca poliuretano mate transparente, bisagras ocultas, manija negra"], ["Puertas cuarto útil y técnico", "Puerta metálica en lámina cold rolled cal. 18 con rejilla de ventilación", "Pintura electrostática negra"], ["Muros de acento", "Piedra natural beige (caliza/travertino rústico) en lajas lineales, con luz LED cálida 2700 K oculta arriba: muro de TV de la sala, cabecero de alcobas, biblioteca de la oficina, cocina y baños", "Sello hidrofugante mate; resto de muros en estuco claro"], ["Pisos zona social, alcobas, vestier y oficina", "Tablón ancho de madera de ingeniería de roble tono miel (20 cm), capa noble 4 mm", "Acabado aceitado mate; guardaescoba en la misma madera"], ["Pisos baños", "Piedra beige (caliza crema apomazada) 60 × 120; en duchas acabado abujardado antideslizante", "Junta 2 mm, sello hidrofugante"], ["Pisos servicios", "Porcelanato 60 × 60", "Junta 3 mm"], ["Cocina", "Muebles en MDF RH 18 mm con chapa natural de madera tono miel, repisas abiertas; salpicadero en piedra beige", "Mesón e isla en travertino beige apomazado 30 mm, isla con caída en cascada; grifería negra mate; herrajes de cierre lento"], ["Clósets y vestier", "Módulos abiertos en MDF RH 18 mm con chapa natural de madera tono miel", "Tubos en acero satinado, luz LED lineal cálida en cada entrepaño, canastos de fibra natural"], ["Baños: mesones y muebles", "Mesones en travertino beige apomazado 30 mm; muebles flotantes en madera tono miel con luz LED inferior", "Grifería en latón cepillado (bronce satinado) en todos los baños"], ["Aparatos sanitarios", "Sanitarios suspendidos en porcelana vitrificada", "Placa de descarga en latón cepillado"], ["Duchas", "Ducha de lluvia y teléfono en latón cepillado, nicho y banco en piedra beige, rejilla lineal", "Vidrio templado 10 mm sin marco; baño principal walk-in con 2 vidrios fijos"], ["Bañera", "Bañera exenta en solid surface blanco", "Grifería de piso en latón cepillado"], ["Espejos y accesorios de baño", "Espejos retroiluminados con marco delgado (latón o madera)", "Toalleros, apliques y accesorios en latón cepillado"], ["Textiles y tapetes (ambientación)", "Tapicería en tejidos gruesos crema (bouclé, lino); tapetes de yute o fibra natural", "Cortinas en lino crema de piso a cielo"], ["Chimenea de la sala", "Chimenea a gas de cámara estanca en el muro de piedra beige", "Marco en acero negro"], ["Pérgola", "Vigas HSS 200 × 100 negras y listones de teca 50 × 150 c/0.45", "Teca aceitada; acero con pintura poliuretano negra"], ["Terraza", "Deck en madera teca inmunizada sobre estructura metálica", "Aceite de teca"], ["Jacuzzi empotrado", "Casco en concreto impermeabilizado, 2.40 × 2.40 m, 6 puestos", "Enchape en piedra; borde en piedra al nivel del deck; bomba, blower y calefactor"], ["Sala exterior", "Plataforma en piedra laja beige sobre placa", "Sofás y sillones en teca con tela exterior acrílica (solution-dyed)"], ["Chimenea-fogata exterior", "Anillo en piedra con quemador a gas 15 kW", "Cama de vidrio volcánico negro"], ["Parqueadero", "Adoquín de concreto sobre base granular; cubierta en lámina negra", "Columnas HSS en acero negro"], ["Senderos", "Piedra laja beige", "Junta en grava"]]),
+        materiales: JSON.stringify([["Estructura principal", "Pórticos en acero estructural: columnas HSS 150×150×6 mm y vigas IPE / HSS", "Pintura anticorrosiva epóxica + esmalte poliuretano negro mate"], ["Cimentación", "Zapatas en concreto reforzado 1.00 × 1.00 × 0.40 m y vigas de amarre 0.30 × 0.30 m", "Concreto 28 MPa, acero fy 420 MPa"], ["Muros", "Mampostería / sistema liviano de 15 cm de espesor (todos los muros)", "Ver acabados por fachada y por espacio"], ["Fachada 1 (oriente) y fachada 4 (sur, cerrada)", "Enchape en piedra laja beige natural (caliza) sobre muro", "Juntas finas, sello hidrofugante mate"], ["Fachadas 2 y 3 (norte y occidente)", "Madera termotratada (pino o fresno) en listones verticales y vidrio piso-techo; extremos de muros y esquinas en la misma madera", "Aceite protector UV, tono miel"], ["Cubierta", "Panel sándwich termoacústico e = 75 mm a una agua (10 %), lámina negra mate", "Flanches y goteros en lámina galvanizada cal. 22; sin alero sobre el lindero sur"], ["Alero y cielo exterior", "Listones de madera termotratada", "Aceite protector UV"], ["Cielos interiores", "Drywall en placa de yeso liso, inclinado siguiendo la cubierta (RH en baños y servicios)", "Pintura blanca cálida mate; línea negra de iluminación lineal embutida y foseado de luz cálida sobre los muros de piedra"], ["Ventanería", "Perfilería de aluminio arquitectónico negro mate, corrediza y fija; en la fachada 1, de piso a cubierta con parteluces reforzados", "Vidrio laminado de seguridad 6+6 mm claro; 8+8 mm templado en la fachada 1 y en el ventanal del baño principal"], ["Puerta principal", "Puerta pivotante 1.20 × 2.80 m en vidrio laminado templado 8+8 mm, integrada al ventanal de la fachada 1, con sobreluz fija hasta la cubierta", "Marco de aluminio negro mate, cerradura inteligente, manija vertical en acero negro"], ["Puertas interiores", "Puertas batientes de piso a cielo en chapa natural de madera tono miel, marco en madera", "Laca poliuretano mate transparente, bisagras ocultas, manija negra"], ["Puertas cuarto útil y técnico", "Puerta metálica en lámina cold rolled cal. 18 con rejilla de ventilación", "Pintura electrostática negra"], ["Muros de acento", "Piedra natural beige (caliza/travertino rústico) en lajas lineales, con luz LED cálida 2700 K oculta arriba: muro de TV de la sala, cabecero de alcobas, biblioteca de la oficina, cocina y baños", "Sello hidrofugante mate; resto de muros en estuco claro"], ["Pisos zona social, alcobas, vestier y oficina", "Tablón ancho de madera de ingeniería de roble tono miel (20 cm), capa noble 4 mm", "Acabado aceitado mate; guardaescoba en la misma madera"], ["Pisos baños", "Piedra beige (caliza crema apomazada) 60 × 120; en duchas acabado abujardado antideslizante", "Junta 2 mm, sello hidrofugante"], ["Pisos servicios", "Porcelanato 60 × 60", "Junta 3 mm"], ["Cocina", "Muebles en MDF RH 18 mm con chapa natural de madera tono miel, repisas abiertas; salpicadero en piedra beige", "Mesón e isla en travertino beige apomazado 30 mm, isla con caída en cascada; grifería negra mate; herrajes de cierre lento"], ["Clósets y vestier", "Módulos abiertos en MDF RH 18 mm con chapa natural de madera tono miel", "Tubos en acero satinado, luz LED lineal cálida en cada entrepaño, canastos de fibra natural"], ["Baños: mesones y muebles", "Mesones en travertino beige apomazado 30 mm; muebles flotantes en madera tono miel con luz LED inferior", "Grifería en latón cepillado (bronce satinado) en todos los baños"], ["Aparatos sanitarios", "Sanitarios suspendidos en porcelana vitrificada", "Placa de descarga en latón cepillado"], ["Duchas", "Ducha de lluvia y teléfono en latón cepillado, nicho y banco en piedra beige, rejilla lineal", "Vidrio templado 10 mm sin marco; baño principal walk-in con 2 vidrios fijos"], ["Bañera", "Bañera exenta en solid surface blanco", "Grifería de piso en latón cepillado"], ["Espejos y accesorios de baño", "Espejos retroiluminados con marco delgado (latón o madera)", "Toalleros, apliques y accesorios en latón cepillado"], ["Textiles y tapetes (ambientación)", "Tapicería en tejidos gruesos crema (bouclé, lino); tapetes de yute o fibra natural", "Cortinas en lino crema de piso a cielo"], ["Chimenea de la sala", "Chimenea a gas de cámara estanca en el muro de piedra beige", "Marco en acero negro"], ["Pérgola", "Vigas HSS 200 × 100 negras y listones de teca 50 × 150 c/0.45", "Teca aceitada; acero con pintura poliuretano negra"], ["Terraza", "Deck en madera teca inmunizada sobre estructura metálica", "Aceite de teca"], ["Jacuzzi empotrado", "Casco en concreto impermeabilizado, 2.40 × 2.40 m, 6 puestos", "Enchape en piedra; borde en piedra al nivel del deck; bomba, blower y calefactor"], ["Sala exterior", "Plataforma en piedra laja beige sobre placa", "Sofás y sillones en teca con tela exterior acrílica (solution-dyed)"], ["Chimenea-fogata exterior", "Anillo en piedra con quemador a gas 15 kW", "Cama de vidrio volcánico negro"], ["Parqueadero", "Adoquín de concreto sobre base granular; cubierta en lámina negra", "Columnas HSS en acero negro"], ["Senderos", "Piedra laja beige", "Junta en grava"]]),
         estilo: "contemporaneo",
         estilo_nombre: "Contemporáneo piedra, madera y vidrio",
         estilo_muro: "piedra",
@@ -125,6 +125,8 @@ export function buildBosqueAgua(): BimModel {
         parqueadero_ymin: 0,
         parqueadero_ymax: 6.0,
         parqueadero_altura_m: 3.0,
+        // Solo las dos columnas de las esquinas del eje 5 (viga de borde IPE 220 de 5.85 m con nudos a momento).
+        parqueadero_columnas: 2,
         // El costado sur es lindero con el lote vecino: sin alero; acceso vehicular por el oriente.
         parqueadero_alero_sur_m: 0,
         parqueadero_acceso: "E",
@@ -231,7 +233,9 @@ export function buildBosqueAgua(): BimModel {
   b.wall(interior, v(9.0, 8.0), v(9.0, 10.5), h, {}, "Muro TV y chimenea en piedra");
 
   // ─── Puertas ──────────────────────────────────────────────────
-  b.door(F1, v(X1, 10.9), 1.2, v(14, 10.9), v(X1, 11.5), "P-1 Puerta principal pivotante, madera maciza y vidrio, 1.20 × 2.40", { cerradura: "inteligente", principal: true });
+  // Fachada 1 (26-12-2026, pedido del cliente): la puerta principal es parte del gran ventanal de la zona social,
+  // de piso a cubierta (N+4.30, bajo la viga de borde del eje 4), sin el paño de piedra entre ventanal y puerta.
+  b.door(F1, v(X1, 10.9), 1.2, v(14, 10.9), v(X1, 11.5), "P-1 Puerta principal pivotante en vidrio templado laminado con marco de aluminio negro, 1.20 × 2.80, con sobreluz fija hasta la cubierta", { cerradura: "inteligente", principal: true, alto_m: 2.8, sobreluz_hasta_m: 4.3, dintel: "perfil" });
   b.door(F1, v(X1, 2.085), 0.7, v(14.2, 2.085), v(X1, 2.43), "P-2 Puerta cuarto útil (entrada de servicio desde el parqueadero), 0.70");
   b.door(F1, v(X1, 2.935), 0.7, v(15.8, 2.935), v(X1, 2.59), "P-3 Puerta cuarto técnico, lámina con rejilla de ventilación, abre hacia afuera, 0.70");
   b.door(Wx5, v(5.0, 9.55), 0.8, v(4.0, 9.55), v(5.0, 9.15), "P-4 Puerta alcoba 2, madera tono miel, 0.80");
@@ -248,15 +252,17 @@ export function buildBosqueAgua(): BimModel {
 
   // ─── Ventanería: vidrio de piso a techo en las fachadas 1, 2 y 3; fachada 4 cerrada ─────
   const glass = "Ventanería en aluminio arquitectónico negro mate, vidrio laminado 6+6 mm con control solar";
-  b.window(F1, v(X1, 11.75), 0.3, 0, 2.9, "V-1 Paño fijo junto a la puerta principal", { operacion: "fixed", descripcion: glass });
-  b.window(F1, v(X1, 8.1), 3.9, 0, 3.2, "V-2 Ventanal comedor y sala piso-techo, corredizo", { descripcion: glass });
+  const glassF1 = "Ventanería en aluminio arquitectónico negro mate con parteluces reforzados, vidrio laminado templado 8+8 mm con control solar";
+  b.window(F1, v(X1, 11.675), 0.35, 0, 4.3, "V-1 Paño fijo junto a la puerta principal, de piso a cubierta", { operacion: "fixed", descripcion: glassF1, travesano_m: 2.8, modulos: 1, dintel: "perfil" });
+  b.window(F1, v(X1, 8.1875), 4.225, 0, 4.3, "V-2 Ventanal comedor y sala de piso a cubierta, 3 módulos, 2 hojas corredizas abajo", { descripcion: glassF1, travesano_m: 2.8, modulos: 3, dintel: "perfil" });
   b.window(F2, v(2.45, Y1), 3.7, 0, 2.7, "V-3 Ventanal alcoba 2 corredizo a la pérgola", { descripcion: glass });
   b.window(F2, v(7.05, Y1), 3.3, 0, 2.9, "V-4 Ventanal hall y oficina piso-techo", { operacion: "fixed", descripcion: glass });
   b.window(F2, v(11.95, Y1), 5.2, 0, 3.2, "V-5 Ventanal sala corredizo a la pérgola", { descripcion: glass });
   b.window(F3, v(X0, 10.45), 2.5, 0, 2.6, "V-6 Ventanal alcoba 2 corredizo a la zona verde", { descripcion: glass });
   b.window(F3, v(X0, 7.4), 2.5, 0, 2.6, "V-7 Ventanal alcoba 3 corredizo a la zona verde", { descripcion: glass });
   b.window(F3, v(X0, 4.0), 3.2, 0, 2.6, "V-8 Ventanal alcoba principal corredizo a la zona verde", { descripcion: glass });
-  b.window(F3, v(X0, 1.0), 1.4, 1.7, 0.8, "V-9 Ventana alta baño principal, vidrio esmerilado", { operacion: "casement", descripcion: glass });
+  // Baño principal (26-12-2026, pedido del cliente): más luz natural; mismo ancho, de piso a cielo, un solo vidrio sin divisiones.
+  b.window(F3, v(X0, 1.0), 1.4, 0, 2.88, "V-9 Ventanal fijo baño principal de piso a cielo, un solo vidrio", { operacion: "fixed", descripcion: "Paño fijo sin divisiones en aluminio negro mate, vidrio laminado templado 8+8 mm de seguridad (junto a la bañera), extraclaro, con persiana enrollable motorizada oculta en el cielo", modulos: 1 });
 
   // ─── Espacios (contornos a caras interiores) ─────────────────
   const social = "Madera de ingeniería de roble tono miel, tablón ancho";
@@ -405,7 +411,8 @@ export function buildBosqueAgua(): BimModel {
   }
   const cols: Vec2[] = [];
   for (const [, x] of xs.slice(0, 4)) for (const [, y] of ys) cols.push(v(x, y));
-  cols.push(v(20.9, Y0), v(20.9, 6.0), v(20.9, 3.05));
+  // Parqueadero sin columna central (26-12-2026, pedido del cliente): solo las columnas de las esquinas del eje 5.
+  cols.push(v(20.9, Y0), v(20.9, 6.0));
   const column = (p: Vec2, s = 0.15, perfil = "HSS 150×150×6 mm") => b.note("EST", "solid", rect(p.x - s / 2, p.y - s / 2, p.x + s / 2, p.y + s / 2), undefined, { perfil });
   for (const p of cols) {
     column(p, p.y > 15 ? 0.12 : 0.15, p.y > 15 ? "HSS 120×120×5 mm (pérgola)" : "HSS 150×150×6 mm");
@@ -516,7 +523,7 @@ export function buildBosqueAgua(): BimModel {
   const addRun4 = (pts: Vec2[]) => addRun("C4", "TG", pts, "ELE", "2#10+1#10T");
   const addRun7 = (pts: Vec2[]) => addRun("C7", "TG", pts, "ELE", "2#10+1#10T");
 
-  addRun4(E("C4", "toma", [[v(9.2, 8.5), 0.3], [v(9.2, 10.3), 0.3], [v(14.7, 8.6), 0.3], [v(14.7, 9.9), 0.3], [v(14.7, 7.0), 0.3], [v(13.4, 7.6), 0.3], [v(8.8, 8.25), 0.3], [v(6.5, 8.25), 0.3], [v(6.5, 10.2), 0.3], [v(5.2, 11.0), 0.3]], 180));
+  addRun4(E("C4", "toma", [[v(9.2, 8.5), 0.3], [v(9.2, 10.3), 0.3], [v(14.45, 8.6), 0.0], [v(14.45, 9.9), 0.0], [v(14.5, 6.15), 0.3], [v(13.4, 7.6), 0.3], [v(8.8, 8.25), 0.3], [v(6.5, 8.25), 0.3], [v(6.5, 10.2), 0.3], [v(5.2, 11.0), 0.3]], 180));
   addRun("C5", "TG", E("C5", "toma-gfci", [[v(9.6, 2.7), 1.1], [v(12.2, 2.7), 1.1], [v(13.35, 4.6), 1.1]], 500));
   addRun("C6", "TG", E("C6", "toma-gfci", [[v(10.1, 4.95), 0.9], [v(12.4, 4.95), 0.9], [v(11.25, 4.35), 0.3, "Encendido cubierta de cocción"]], 500));
   addRun7(E("C7", "toma", [[v(0.9, 9.2), 0.5], [v(3.9, 9.2), 0.5], [v(2.4, 11.7), 0.8], [v(1.6, 11.8), 0.3], [v(0.8, 6.2), 0.5], [v(3.6, 6.2), 0.5], [v(1.6, 8.8), 0.3], [v(2.3, 8.8), 0.3]], 180));
@@ -592,7 +599,7 @@ export function buildBosqueAgua(): BimModel {
   c3.push(...I("C3", "downlight-ip", grid(15.0, 21.0, 0, 6.0, 2, 2), { w: 15, va: 15, lm: 1300, descripcion: "Downlight LED 15 W IP65" }, 2.9));
   c3.push(...I("C3", "tira", [v(7.5, 15.95)], { w: 75, va: 75, lm: 6750, largo_m: 15, descripcion: "Tira LED IP67 en viga de pérgola 5 W/m" }, 3.0));
   c3.push(...I("C3", "downlight-ip", [v(2.5, 14.0), v(7.5, 14.0), v(12.5, 14.0)], { w: 12, va: 12, lm: 1000, descripcion: "Downlight IP65 en viga de pérgola" }, 3.0));
-  c3.push(...I("C3", "aplique", [v(15.08, 10.1), v(15.08, 11.75)], { w: 10, va: 10, lm: 700 }, 2.4, -PI / 2));
+  c3.push(...I("C3", "downlight-ip", [v(15.6, 7.0), v(15.6, 9.0), v(15.6, 10.9)], { w: 10, va: 10, lm: 800, descripcion: "Downlight IP65 en el cielo del alero de la fachada 1" }, 4.35));
   c3.push(...I("C3", "aplique", [v(-0.08, 2.4), v(-0.08, 5.6), v(-0.08, 8.9)], { w: 10, va: 10, lm: 700 }, 2.2, PI / 2));
   c3.push(...I("C3", "baliza", [v(-2.0, 1.0), v(-2.0, 5.0), v(-2.0, 9.0), v(-2.0, 13.0), v(16.2, 9.0), v(16.2, 12.5), v(17.5, 11.7), v(20.5, 11.7), v(-6.0, 12.8), v(-0.8, 12.8), v(-6.0, 18.2), v(-0.8, 18.2)], { w: 5, va: 5, lm: 300 }, 0.6));
   addRun("C3", "TR", c3, "ILU", "2#12+1#12T");
@@ -610,10 +617,10 @@ export function buildBosqueAgua(): BimModel {
   b.device("DOM", "rack", RACK, 0.4, { descripcion: "Rack mural 12U: ONT fibra, router, switch PoE 24p, controlador KNX IP, NVR 8 canales, matriz de audio multizona con streaming (8 zonas), amplificador 70 V 240 W, UPS 1.5 kVA, patch panel Cat 6A" }, { rot: -PI / 2 });
   const D = (sym: string, pts: [Vec2, number, string?][], props: Props = {}) => pts.map(([p, hh, name]) => (b.device("DOM", sym, p, hh, { ...props, ocultar_rotulo: true }, name ? { name } : {}), p));
   const bus: Vec2[] = [];
-  bus.push(...D("pulsador", [[v(14.7, 10.1), 1.2, "Acceso: escenas Llegada / Salida"], [v(13.35, 3.6), 1.2, "Cocina"], [v(9.15, 8.4), 1.2, "Comedor"], [v(9.2, 11.5), 1.2, "Sala / pérgola"], [v(4.3, 9.95), 1.2, "Alcoba 2"], [v(4.3, 8.0), 1.2, "Alcoba 3"], [v(5.2, 7.4), 1.2, "Suite principal"], [v(4.25, 5.0), 1.2, "Alcoba principal"], [v(0.6, 2.2), 0.8, "Cabecero izq."], [v(4.2, 2.2), 0.8, "Cabecero der."], [v(6.5, 9.0), 1.2, "Oficina"], [v(13.35, 2.3), 1.2, "Ropas"]]));
+  bus.push(...D("pulsador", [[v(14.7, 11.8), 1.2, "Acceso: escenas Llegada / Salida (machón noreste, junto a la puerta)"], [v(13.35, 3.6), 1.2, "Cocina"], [v(9.15, 8.4), 1.2, "Comedor"], [v(9.2, 11.5), 1.2, "Sala / pérgola"], [v(4.3, 9.95), 1.2, "Alcoba 2"], [v(4.3, 8.0), 1.2, "Alcoba 3"], [v(5.2, 7.4), 1.2, "Suite principal"], [v(4.25, 5.0), 1.2, "Alcoba principal"], [v(0.6, 2.2), 0.8, "Cabecero izq."], [v(4.2, 2.2), 0.8, "Cabecero der."], [v(6.5, 9.0), 1.2, "Oficina"], [v(13.35, 2.3), 1.2, "Ropas"]]));
   bus.push(...D("sensor-presencia", [[v(5.65, 8.0), 2.8], [v(5.7, 4.0), 2.8], [v(3.0, 1.0), 2.8], [v(7.2, 7.2), 2.8], [v(14.2, 5.1), 2.8], [v(14.2, 2.1), 2.8], [v(12.5, 1.5), 2.8], [v(9.0, 0.6), 2.8], [v(10.0, 1.9), 2.8], [v(8.25, 4.0), 2.8], [v(8.25, 2.3), 2.8], [v(21.2, 3.0), 2.6, "PIR exterior parqueadero"], [v(7.5, 16.1), 2.8, "PIR exterior pérgola"]]));
   bus.push(...D("termostato", [[v(9.2, 10.8), 1.5, "Sala"], [v(4.25, 4.3), 1.5, "Alcoba principal"]]));
-  const cort: [Vec2, number, string?][] = [[v(14.7, 8.1), 3.0, "Cortina comedor y sala oriente"], [v(11.95, 11.7), 3.0, "Cortina sala norte"], [v(2.45, 11.7), 2.6, "Cortina alcoba 2 norte"], [v(0.3, 10.45), 2.6, "Cortina alcoba 2"], [v(0.3, 7.4), 2.6, "Cortina alcoba 3"], [v(0.3, 4.0), 2.6, "Cortina alcoba principal"], [v(7.05, 11.7), 2.8, "Cortina hall y oficina"]];
+  const cort: [Vec2, number, string?][] = [[v(14.7, 8.9), 4.2, "Cortina comedor y sala oriente, de piso a cubierta"], [v(11.95, 11.7), 3.0, "Cortina sala norte"], [v(2.45, 11.7), 2.6, "Cortina alcoba 2 norte"], [v(0.3, 10.45), 2.6, "Cortina alcoba 2"], [v(0.3, 7.4), 2.6, "Cortina alcoba 3"], [v(0.3, 4.0), 2.6, "Cortina alcoba principal"], [v(0.3, 1.0), 2.8, "Persiana baño principal"], [v(7.05, 11.7), 2.8, "Cortina hall y oficina"]];
   for (const [p, hh, name] of cort) b.device("DOM", "cortina", p, hh, { circuito: "C25", tablero: "TG", va: 100, ocultar_rotulo: true }, name ? { name } : {});
   bus.push(...cort.map((c) => c[0]));
   bus.push(...D("fuga-agua", [[v(10.9, 2.8), 0.05], [v(12.0, 0.5), 0.05], [v(2.5, 1.6), 0.05], [v(7.6, 7.2), 0.05], [v(14.6, 4.6), 0.05], [v(9.6, 0.6), 0.05], [v(13.8, 2.8), 0.05]]));
@@ -624,11 +631,11 @@ export function buildBosqueAgua(): BimModel {
   b.run_("DOM", "BUS", orthoPath([RACK, ...chain(RACK, bus)], "x"), {}, "Bus KNX");
   const lan: Vec2[] = [];
   lan.push(...D("humo", [[v(5.65, 9.5), 2.8], [v(2.4, 10.5), 2.8], [v(2.4, 7.5), 2.8], [v(2.4, 4.0), 2.8], [v(11.25, 3.6), 2.8], [v(12.0, 9.8), 2.8], [v(14.2, 3.6), 2.8], [v(10.85, 0.8), 2.8]]));
-  lan.push(...D("camara", [[v(21.2, 6.2), 2.8, "Cámara acceso vehicular"], [v(15.3, 9.6), 2.6, "Cámara puerta principal"], [v(15.2, 15.8), 2.8, "Cámara pérgola / jardín"], [v(-0.2, 12.2), 2.6, "Cámara zona verde norte"], [v(-0.3, 0.3), 2.6, "Cámara zona verde sur"], [v(-6.2, 18.7), 2.6, "Cámara sala exterior"]]));
+  lan.push(...D("camara", [[v(21.2, 6.2), 2.8, "Cámara acceso vehicular"], [v(15.8, 10.0), 4.3, "Cámara puerta principal (bajo el alero)"], [v(15.2, 15.8), 2.8, "Cámara pérgola / jardín"], [v(-0.2, 12.2), 2.6, "Cámara zona verde norte"], [v(-0.3, 0.15), 2.6, "Cámara zona verde sur"], [v(-6.2, 18.7), 2.6, "Cámara sala exterior"]]));
   lan.push(...D("ap-wifi", [[v(11.5, 9.0), 2.8], [v(11.25, 4.0), 2.8], [v(5.65, 8.6), 2.8], [v(2.4, 3.2), 2.8], [v(7.5, 14.0), 2.9, "AP exterior pérgola"]]));
   lan.push(...D("tv", [[v(9.2, 9.35), 1.5, "TV sala"], [v(2.4, 5.8), 1.5, "TV alcoba principal"], [v(2.4, 11.7), 1.5, "TV alcoba 2"], [v(2.3, 8.8), 1.5, "TV alcoba 3"], [v(9.0, 15.9), 2.2, "TV exterior pérgola"]]));
   lan.push(...D("datos", [[v(7.65, 8.2), 0.8, "Escritorio oficina (2 puntos)"], [v(6.5, 9.6), 0.8, "Oficina"], [v(2.4, 11.75), 0.8, "Escritorio alcoba 2"], [v(12.8, 13.2), 0.5, "Control jacuzzi"]]));
-  lan.push(...D("videoportero", [[v(22.9, 10.0), 1.5, "Frente exterior (portón peatonal)"], [v(14.7, 10.0), 1.5, "Monitor interior"]]));
+  lan.push(...D("videoportero", [[v(22.9, 10.0), 1.5, "Frente exterior (portón peatonal)"], [v(14.5, 6.12), 1.5, "Monitor interior (muro del baño social, hacia el comedor)"]]));
   lan.push(...D("pantalla-control", [[v(13.35, 4.1), 1.4, "Pantalla táctil cocina (control general)"], [v(5.15, 6.8), 1.4, "Pantalla táctil suite principal"]]));
   // Audio multizona: matriz con streaming en el rack, parlantes de cielo por zona y línea de 70 V al exterior.
   const aud: Vec2[] = [];
@@ -983,6 +990,8 @@ const NOTES: Record<string, string[]> = {
     "Casa de un piso de 180 m² construidos (15.00 × 12.00 m a caras exteriores), según el DWG del cliente, más parqueadero cubierto de 36 m² y pérgola de 60 m² sobre la fachada 2.",
     "Cotas en metros. Cotas exteriores a ejes; cotas interiores a caras terminadas. Todos los muros de 0.15 m.",
     "Fachadas 1, 2 y 3 en vidrio de piso a techo con perfilería negra mate; fachada 4 totalmente cerrada, sin vanos, en piedra laja beige.",
+    "Fachada 1: ventanal de la zona social de piso a cubierta (N+4.30) entre los ejes B y C, con la puerta principal P-1 integrada; 5 módulos con travesaño a 2.80 m y sobreluces fijas arriba.",
+    "Baño principal: ventanal fijo V-9 de 1.40 m de ancho, de piso a cielo, en un solo vidrio laminado templado de seguridad, con persiana motorizada; ventilación por extractor.",
     "Puertas: alcobas 2 y 3 de 0.80 m; alcoba principal de 1.00 m; baños social y de alcobas, alacena, cuarto útil y cuarto técnico de 0.70 m; alcoba y baño de servicio de 0.60 m.",
     "Suite principal: alcoba, vestier (Ana y Camilo) por fuera del baño, baño con bañera, ducha, mesón largo de dos lavamanos y mueble de maquillaje con espejo iluminado.",
     "Ducha del baño principal abierta (walk-in): dos vidrios fijos templados de 10 mm sin marco, de 0.90 m de largo desde el muro sur (fachada 4); entre la ducha y la bañera, piso en piedra abujardada con pendiente del 2 % hacia la rejilla lineal.",
@@ -995,6 +1004,9 @@ const NOTES: Record<string, string[]> = {
   CARP: [
     "Ducha del baño principal abierta (walk-in): dos vidrios fijos templados de 10 mm sin marco, de 0.90 m de largo desde el muro sur, h = 2.10 m. Demás duchas con mampara sin marco en vidrio templado de 10 mm.",
     "Acabados completos por espacio en A-06.",
+    "P-1: puerta pivotante de 1.20 × 2.80 m en vidrio laminado templado 8+8 mm con marco de aluminio negro, cerradura inteligente y sobreluz fija hasta N+4.30.",
+    "V-1 y V-2 (fachada 1): paños de piso a cubierta en vidrio laminado templado 8+8 mm; parteluces de aluminio con refuerzo de acero; las dos hojas inferiores del sur, corredizas.",
+    "V-9 (baño principal): paño fijo de 1.40 × 2.88 m sin divisiones, vidrio laminado templado 8+8 mm extraclaro.",
   ],
   CUB: [
     "Cubierta a una sola agua con pendiente del 10 %: borde alto N+4.50 en la fachada 1 (oriente) y borde bajo N+3.00 en la fachada 3 (occidente).",
@@ -1009,18 +1021,22 @@ const NOTES: Record<string, string[]> = {
     "Fachadas generadas desde el modelo: al mover una ventana en planta, la fachada se actualiza.",
     "Escala 1:50. Alturas sobre el NPT ±0.00 de la planta.",
     "Fachada 1 (acceso) y fachada 2 (sala y pérgola): fachadas principales, predominio del vidrio.",
-    "Fachada 3: ventanales de las alcobas hacia la zona verde.",
+    "Fachada 1: gran ventanal de piso a cubierta en la zona social con la puerta principal integrada; parqueadero con columnas solo en las esquinas.",
+    "Fachada 3: ventanales de las alcobas hacia la zona verde y ventanal de piso a cielo del baño principal.",
+    "Fachadas 2 y 3: extremos de muros y esquinas revestidos en la misma madera termotratada de la fachada.",
     "Fachada 4: totalmente cerrada, en piedra laja beige, sin iluminación ni ventilación.",
     "Volúmenes en piedra laja beige y madera termotratada; cubierta negra con alero amplio (estilo de la imagen de referencia).",
   ],
   CORTES: [
     "Cortes generados desde el modelo con la cubierta a una agua (N+4.50 a N+3.00).",
-    "Cielo raso de la zona social siguiendo la pendiente de la cubierta; alcobas y baños con cielo plano en drywall a 2.70 m.",
+    "Todo el cielo interior sigue la pendiente de la cubierta (zona social, alcobas y baños), en drywall liso.",
     "Placa de contrapiso en concreto 21 MPa e = 0.10 m sobre relleno compactado y polietileno.",
   ],
   EST: [
     "Estructura principal en acero ASTM A500 Gr. C: columnas HSS 150×150×6 mm en los ejes 1 a 4 y A a C; vigas IPE 220 en la dirección de la pendiente y correas C 160×60×2 mm.",
-    "Parqueadero: columnas HSS 150×150×6 en el eje 5 y vigas IPE 200.",
+    "Parqueadero: solo dos columnas HSS 150×150×6 en las esquinas del eje 5 (sin columna central); viga de borde IPE 220 de 5.85 m de luz con nudos rígidos a momento, vigas IPE 200 hacia la casa y bases empotradas en el pedestal de la Z-1.",
+    "Viga del parqueadero en el eje 5: carga mayorada 5.0 kN/m, M = 21 kN·m (φMn IPE 220 ≈ 98 kN·m); flecha en servicio 10 mm = L/610 (límite L/360).",
+    "Fachada 1 (eje 4, entre B y C): viga de borde HSS 200×100×6 con su cara inferior a N+4.30 sobre el ventanal; flecha ≤ L/500 y perfil superior de la ventanería con holgura de 15 mm para que el vidrio no reciba carga.",
     "Pérgola: columnas HSS 120×120×5 en el eje D, vigas HSS 200×100×5 y listones de teca 50×150 mm cada 0.45 m.",
     "Cimentación: zapatas aisladas Z-1 de 1.00 × 1.00 × 0.40 m en concreto 28 MPa, refuerzo #4 cada 0.15 en ambas direcciones, pedestal 0.40 × 0.40 con platina base y pernos de anclaje.",
     "Vigas de amarre VA-1 de 0.30 × 0.30 m en concreto 21 MPa entre zapatas, por los ejes.",
@@ -1069,6 +1085,7 @@ const NOTES: Record<string, string[]> = {
     "Todo el cielo interior es inclinado y sigue la pendiente de la cubierta (N+3.00 en la fachada 3 a N+4.35 junto a la fachada 1).",
     "Las referencias comerciales finales se aprueban con muestras físicas antes de compra.",
     "Maderas exteriores con aceite protector UV; mantenimiento cada 12 meses.",
+    "Fachadas 2 y 3: los extremos de los muros interiores y las esquinas que llegan al plano de fachada se revisten en la misma madera termotratada, sin franjas de estuco.",
   ],
   HID: [
     "Diseño según NTC 1500. Caudales probables por el método de Hunter con las unidades de consumo de cada aparato.",

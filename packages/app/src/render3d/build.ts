@@ -279,6 +279,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
   // los tímpanos de la cubierta (si no, un muro recto atravesaría el faldón en el lado bajo).
   const vols = volumesOf(pr, walls.filter((w) => typeof w.properties?.["fachada"] === "string").map((w) => ({ a: w.start, b: w.end })), floorsLv.length || 1);
   const z00 = floorsLv[0]?.elevation ?? 0;
+  const tallHigh = new Set<(typeof vols)[number]>();
   const capOf = (w: Wall, z0w: number): number => {
     let cap = -Infinity;
     for (const v of vols) {
@@ -287,6 +288,17 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       if (!inside) continue;
       const H = z00 + v.floors * fh;
       if (z0w > H - 0.5) continue;
+      // Muro de fachada en el lado alto de una cubierta a una agua: sube hasta la cubierta (con sus vanos),
+      // en lugar de terminar en el alero y dejar la culata como un paño ciego.
+      if (v.type === "una-agua" && typeof w.properties?.["fachada"] === "string") {
+        const onHigh = (p: Vec2) => (v.high === "E" ? Math.abs(p.x - v.x1) : v.high === "W" ? Math.abs(p.x - v.x0) : v.high === "N" ? Math.abs(p.y - v.y1) : Math.abs(p.y - v.y0)) < 0.35;
+        if (onHigh(w.start) && onHigh(w.end)) {
+          const span = v.high === "W" || v.high === "E" ? v.x1 - v.x0 : v.y1 - v.y0;
+          tallHigh.add(v);
+          cap = Math.max(cap, H + slope * span);
+          continue;
+        }
+      }
       cap = Math.max(cap, v.type === "plana" ? Infinity : H);
     }
     return cap === -Infinity ? Infinity : cap;
@@ -305,6 +317,27 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     return undefined;
   };
   const CEIL_GAP = 0.12;
+  const extFinishOf = (wall: Wall): Acc => {
+    const finish = str((wall.properties ?? {}) as Props, "acabado_ext", "");
+    return finish === "madera" ? M.accent() : finish === "piedra" ? M.cladStone() : finish === "estuco" ? M.plaster() : wall.id === mainHost && accentKind !== "estuco" ? M.accent() : M.ext();
+  };
+  // Planos exteriores de fachada: el extremo de un muro (interior o de esquina) que llega a uno de ellos
+  // toma el acabado de esa fachada, en vez de quedar como una franja de pañete.
+  const facadePlanes = walls
+    .filter((w) => typeof w.properties?.["fachada"] === "string")
+    .map((w) => ({ id: w.id, f: buildWallFrame(reader, w), acc: () => extFinishOf(w) }))
+    .filter((q) => q.f.thickness > 0 && q.f.length > 0.01);
+  const endHit = (wallId: string, pt: Vec2): { acc: () => Acc; t: number } | undefined => {
+    for (const q of facadePlanes) {
+      if (q.id === wallId) continue;
+      const dx = pt.x - q.f.origin.x, dy = pt.y - q.f.origin.y;
+      const along = dx * q.f.u.x + dy * q.f.u.y;
+      const off = dx * q.f.n.x + dy * q.f.n.y;
+      const h = q.f.thickness / 2;
+      if (Math.abs(off - q.f.faceExt) < 0.03 && along >= -h - 0.02 && along <= q.f.length + h + 0.02) return { acc: q.acc, t: q.f.thickness };
+    }
+    return undefined;
+  };
   for (const wall of walls) {
     setGroup("Muros");
     const f = buildWallFrame(reader, wall);
@@ -316,50 +349,60 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     const facade = typeof wall.properties?.["fachada"] === "string";
     if (facade) facadeWalls.push({ a: wall.start, b: wall.end });
     // Acabado exterior por muro (`acabado_ext`: piedra, madera, estuco); si no, el del estilo.
-    const finish = str((wall.properties ?? {}) as Props, "acabado_ext", "");
-    const extAcc = facade
-      ? finish === "madera"
-        ? M.accent()
-        : finish === "piedra"
-          ? M.cladStone()
-          : finish === "estuco"
-            ? M.plaster()
-            : wall.id === mainHost && accentKind !== "estuco"
-              ? M.accent()
-              : M.ext()
-      : M.int();
+    const extAcc = facade ? extFinishOf(wall) : M.int();
     const intAcc = M.int();
     const ops = [...(reader.indices.openingsOfHost(wall.id) ?? [])].map((id) => getOfKind(reader, id, "Opening")).filter((x): x is Opening => !!x).sort((a, b) => a.offsetAlongAxis - b.offsetAlongAxis);
     const half = f.thickness / 2;
     const at = (u: number, n: number): Vec2 => ({ x: f.origin.x + f.u.x * u + f.n.x * n, y: f.origin.y + f.u.y * u + f.n.y * n });
-    const piece = (u0: number, u1: number, z0: number, z1: number, plinth: boolean) => {
+    // Un muro interior que llega a una fachada termina en su cara interior (no asoma afuera); un muro de
+    // fachada que llega a otra fachada (esquina) muestra en su extremo el acabado de esa otra fachada.
+    const hitS = endHit(wall.id, at(-half, (f.faceExt + f.faceInt) / 2));
+    const hitE = endHit(wall.id, at(f.length + half, (f.faceExt + f.faceInt) / 2));
+    const endS = facade ? hitS?.acc : undefined;
+    const endE = facade ? hitE?.acc : undefined;
+    const uS = !facade && hitS ? -half + hitS.t : -half;
+    const uE = !facade && hitE ? f.length + half - hitE.t : f.length + half;
+    const piece = (u0: number, u1: number, z0: number, z1: number, plinth: boolean, over?: Acc) => {
       if (u1 - u0 < 0.005 || z1 - z0 < 0.005) return;
       const c = [at(u0, f.faceInt), at(u1, f.faceInt), at(u1, f.faceExt), at(u0, f.faceExt)];
       // Lados: 0 interior, 1 extremo final, 2 exterior, 3 extremo inicial.
-      boxPlan(c, z0, z1, (i) => (i === 2 ? extAcc : i === 0 ? intAcc : facade ? M.ext() : intAcc), facade ? M.ext() : intAcc);
+      const sideAcc = (i: number): Acc => {
+        if (over) return i === 0 ? intAcc : over;
+        if (i === 2) return extAcc;
+        if (i === 0) return intAcc;
+        if (i === 1 && u1 >= uE - 0.005 && endE) return endE();
+        if (i === 3 && u0 <= uS + 0.005 && endS) return endS();
+        return facade ? M.ext() : intAcc;
+      };
+      boxPlan(c, z0, z1, sideAcc, over ?? (facade ? M.ext() : intAcc));
       if (plinth && facade && ground && baseKind !== wallKind) {
         const zt2 = Math.min(z1, z0w + 0.6);
         if (zt2 > z0 + 0.05) boxPlan([at(u0, f.faceExt), at(u1, f.faceExt), at(u1, f.faceExt + 0.025), at(u0, f.faceExt + 0.025)], z0, zt2, () => M.base(), M.base());
       }
     };
-    let u = -half;
-    const uEnd = f.length + half;
+    let u = uS;
+    const uEnd = uE;
     for (const op of ops) {
       setGroup("Muros");
-      const a = Math.max(-half, op.offsetAlongAxis);
+      const a = Math.max(uS, op.offsetAlongAxis);
       const b = Math.min(uEnd, op.offsetAlongAxis + op.width);
       piece(u, a, zb, zt, true);
       const s0 = z0w + op.sillHeight;
       const s1 = Math.min(zt, s0 + op.height);
       piece(a, b, zb, s0, op.sillHeight > 0.05);
-      piece(a, b, s1, zt, false);
-      u = b;
       // Relleno del vano
       const fid = reader.indices.fillingOfOpening(op.id);
       const fill = fid ? reader.getEntity(fid) : undefined;
+      const fp = (fill?.properties ?? {}) as Props;
+      // `sobreluz_hasta_m`: paño fijo sobre la puerta hasta esa altura; `dintel: "perfil"`: lo que queda sobre
+      // el vano es la viga de borde forrada en perfil negro, no muro.
+      const sobre = typeof fp["sobreluz_hasta_m"] === "number" ? Math.min(zt, z0w + (fp["sobreluz_hasta_m"] as number)) : s1;
+      piece(a, b, Math.max(s1, sobre), zt, false, fp["dintel"] === "perfil" ? M.frame() : undefined);
+      u = b;
       const nMid = facade ? f.faceExt - Math.min(0.08, f.thickness * 0.3) : (f.faceExt + f.faceInt) / 2;
       if (fill) setGroup(`${fill.kind === "Window" ? "Ventana" : "Puerta"} · ${fill.name ?? fill.id}`);
-      if (fill?.kind === "Window") glazing(a, b, s0, s1, nMid, (fill as Window).operation, false);
+      if (fill?.kind === "Window") glazing(a, b, s0, s1, nMid, (fill as Window).operation, false, fp);
+      if (fill && sobre > s1 + 0.01) glazing(a, b, s1, sobre, nMid, "fixed", false, { modulos: 1 });
       else if (fill?.kind === "Door") {
         const d = fill as Door;
         const nm = (d.name ?? "").toLowerCase();
@@ -385,11 +428,11 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     piece(u, uEnd, zb, zt, true);
     // Remate del muro hasta el cielo inclinado (los de fachada ya los cierran las culatas).
     if (sloped && !facade && Number.isFinite(zt)) {
-      const pa = at(-half, 0), pb = at(uEnd, 0);
+      const pa = at(uS, 0), pb = at(uEnd, 0);
       const za = underRoof(pa.x, pa.y), zbb = underRoof(pb.x, pb.y);
       if (za !== undefined && zbb !== undefined && Math.max(za, zbb) - CEIL_GAP > zt + 0.01) {
         const ta = za - CEIL_GAP + 0.02, tb = zbb - CEIL_GAP + 0.02;
-        const c = [at(-half, f.faceInt), at(uEnd, f.faceInt), at(uEnd, f.faceExt), at(-half, f.faceExt)];
+        const c = [at(uS, f.faceInt), at(uEnd, f.faceInt), at(uEnd, f.faceExt), at(uS, f.faceExt)];
         const zt0 = (k: number) => (k === 0 || k === 3 ? ta : tb);
         const nrm = (i: number) => { const a2 = c[i]!, b2 = c[(i + 1) % 4]!; const mx = (a2.x + b2.x) / 2 - (c[0]!.x + c[2]!.x) / 2, my = (a2.y + b2.y) / 2 - (c[0]!.y + c[2]!.y) / 2; return W([mx, my, 0]).sub(W([0, 0, 0])); };
         for (let i = 0; i < 4; i++) {
@@ -400,7 +443,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       }
     }
 
-    function glazing(a: number, b: number, s0: number, s1: number, n: number, op: string, isDoor: boolean): void {
+    function glazing(a: number, b: number, s0: number, s1: number, n: number, op: string, isDoor: boolean, gp: Props = {}): void {
       const fw = 0.05; // ancho de perfil
       const fd = 0.07; // fondo del perfil
       const box = (u0: number, u1: number, z0: number, z1: number, n0: number, n1: number, acc: Acc) => boxPlan([at(u0, n0), at(u1, n0), at(u1, n1), at(u0, n1)], z0, z1, () => acc, acc);
@@ -410,11 +453,14 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       box(a, a + fw, s0, s1, n0, n1, M.frame());
       box(b - fw, b, s0, s1, n0, n1, M.frame());
       const w = b - a;
-      const parts = Math.max(1, Math.round(w / (op === "fixed" ? 1.8 : 1.2)));
+      // `modulos`: número de paños a lo ancho; `travesano_m`: travesaño horizontal a esa altura sobre el piso.
+      const parts = typeof gp["modulos"] === "number" ? Math.max(1, Math.round(gp["modulos"] as number)) : Math.max(1, Math.round(w / (op === "fixed" ? 1.8 : 1.2)));
       for (let k = 1; k < parts; k++) {
         const um = a + (w * k) / parts;
         box(um - fw / 2, um + fw / 2, s0, s1, n0, n1, M.frame());
       }
+      const tz = typeof gp["travesano_m"] === "number" ? z0w + (gp["travesano_m"] as number) : NaN;
+      if (tz > s0 + 0.1 && tz < s1 - 0.1) box(a, b, tz - fw / 2, tz + fw / 2, n0, n1, M.frame());
       box(a + fw, b - fw, s0 + fw, s1 - fw, n - 0.006, n + 0.006, M.glass());
     }
   }
@@ -511,11 +557,11 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
       if (xAxis) {
         for (const y of [v.y0, v.y1]) tri([v.x0, y, H], [v.x1, y, H], [v.high === "W" ? v.x0 : v.x1, y, zw(v.high === "W" ? v.x0 : v.x1, y)]);
         const xh = v.high === "W" ? v.x0 : v.x1;
-        wallE.poly([W([xh, v.y0, H]), W([xh, v.y1, H]), W([xh, v.y1, zw(xh, v.y1)]), W([xh, v.y0, zw(xh, v.y0)])]);
+        if (!tallHigh.has(v)) wallE.poly([W([xh, v.y0, H]), W([xh, v.y1, H]), W([xh, v.y1, zw(xh, v.y1)]), W([xh, v.y0, zw(xh, v.y0)])]);
       } else {
         for (const x of [v.x0, v.x1]) tri([x, v.y0, H], [x, v.y1, H], [x, v.high === "S" ? v.y0 : v.y1, zw(x, v.high === "S" ? v.y0 : v.y1)]);
         const yh = v.high === "S" ? v.y0 : v.y1;
-        wallE.poly([W([v.x0, yh, H]), W([v.x1, yh, H]), W([v.x1, yh, zw(v.x1, yh)]), W([v.x0, yh, zw(v.x0, yh)])]);
+        if (!tallHigh.has(v)) wallE.poly([W([v.x0, yh, H]), W([v.x1, yh, H]), W([v.x1, yh, zw(v.x1, yh)]), W([v.x0, yh, zw(v.x0, yh)])]);
       }
       return;
     }
@@ -576,7 +622,7 @@ export function buildHouse(reader: ModelReader, o: SceneOptions): { group: Group
     aabb(M.soffit(), ox0, oy0, ox1, y1 + 0.3, h - 0.01, h, M.soffit());
     const cxs = east ? x1 - 0.1 : x0 + 0.1;
     const posts: (readonly [number, number])[] = [[cxs, y0 + 0.1], [cxs, y1 - 0.1]];
-    if (y1 - y0 > 5.5) posts.push([cxs, (y0 + y1) / 2]);
+    if (y1 - y0 > 5.5 && num(pr, "parqueadero_columnas", 3) >= 3) posts.push([cxs, (y0 + y1) / 2]);
     for (const [cx, cy] of posts) aabb(M.frame(), cx - 0.075, cy - 0.075, cx + 0.075, cy + 0.075, z00 - 0.13, h, M.frame());
   }
 

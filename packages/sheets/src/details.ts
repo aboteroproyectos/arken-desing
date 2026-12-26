@@ -36,6 +36,13 @@ interface Hole {
   h: number;
   door: boolean;
   main: boolean;
+  /** Puerta de vidrio (se dibuja como paño). */
+  glass?: boolean;
+  modulos?: number;
+  /** Travesaño, en m sobre el piso. */
+  trav?: number;
+  /** Sobreluz fija sobre la puerta hasta esta altura sobre el piso. */
+  sobre?: number;
 }
 
 // ─── Geometría de la cubierta vista en fachada ───────────────
@@ -376,12 +383,15 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
           const c = { x: a.x + ux * o.width, y: a.y + uy * o.width };
           const fl = reader.getEntity(reader.indices.fillingOfOpening(oid) ?? "");
           const u0 = Math.min(toU(a.x, a.y), toU(c.x, c.y)) - vu0;
-          holes.push({ u0, u1: u0 + o.width, z0: z0 + o.sillHeight, h: o.height, door: fl?.kind === "Door", main: fl?.kind === "Door" && fl.properties?.["principal"] === true });
+          const fp = fl?.properties ?? {};
+          const nn = (k: string) => (typeof fp[k] === "number" ? (fp[k] as number) : undefined);
+          const so = nn("sobreluz_hasta_m"), tv = nn("travesano_m"), md = nn("modulos");
+          holes.push({ u0, u1: u0 + o.width, z0: z0 + o.sillHeight, h: o.height, door: fl?.kind === "Door", main: fl?.kind === "Door" && fp["principal"] === true, glass: fl?.kind === "Door" && /vidrio templado|en vidrio/i.test(fl.name ?? ""), ...(md !== undefined ? { modulos: md } : {}), ...(tv !== undefined ? { trav: z0 + tv } : {}), ...(so !== undefined ? { sobre: z0 + so } : {}) });
         }
       }
       // Acento: revestimiento alrededor del acceso.
       const main = holes.find((h) => h.main);
-      if (main && accent !== "concreto" && accent !== "estuco") {
+      if (main && !main.glass && accent !== "concreto" && accent !== "estuco") {
         const a0 = Math.max(0, main.u0 - 1.2),
           a1 = Math.min(vw, main.u1 + 1.2);
         const poly: [number, number][] = [[a0, zb], [a1, zb], [a1, fh], [a0, fh]];
@@ -397,13 +407,23 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
           y = Y(h.z0),
           ww = (h.u1 - h.u0) * mm,
           hh = h.h * mm;
-        if (h.door) {
+        if (h.sobre !== undefined && h.sobre > h.z0 + h.h + 0.01) {
+          const ys = Y(h.z0 + h.h), hs = (h.sobre - h.z0 - h.h) * mm;
+          p.rect(x, ys, ww, hs, { fill: "solid", color: GLASS, weight: 0 });
+          p.rect(x, ys, ww, hs, { weight: 0.4, color: frame });
+        }
+        if (h.door && h.glass) {
+          p.rect(x, y, ww, hh, { fill: "solid", color: GLASS, weight: 0 });
+          p.line([[x + ww * 0.85, y + hh * 0.35], [x + ww * 0.85, y + hh * 0.6]], { weight: 0.35, color: frame });
+          p.rect(x, y, ww, hh, { weight: 0.5, color: frame });
+        } else if (h.door) {
           p.rect(x, y, ww, hh, { fill: "solid", color: h.main ? accentColor : "#8d949b", weight: 0 });
           if (h.main) for (let k = 1; k < 6; k++) p.line([[x + (ww * k) / 6, y], [x + (ww * k) / 6, y + hh]], { weight: 0.08, color: "#3d2a1c" });
           p.rect(x, y, ww, hh, { weight: 0.35, color: frame });
         } else {
           p.rect(x, y, ww, hh, { fill: "solid", color: GLASS, weight: 0 });
-          const parts = Math.max(1, Math.round((h.u1 - h.u0) / 1.2));
+          const parts = h.modulos ?? Math.max(1, Math.round((h.u1 - h.u0) / 1.2));
+          if (h.trav !== undefined && h.trav > h.z0 + 0.1 && h.trav < h.z0 + h.h - 0.1) p.line([[x, Y(h.trav)], [x + ww, Y(h.trav)]], { weight: 0.3, color: frame });
           for (let k = 1; k < parts; k++) p.line([[x + (ww * k) / parts, y], [x + (ww * k) / parts, y + hh]], { weight: 0.3, color: frame });
           for (let k = 0; k < parts; k++) p.line([[x + (ww * k) / parts + (ww / parts) * 0.15, y + hh * 0.2], [x + (ww * k) / parts + (ww / parts) * 0.45, y + hh * 0.55]], { weight: 0.1, color: "#ffffff" });
           p.rect(x, y, ww, hh, { weight: 0.4, color: frame });
@@ -438,7 +458,7 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
         const a = Math.min(toU(0, cp.y0), toU(0, cp.y1)),
           c = Math.max(toU(0, cp.y0), toU(0, cp.y1));
         fill([[X(a), Y(cp.h)], [X(c), Y(cp.h)], [X(c), Y(cp.h + 0.18)], [X(a), Y(cp.h + 0.18)]], roofColor);
-        for (const u of [a + 0.15, (a + c) / 2, c - 0.15]) post(u);
+        for (const u of num(pr, "parqueadero_columnas", 3) >= 3 ? [a + 0.15, (a + c) / 2, c - 0.15] : [a + 0.15, c - 0.15]) post(u);
       }
     }
     // Pérgola (`pergola`: {x0, y0, x1, y1, h}) en acero y listones de madera.
