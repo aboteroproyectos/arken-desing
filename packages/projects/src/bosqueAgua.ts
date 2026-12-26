@@ -632,7 +632,7 @@ export function buildBosqueAgua(): BimModel {
 
   // ─── DOMÓTICA, TELECOMUNICACIONES Y SEGURIDAD ────────────────
   const RACK = v(13.7, 3.3);
-  b.device("DOM", "rack", RACK, 0.4, { descripcion: "Rack mural 12U: ONT fibra, router, switch PoE 24p, controlador KNX IP, NVR 8 canales, matriz de audio multizona con streaming (8 zonas), amplificador 70 V 240 W, UPS 1.5 kVA, patch panel Cat 6A" }, { rot: -PI / 2 });
+  b.device("DOM", "rack", RACK, 0.4, { descripcion: "Rack mural 12U: ONT fibra, router, switch PoE 24p, controlador KNX IP, NVR 8 canales, matriz de audio multizona con streaming (8 zonas), amplificador 70 V 240 W, UPS 2 kVA en línea, patch panel Cat 6A" }, { rot: -PI / 2 });
   const D = (sym: string, pts: [Vec2, number, string?][], props: Props = {}) => pts.map(([p, hh, name]) => (b.device("DOM", sym, p, hh, { ...props, ocultar_rotulo: true }, name ? { name } : {}), p));
   const bus: Vec2[] = [];
   bus.push(...D("pulsador", [[v(14.7, 11.8), 1.2, "Acceso: escenas Llegada / Salida (machón noreste, junto a la puerta)"], [v(13.35, 3.6), 1.2, "Cocina"], [v(9.15, 8.4), 1.2, "Comedor"], [v(9.2, 11.5), 1.2, "Sala / pérgola"], [v(4.3, 9.95), 1.2, "Alcoba 2"], [v(4.3, 8.0), 1.2, "Alcoba 3"], [v(5.2, 7.4), 1.2, "Suite principal"], [v(4.25, 5.0), 1.2, "Alcoba principal"], [v(0.6, 2.2), 0.8, "Cabecero izq."], [v(4.2, 2.2), 0.8, "Cabecero der."], [v(6.5, 9.0), 1.2, "Oficina"], [v(13.35, 2.3), 1.2, "Ropas"], [v(3.2, 1.9), 1.2, "Baño principal: privacidad del ventanal V-9 (vidrio inteligente) y luces"]]));
@@ -643,7 +643,7 @@ export function buildBosqueAgua(): BimModel {
   bus.push(...cort.map((c) => c[0]));
   bus.push(...D("fuga-agua", [[v(10.9, 2.8), 0.05], [v(11.95, 0.45), 0.05], [v(2.5, 1.6), 0.05], [v(6.75, 6.3), 0.05], [v(14.6, 4.6), 0.05], [v(9.6, 0.6), 0.05], [v(13.8, 2.8), 0.05]]));
   bus.push(...D("detector-gas", [[v(11.25, 5.355), 2.8, "Cocina (isla)"], [v(12.85, 1.3), 2.5, "Ropas (secadora y calentador)"], [v(9.25, 10.0), 2.5, "Sala (chimenea)"]]));
-  bus.push(...D("detector-co", [[v(12.4, 2.3), 1.5, "Zona de ropas (calentador a gas)"], [v(10.3, 2.35), 1.5, "Alcoba de servicio"]]));
+  bus.push(...D("detector-co", [[v(12.4, 2.2), 1.5, "Zona de ropas (calentador a gas)"], [v(10.3, 2.2), 1.5, "Alcoba de servicio"]]));
   bus.push(...D("magnetico", [[v(14.7, 10.9), 2.2, "Puerta principal"], [v(14.7, 2.1), 2.2, "Puerta cuarto útil (servicio)"], [v(14.7, 2.95), 2.2, "Puerta cuarto técnico"], [v(11.95, 11.7), 2.2, "Ventanal sala"], [v(0.3, 4.0), 2.2, "Ventanal alcoba principal"]]));
   bus.push(...D("valvula-motorizada", [[v(22.7, 3.6), 0.3, "Electroválvula corte de agua"]]));
   bus.push(...D("cerradura", [[v(14.7, 11.3), 1.0, "Cerradura inteligente puerta principal"]]));
