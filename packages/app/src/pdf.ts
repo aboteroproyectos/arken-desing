@@ -72,7 +72,7 @@ export function parseColor(c: string | undefined): [number, number, number] | un
 const WIN: Record<string, number> = {
   "€": 0x80, "‚": 0x82, "„": 0x84, "…": 0x85, "†": 0x86, "‡": 0x87, "‰": 0x89, "‹": 0x8b, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "–": 0x96, "—": 0x97, "™": 0x99, "›": 0x9b,
 };
-const SUBST: Record<string, string> = { "Δ": "D", "Σ": "S", "Φ": "F", "≤": "<=", "≥": ">=", "→": "->", "←": "<-", "↔": "<->", "√": "raiz ", "π": "pi", "≈": "~", "Ω": "Ohm", "″": "\"", "′": "'", "∅": "Ø", "⌀": "Ø", "·": "·" };
+const SUBST: Record<string, string> = { "−": "-", "φ": "phi ", "Δ": "D", "Σ": "S", "Φ": "F", "≤": "<=", "≥": ">=", "→": "->", "←": "<-", "↔": "<->", "√": "raiz ", "π": "pi", "≈": "~", "Ω": "Ohm", "″": "\"", "′": "'", "∅": "Ø", "⌀": "Ø", "·": "·" };
 
 /** Texto Unicode → cadena literal PDF en WinAnsi. */
 export function pdfString(text: string): string {

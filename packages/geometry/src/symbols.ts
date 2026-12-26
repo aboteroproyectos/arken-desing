@@ -51,6 +51,11 @@ export class SymbolBuilder {
     return this.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], paint);
   }
 
+  /** Rectángulo con esquinas redondeadas de radio `r`. */
+  rrect(x: number, y: number, w: number, h: number, r: number, paint: Paint = {}): this {
+    return this.poly(roundPts([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], r), paint);
+  }
+
   /** Rectángulo centrado en (cx, cy). */
   box(cx: number, cy: number, w: number, h: number, paint: Paint = {}): this {
     return this.rect(cx - w / 2, cy - h / 2, w, h, paint);
@@ -307,13 +312,21 @@ const LIST: SymbolDef[] = [
   { key: "combinadora", discipline: "SOL", name: "Caja combinadora DC: fusibles 20 A, DPS DC 600 V, seccionador", draw: (b) => labeled(b, "CC-DC", 4.6, 2.2) },
 
   // ─── Mobiliario y aparatos (tamaño real) ───
+  // Dibujo de presentación: contorno a 0.25 mm, cojines, costuras y detalles a 0.13 mm y
+  // texturas (baldosa, vetas) en gris claro a 0.07 mm, como en un plano de arquitectura de alto nivel.
   {
     key: "wc",
     discipline: "ARQ",
     name: "Sanitario",
     realSize: true,
     draw: (b) => {
-      b.rect(-0.22, 0, 0.44, 0.18, W).ellipse(0, 0.47, 0.19, 0.27, W);
+      // Placa de la cisterna empotrada y pulsador doble.
+      b.rect(-0.2, 0, 0.4, 0.05, W).rrect(-0.07, 0.012, 0.14, 0.026, 0.008, D);
+      // Taza alargada (frente redondeado, parte trasera recta) y aro del asiento.
+      b.poly(bowl(0.185, 0.06, 0.58), W);
+      b.poly(bowl(0.15, 0.13, 0.54), D);
+      b.ellipse(0, 0.37, 0.095, 0.135, L);
+      b.rect(-0.12, 0.07, 0.04, 0.05, D).rect(0.08, 0.07, 0.04, 0.05, D);
     },
   },
   {
@@ -323,11 +336,18 @@ const LIST: SymbolDef[] = [
     realSize: true,
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 0.6);
-      b.rect(-w / 2, 0, w, 0.5, W);
+      b.rrect(-w / 2, 0, w, 0.5, 0.015, W);
+      b.line([[-w / 2, 0.465], [w / 2, 0.465]], L);
       const n = Math.max(1, Math.round(num(c.props["pocetas"], 1)));
       for (let i = 0; i < n; i++) {
         const cx = -w / 2 + (w * (i + 0.5)) / n;
-        b.circle(cx, 0.27, 0.17).circle(cx, 0.27, 0.025, F);
+        const bw = Math.min(0.46, w / n - 0.12);
+        const bd = Math.min(0.3, bw * 0.72);
+        b.rrect(cx - bw / 2, 0.285 - bd / 2, bw, bd, bd * 0.45, D);
+        b.rrect(cx - bw / 2 + 0.02, 0.285 - bd / 2 + 0.02, bw - 0.04, bd - 0.04, bd * 0.4, L);
+        b.circle(cx, 0.285, 0.022, D);
+        // Grifería de pared: base y caño.
+        b.rrect(cx - 0.035, 0.035, 0.07, 0.04, 0.012, D).rrect(cx - 0.012, 0.07, 0.024, 0.07, 0.01, D);
       }
     },
   },
@@ -339,7 +359,14 @@ const LIST: SymbolDef[] = [
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 1.2);
       const d = num(c.props["fondo_m"], 0.9);
-      b.rect(-w / 2, 0, w, d).line([[-w / 2, 0], [w / 2, d]], thin).line([[-w / 2, d], [w / 2, 0]], thin).circle(0, d / 2, 0.06, W);
+      b.rect(-w / 2, 0, w, d, W);
+      tiles(b, -w / 2, 0, w, d, 0.3);
+      // Rejilla lineal junto al muro y regadera tipo lluvia desde el techo (proyección).
+      const gw = Math.max(0.3, w - 0.2);
+      b.rect(-gw / 2, 0.06, gw, 0.07, D);
+      for (let x = -gw / 2 + 0.04; x < gw / 2 - 0.02; x += 0.04) b.line([[x, 0.075], [x, 0.115]], L);
+      const r = Math.min(0.15, w / 4, d / 4);
+      b.circle(0, d * 0.5, r, { weight: 0.13, dash: [0.8, 0.5] }).circle(0, d * 0.5, r * 0.55, L);
     },
   },
   {
@@ -348,9 +375,15 @@ const LIST: SymbolDef[] = [
     name: "Bañera exenta (dimensión indicada)",
     realSize: true,
     draw: (b, c) => {
-      const L = num(c.props["ancho_m"], 1.7);
-      const D = num(c.props["fondo_m"], 0.8);
-      b.rect(-L / 2, 0.05, L, D - 0.05, W).ellipse(0, D / 2 + 0.02, L / 2 - 0.1, D / 2 - 0.12, thin).circle(-L / 2 + 0.22, D / 2 + 0.02, 0.03, F);
+      const l = num(c.props["ancho_m"], 1.7);
+      const d = num(c.props["fondo_m"], 0.8);
+      const cy = d / 2 + 0.02;
+      b.poly(superellipse(0, cy, l / 2, d / 2 - 0.02, 3.2), W);
+      b.poly(superellipse(0, cy, l / 2 - 0.07, d / 2 - 0.09, 2.6), D);
+      b.poly(superellipse(0.03, cy, l / 2 - 0.2, d / 2 - 0.17, 2.2), L);
+      b.circle(l / 2 - 0.3, cy, 0.03, D);
+      // Grifería de piso exenta junto a la cabecera, del lado libre.
+      b.circle(-l / 2 + 0.28, cy + d / 2 + 0.06, 0.04, W).rrect(-l / 2 + 0.268, cy + d / 2 - 0.12, 0.024, 0.18, 0.01, D);
     },
   },
   {
@@ -361,10 +394,31 @@ const LIST: SymbolDef[] = [
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 1.6);
       const l = num(c.props["largo_m"], 2.0);
-      b.rect(-w / 2, 0, w, l, W);
-      b.rect(-w / 2 + 0.08, 0.06, w / 2 - 0.12, 0.32).rect(0.04, 0.06, w / 2 - 0.12, 0.32);
-      b.line([[-w / 2, 0.75], [w / 2, 0.75]], thin);
-      if (num(c.props["mesas"], 1) > 0) b.rect(-w / 2 - 0.5, 0, 0.45, 0.4).rect(w / 2 + 0.05, 0, 0.45, 0.4);
+      // Mesas de noche con lámpara.
+      if (num(c.props["mesas"], 1) > 0)
+        for (const sx of [-1, 1]) {
+          const x0 = sx < 0 ? -w / 2 - 0.55 : w / 2 + 0.07;
+          b.rrect(x0, 0.02, 0.48, 0.42, 0.03, W).line([[x0 + 0.03, 0.4], [x0 + 0.45, 0.4]], L);
+          b.circle(x0 + 0.24, 0.2, 0.12, D).circle(x0 + 0.24, 0.2, 0.035, L);
+        }
+      // Cabecero tapizado y base.
+      b.rrect(-w / 2 - 0.04, 0, w + 0.08, 0.09, 0.03, W);
+      for (let x = -w / 2 + 0.15; x < w / 2 - 0.05; x += 0.3) b.line([[x, 0.015], [x, 0.075]], L);
+      b.rrect(-w / 2, 0.09, w, l - 0.09, 0.04, W);
+      // Almohadas y cojín decorativo.
+      const n = w >= 1.3 ? 2 : 1;
+      const pw = (w - 0.16) / n - 0.04;
+      for (let i = 0; i < n; i++) {
+        const x = -w / 2 + 0.08 + i * (pw + 0.08);
+        b.rrect(x, 0.14, pw, 0.36, 0.09, W).rrect(x + 0.04, 0.18, pw - 0.08, 0.28, 0.07, L);
+      }
+      if (n === 2) b.rrect(-0.24, 0.46, 0.48, 0.17, 0.06, W).line([[-0.2, 0.545], [0.2, 0.545]], L);
+      // Edredón con el doblez y pie de cama.
+      const yf = 0.72;
+      b.line(sag(-w / 2, w / 2, yf, 0.02), D).line(sag(-w / 2 + 0.02, w / 2 - 0.02, yf + 0.16, 0.025), L);
+      b.line([[-w / 2 + 0.035, yf + 0.02], [-w / 2 + 0.035, l - 0.03]], L).line([[w / 2 - 0.035, yf + 0.02], [w / 2 - 0.035, l - 0.03]], L);
+      b.rect(-w / 2 - 0.02, l - 0.52, w + 0.04, 0.3, W);
+      for (let x = -w / 2 + 0.1; x < w / 2; x += 0.1) b.line([[x, l - 0.5], [x - 0.08, l - 0.24]], L);
     },
   },
   {
@@ -372,22 +426,14 @@ const LIST: SymbolDef[] = [
     discipline: "ARQ",
     name: "Sofá",
     realSize: true,
-    draw: (b, c) => {
-      const w = num(c.props["ancho_m"], 2.4);
-      const d = num(c.props["fondo_m"], 0.9);
-      b.rect(-w / 2, 0, w, d, W).rect(-w / 2, 0, w, 0.22).rect(-w / 2, 0, 0.22, d).rect(w / 2 - 0.22, 0, 0.22, d);
-    },
+    draw: (b, c) => sofa(b, num(c.props["ancho_m"], 2.4), num(c.props["fondo_m"], 0.9), true),
   },
   {
     key: "sillon",
     discipline: "ARQ",
     name: "Sillón",
     realSize: true,
-    draw: (b, c) => {
-      const w = num(c.props["ancho_m"], 0.85);
-      const d = num(c.props["fondo_m"], 0.85);
-      b.rect(-w / 2, 0, w, d, W).rect(-w / 2, 0, w, 0.18).rect(-w / 2, 0, 0.12, d).rect(w / 2 - 0.12, 0, 0.12, d);
-    },
+    draw: (b, c) => sofa(b, num(c.props["ancho_m"], 0.85), num(c.props["fondo_m"], 0.85), false),
   },
   {
     key: "fogata",
@@ -396,7 +442,14 @@ const LIST: SymbolDef[] = [
     realSize: true,
     draw: (b, c) => {
       const r = num(c.props["ancho_m"], 1.2) / 2;
-      b.circle(0, r, r, W).circle(0, r, r - 0.18).circle(0, r, r * 0.3);
+      b.circle(0, r, r, W).circle(0, r, r - 0.06, L).circle(0, r, r - 0.18, D);
+      // Vidrio de fuego y quemador en anillo.
+      b.circle(0, r, r * 0.42, { weight: 0.13, dash: [0.6, 0.4] });
+      for (let i = 0; i < 18; i++) {
+        const a = i * 2.4;
+        const rr = (r - 0.24) * Math.sqrt(((i * 7) % 18) / 18);
+        b.circle(Math.cos(a) * rr, r + Math.sin(a) * rr, 0.018, L);
+      }
     },
   },
   {
@@ -410,9 +463,17 @@ const LIST: SymbolDef[] = [
       const n = Math.max(1, Math.round(num(c.props["sillas_lado"], 3)));
       for (let i = 0; i < n; i++) {
         const x = -w / 2 + (w * (i + 0.5)) / n;
-        b.box(x, d / 2 + 0.3, 0.45, 0.42, W).box(x, -d / 2 - 0.3, 0.45, 0.42, W);
+        chair(b, x, d / 2 + 0.17, 1);
+        chair(b, x, -d / 2 - 0.17, -1);
       }
-      b.box(0, 0, w, d, W);
+      b.rrect(-w / 2, -d / 2, w, d, 0.04, W).rrect(-w / 2 + 0.03, -d / 2 + 0.03, w - 0.06, d - 0.06, 0.03, L);
+      // Vetas de la madera y camino de mesa.
+      for (let y = -d / 2 + 0.12; y < d / 2 - 0.08; y += 0.13) b.line(sag(-w / 2 + 0.08, w / 2 - 0.08, y, 0.012), L);
+      for (let i = 0; i < n; i++) {
+        const x = -w / 2 + (w * (i + 0.5)) / n;
+        for (const s of [1, -1]) b.circle(x, s * (d / 2 - 0.17), 0.12, D).circle(x, s * (d / 2 - 0.17), 0.08, L);
+      }
+      b.rrect(-w / 2 + 0.25, -0.13, w - 0.5, 0.26, 0.02, D).circle(0, 0, 0.08, W).circle(0, 0, 0.04, L);
     },
   },
   {
@@ -423,11 +484,27 @@ const LIST: SymbolDef[] = [
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 1.2);
       const d = num(c.props["fondo_m"], 0.6);
-      b.rect(-w / 2, 0, w, d, W);
       const t = str(c.props["tipo"]);
-      if (t === "closet") b.line([[-w / 2, d / 2], [w / 2, d / 2]], { weight: 0.18, dash: [1, 0.6] });
-      if (t === "alto") b.line([[-w / 2, 0], [w / 2, d]], thin).line([[-w / 2, d], [w / 2, 0]], thin);
       const label = str(c.props["rotulo"]);
+      b.rect(-w / 2, 0, w, d, W);
+      if (t === "closet") {
+        // Tubo, ganchos con ropa y puertas corredizas.
+        b.line([[-w / 2 + 0.05, d * 0.45], [w / 2 - 0.05, d * 0.45]], { weight: 0.18, dash: [1, 0.6] });
+        for (let x = -w / 2 + 0.1; x < w / 2 - 0.06; x += 0.09) b.line([[x - 0.02, d * 0.45 - 0.2], [x + 0.02, d * 0.45 + 0.2]], L);
+        b.line([[-w / 2, d - 0.03], [0.02, d - 0.03]], D).line([[-0.02, d - 0.06], [w / 2, d - 0.06]], D);
+      } else if (t === "alto") {
+        b.line([[-w / 2, 0], [w / 2, d]], thin).line([[-w / 2, d], [w / 2, 0]], thin);
+        b.line([[-w / 2, d - 0.03], [w / 2, d - 0.03]], L);
+      } else {
+        // Mesón o mueble bajo: canto del frente y vetas.
+        b.line([[-w / 2, d - 0.035], [w / 2, d - 0.035]], D);
+        for (let y = 0.1; y < d - 0.08; y += 0.12) b.line(sag(-w / 2 + 0.05, w / 2 - 0.05, y, 0.008), L);
+        if (label.startsWith("TV")) b.rrect(-Math.min(0.85, w * 0.4), 0.06, Math.min(1.7, w * 0.8), 0.06, 0.01, F);
+        if (label === "ESCRITORIO") {
+          b.rrect(-0.3, 0.06, 0.6, 0.05, 0.01, F);
+          chair(b, 0, d + 0.25, 1, 0.5);
+        }
+      }
       if (label) b.text(label, 0, d / 2, 1.5, "center", false, false);
     },
   },
@@ -437,8 +514,14 @@ const LIST: SymbolDef[] = [
     name: "Cubierta de cocción a gas 5 puestos",
     realSize: true,
     draw: (b) => {
-      b.rect(-0.45, 0, 0.9, 0.52, W);
-      for (const [x, y, r] of [[-0.28, 0.14, 0.07], [0.28, 0.14, 0.07], [-0.28, 0.38, 0.07], [0.28, 0.38, 0.07], [0, 0.26, 0.1]] as const) b.circle(x, y, r);
+      b.rrect(-0.45, 0, 0.9, 0.52, 0.025, W).rrect(-0.43, 0.02, 0.86, 0.48, 0.02, L);
+      for (const [x, y, r] of [[-0.28, 0.14, 0.065], [0.28, 0.14, 0.065], [-0.28, 0.37, 0.075], [0.28, 0.37, 0.075], [0, 0.255, 0.1]] as const) {
+        b.circle(x, y, r, D).circle(x, y, r * 0.55, L).circle(x, y, r * 0.2, F);
+        // Parrilla en hierro fundido.
+        const g = r + 0.045;
+        for (const a of [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) b.line([[x + Math.cos(a) * (r * 0.7), y + Math.sin(a) * (r * 0.7)], [x + Math.cos(a) * g, y + Math.sin(a) * g]], D);
+        b.rrect(x - g, y - g, 2 * g, 2 * g, 0.02, L);
+      }
     },
   },
   {
@@ -448,7 +531,13 @@ const LIST: SymbolDef[] = [
     realSize: true,
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 0.9);
-      b.rect(-w / 2, 0.05, w, 0.48).rect(-w / 2 + 0.04, 0.09, w / 2 - 0.06, 0.4).rect(0.02, 0.09, w / 2 - 0.06, 0.4).circle(w / 4, 0.29, 0.025, F);
+      b.rrect(-w / 2, 0.04, w, 0.5, 0.03, W);
+      const basins: [number, number][] = w >= 0.8 ? [[-w / 2 + 0.04, w * 0.55], [-w / 2 + 0.08 + w * 0.55, w * 0.45 - 0.12]] : [[-w / 2 + 0.04, w - 0.08]];
+      for (const [x, bw] of basins) {
+        b.rrect(x, 0.11, bw, 0.39, 0.05, D).rrect(x + 0.025, 0.135, bw - 0.05, 0.34, 0.04, L).circle(x + bw / 2, 0.3, 0.03, D);
+        if (w < 0.8) for (let y = 0.17; y < 0.45; y += 0.04) b.line([[x + 0.06, y], [x + bw - 0.06, y]], L);
+      }
+      b.circle(0, 0.075, 0.025, D).rrect(-0.012, 0.075, 0.024, 0.13, 0.01, D);
     },
   },
   {
@@ -459,9 +548,49 @@ const LIST: SymbolDef[] = [
     draw: (b, c) => {
       const w = num(c.props["ancho_m"], 0.6);
       const d = num(c.props["fondo_m"], 0.6);
+      const label = str(c.props["rotulo"], "");
+      b.rrect(-w / 2, 0, w, d, 0.02, W);
+      if (label === "NEV") {
+        // Nevecón de dos puertas: hojas, manijas y empaque.
+        b.line([[-w / 2, d - 0.07], [w / 2, d - 0.07]], D).line([[0, d - 0.07], [0, d]], D);
+        b.rrect(-0.06, d - 0.02, 0.025, 0.06, 0.008, F).rrect(0.035, d - 0.02, 0.025, 0.06, 0.008, F);
+        b.rrect(-w / 2 + 0.05, 0.05, w - 0.1, d - 0.17, 0.02, L);
+      } else if (str(c.props["tipo"]) === "redondo") {
+        // Lavadora / secadora de carga frontal: tablero, perilla y escotilla.
+        b.line([[-w / 2, 0.12], [w / 2, 0.12]], D).circle(w / 2 - 0.1, 0.06, 0.03, D).rrect(-w / 2 + 0.06, 0.035, 0.16, 0.05, 0.01, L);
+        b.circle(0, d / 2 + 0.06, Math.min(w, d) * 0.3, D).circle(0, d / 2 + 0.06, Math.min(w, d) * 0.22, L);
+        b.text(label, 0, d / 2 + 0.06, 1.3, "center", true);
+        return;
+      } else b.rrect(-w / 2 + 0.04, 0.04, w - 0.08, d - 0.08, 0.015, L);
+      b.text(label, 0, d / 2, 1.5, "center", true);
+    },
+  },
+  {
+    key: "jacuzzi",
+    discipline: "ARQ",
+    name: "Jacuzzi empotrado con borde en piedra",
+    realSize: true,
+    draw: (b, c) => {
+      const w = num(c.props["ancho_m"], 2.2);
+      const d = num(c.props["fondo_m"], 2.2);
+      const e = 0.25;
       b.rect(-w / 2, 0, w, d, W);
-      if (str(c.props["tipo"]) === "redondo") b.circle(0, d / 2, Math.min(w, d) * 0.35);
-      b.text(str(c.props["rotulo"], ""), 0, d / 2, 1.5, "center", true);
+      // Borde en piedra (despiece) y vaso con asientos perimetrales.
+      for (let x = -w / 2 + 0.6; x < w / 2 - 0.1; x += 0.6) b.line([[x, 0], [x, e]], L).line([[x, d - e], [x, d]], L);
+      for (let y = 0.6; y < d - 0.1; y += 0.6) b.line([[-w / 2, y], [-w / 2 + e, y]], L).line([[w / 2 - e, y], [w / 2, y]], L);
+      b.rrect(-w / 2 + e, e, w - 2 * e, d - 2 * e, 0.12, D);
+      b.rrect(-w / 2 + e + 0.45, e + 0.45, w - 2 * e - 0.9, d - 2 * e - 0.9, 0.18, D);
+      const ix = w / 2 - e;
+      const iy0 = e;
+      const iy1 = d - e;
+      for (const [x, y] of [[-ix, iy0], [ix, iy0], [-ix, iy1], [ix, iy1]] as const) b.line([[x, y], [x * 0.62, y + (y < d / 2 ? 0.45 : -0.45) * 0.62 / 0.62]], L);
+      // Jets de hidromasaje y escalón.
+      for (const t of [0.3, 0.5, 0.7]) {
+        b.circle(-w / 2 + e + 0.08, d * t, 0.03, D).circle(w / 2 - e - 0.08, d * t, 0.03, D);
+        b.circle(-w / 2 + w * t, e + 0.08, 0.03, D).circle(-w / 2 + w * t, d - e - 0.08, 0.03, D);
+      }
+      b.circle(0, d / 2, 0.05, D);
+      b.line([[-0.4, e + 0.45], [-0.4, e + 0.2], [0.4, e + 0.2], [0.4, e + 0.45]], L);
     },
   },
   {
@@ -470,10 +599,128 @@ const LIST: SymbolDef[] = [
     name: "Vehículo (referencia 4.70 × 1.90 m)",
     realSize: true,
     draw: (b) => {
-      b.rect(-2.35, -0.95, 4.7, 1.9).rect(-0.9, -0.82, 1.9, 1.64, thin).line([[1.0, -0.82], [1.55, -0.7], [1.55, 0.7], [1.0, 0.82]], thin);
+      // Camioneta vista en planta: carrocería, capó, parabrisas, techo, vidrios y espejos.
+      for (const [x, y] of [[-1.45, -0.86], [-1.45, 0.86], [1.4, -0.86], [1.4, 0.86]] as const) b.rrect(x - 0.33, y - 0.13, 0.66, 0.26, 0.06, D);
+      b.poly(carBody(), W);
+      b.poly(roundPts([[0.72, -0.72], [1.18, -0.62], [1.18, 0.62], [0.72, 0.72]], 0.05), D);
+      b.poly(roundPts([[-1.55, -0.68], [-1.3, -0.74], [-1.3, 0.74], [-1.55, 0.68]], 0.04), D);
+      b.rrect(-1.3, -0.74, 2.02, 1.48, 0.12, D).rrect(-1.2, -0.62, 1.82, 1.24, 0.1, L);
+      b.line([[-0.25, -0.88], [-0.25, -0.74]], L).line([[-0.25, 0.88], [-0.25, 0.74]], L);
+      b.line([[1.3, -0.55], [2.15, -0.38]], L).line([[1.3, 0.55], [2.15, 0.38]], L);
+      b.poly(roundPts([[0.6, -0.9], [0.66, -1.06], [0.86, -1.04], [0.84, -0.92]], 0.03), W).poly(roundPts([[0.6, 0.9], [0.66, 1.06], [0.86, 1.04], [0.84, 0.92]], 0.03), W);
+      b.rrect(2.24, -0.72, 0.06, 0.32, 0.02, D).rrect(2.24, 0.4, 0.06, 0.32, 0.02, D);
     },
   },
 ];
+
+const D: Paint = { weight: 0.13 };
+const L: Paint = { weight: 0.07, color: "#8a9099" };
+
+/** Taza del sanitario: trasera recta en y0, frente redondeado hasta y1. */
+function bowl(hw: number, y0: number, y1: number): [number, number][] {
+  const cy = y0 + (y1 - y0) * 0.42;
+  const pts: [number, number][] = [[-hw * 0.82, y0], [hw * 0.82, y0]];
+  for (let i = 0; i <= 20; i++) {
+    const a = (Math.PI * i) / 20;
+    pts.push([hw * Math.cos(a), cy + (y1 - cy) * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function superellipse(cx: number, cy: number, rx: number, ry: number, e: number): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let i = 0; i < 48; i++) {
+    const a = (2 * Math.PI * i) / 48;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    pts.push([cx + rx * Math.sign(c) * Math.abs(c) ** (2 / e), cy + ry * Math.sign(s) * Math.abs(s) ** (2 / e)]);
+  }
+  return pts;
+}
+
+/** Línea casi recta con una leve curva (telas, vetas). */
+function sag(x0: number, x1: number, y: number, amp: number): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    pts.push([x0 + (x1 - x0) * t, y + amp * Math.sin(Math.PI * t)]);
+  }
+  return pts;
+}
+
+/** Redondea las esquinas de un polígono. */
+function roundPts(pts: readonly [number, number][], r: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i]!;
+    const a = pts[(i + pts.length - 1) % pts.length]!;
+    const c = pts[(i + 1) % pts.length]!;
+    const la = Math.hypot(a[0] - p[0], a[1] - p[1]);
+    const lc = Math.hypot(c[0] - p[0], c[1] - p[1]);
+    const k = Math.min(r, la / 2, lc / 2);
+    const p1: [number, number] = [p[0] + ((a[0] - p[0]) / la) * k, p[1] + ((a[1] - p[1]) / la) * k];
+    const p2: [number, number] = [p[0] + ((c[0] - p[0]) / lc) * k, p[1] + ((c[1] - p[1]) / lc) * k];
+    for (let j = 0; j <= 4; j++) {
+      const t = j / 4;
+      const u = 1 - t;
+      out.push([u * u * p1[0] + 2 * u * t * p[0] + t * t * p2[0], u * u * p1[1] + 2 * u * t * p[1] + t * t * p2[1]]);
+    }
+  }
+  return out;
+}
+
+function carBody(): [number, number][] {
+  return roundPts(
+    [[-2.35, -0.82], [-2.2, -0.93], [1.6, -0.95], [2.2, -0.82], [2.35, -0.55], [2.35, 0.55], [2.2, 0.82], [1.6, 0.95], [-2.2, 0.93], [-2.35, 0.82]],
+    0.22,
+  );
+}
+
+/** Baldosa en gris claro dentro de un rectángulo. */
+function tiles(b: SymbolBuilder, x: number, y: number, w: number, h: number, s: number): void {
+  const g: Paint = { weight: 0.05, color: "#b4b9c0" };
+  for (let xx = x + s; xx < x + w - 0.02; xx += s) b.line([[xx, y], [xx, y + h]], g);
+  for (let yy = y + s; yy < y + h - 0.02; yy += s) b.line([[x, yy], [x + w, yy]], g);
+}
+
+/** Silla vista en planta: asiento redondeado y espaldar curvo hacia afuera (`dir` = 1 arriba, −1 abajo). */
+function chair(b: SymbolBuilder, x: number, y: number, dir: number, w = 0.46): void {
+  const d = w * 1.02;
+  b.rrect(x - w / 2, y - d / 2, w, d, 0.08, W);
+  const yb = y + dir * (d / 2 - 0.06);
+  b.poly(roundPts([[x - w / 2 + 0.02, yb - 0.035], [x + w / 2 - 0.02, yb - 0.035], [x + w / 2 - 0.02, yb + 0.035], [x - w / 2 + 0.02, yb + 0.035]], 0.03), D);
+  b.rrect(x - w / 2 + 0.05, y - d / 2 + 0.05, w - 0.1, d - 0.1, 0.06, L);
+}
+
+/** Sofá o sillón: brazos, cojines del espaldar y del asiento y cojines decorativos. */
+function sofa(b: SymbolBuilder, w: number, d: number, pillows: boolean): void {
+  const a = Math.min(0.2, w * 0.14);
+  const inner = w - 2 * a;
+  if (inner < 0.45) {
+    // Banco o puf tapizado con capitoné.
+    b.rrect(-w / 2, 0, w, d, 0.06, W).rrect(-w / 2 + 0.04, 0.04, w - 0.08, d - 0.08, 0.05, L);
+    for (let x = -w / 2 + 0.15; x < w / 2 - 0.1; x += 0.15) for (let y = 0.15; y < d - 0.1; y += 0.15) b.circle(x, y, 0.012, D);
+    return;
+  }
+  b.rrect(-w / 2, 0, w, d, 0.07, W);
+  const bk = Math.min(0.24, d * 0.28);
+  const n = Math.max(1, Math.round(inner / 0.8));
+  const cw = inner / n;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + a + i * cw;
+    b.rrect(x + 0.01, 0.025, cw - 0.02, bk + 0.04, 0.07, W);
+    b.rrect(x + 0.01, bk + 0.05, cw - 0.02, d - bk - 0.08, 0.06, W).line(sag(x + 0.06, x + cw - 0.06, d - 0.08, -0.01), L);
+  }
+  b.rrect(-w / 2, 0, a, d, Math.min(0.08, a / 2), W).rrect(w / 2 - a, 0, a, d, Math.min(0.08, a / 2), W);
+  if (pillows && inner > 1.2)
+    for (const s of [-1, 1]) {
+      const cx = s * (inner / 2 - 0.22);
+      const ang = s * 0.35;
+      const sq: [number, number][] = [[-0.2, -0.09], [0.2, -0.09], [0.2, 0.09], [-0.2, 0.09]];
+      const rot = (pts: [number, number][]) => pts.map(([x, y]) => [cx + x * Math.cos(ang) - y * Math.sin(ang), bk + 0.12 + x * Math.sin(ang) + y * Math.cos(ang)] as [number, number]);
+      b.poly(roundPts(rot(sq), 0.07), W).line(rot([[-0.15, 0], [0.15, 0]]), L);
+    }
+}
 
 export const SYMBOLS: ReadonlyMap<string, SymbolDef> = new Map(LIST.map((s) => [s.key, s]));
 
