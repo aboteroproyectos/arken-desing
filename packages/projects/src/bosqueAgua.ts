@@ -341,7 +341,6 @@ export function buildBosqueAgua(): BimModel {
   // Suite principal: alcoba, vestier con dos clósets enfrentados y sillón, baño abierto al vestier
   A("cama", v(2.2, 2.075), 0, { ancho_m: 2.0, largo_m: 2.1 });
   A("mueble", v(2.2, 5.925), R_N, { ancho_m: 1.8, fondo_m: 0.4, rotulo: "TV" });
-  A("sofa", v(0.8, 4.9), R_W, { ancho_m: 1.4, fondo_m: 0.8 }, "Sillón de lectura");
   A("mueble", v(4.475, 3.4), R_W, { ancho_m: 2.65, fondo_m: 0.55, tipo: "closet" }, "Clóset vestier principal (oriente)");
   A("mueble", v(7.425, 4.0), R_E, { ancho_m: 3.85, fondo_m: 0.55, tipo: "closet" }, "Clóset vestier principal (occidente)");
   A("sofa", v(5.95, 3.0), 0, { ancho_m: 0.6, fondo_m: 1.2 }, "Sillón del vestier");
