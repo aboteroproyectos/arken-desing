@@ -71,6 +71,8 @@ export function buildBosqueAgua(): BimModel {
       properties: {
         area_construida_m2: 180,
         ev_limite_A: 40,
+        // Deslastre de calentadores eléctricos por domótica (relé de prioridad): uno a la vez (decisión de Adolfo, 27-12-2026).
+        calentadores_simultaneos: 1,
         factor_mantenimiento: 0.8,
         velocidad_max_m_s: 2.0,
         lluvia_mm_h: 120,
@@ -140,7 +142,7 @@ export function buildBosqueAgua(): BimModel {
         totalizador: "Totalizador 2P-200 A · DPS tipo 2 (40 kA) en TG",
         tablero_TG: "Tablero general 42 ctos., barraje 225 A, cuarto técnico",
         unifilar_notas:
-          "Inversor híbrido 12 kW 120/240 V conectado a la red desde TG (2P-60 A, 2#6+1#6N+1#10T), sin baterías por decisión del cliente: con corte de red el sistema FV se desconecta (antiisla). Queda preparado para agregar baterías en el futuro (espacio reservado en el cuarto técnico).|Generador FV 13.92 kWp: 3 cadenas de 8 módulos de 580 Wp → caja combinadora CC-DC (fusibles 20 A, DPS DC 600 V, seccionador) → MPPT 1, 2 y 3.|Calentadores eléctricos de paso en cada baño y en la cocina, con relé de prioridad: la domótica los deslastra junto con los cargadores EV para no superar la acometida.|Sistema de puesta a tierra único: varilla Cu 5/8\" × 2.40 m, R ≤ 25 Ω (RETIE), equipotencial con estructura metálica, pérgola y marcos FV.|Jacuzzi empotrado bajo la pérgola: 2P-50 A con diferencial 30 mA, caja IP66 junto al equipo.",
+          "Inversor híbrido 12 kW 120/240 V conectado a la red desde TG (2P-60 A, 2#6+1#6N+1#10T), sin baterías por decisión del cliente: con corte de red el sistema FV se desconecta (antiisla). Queda preparado para agregar baterías en el futuro (espacio reservado en el cuarto técnico).|Generador FV 13.92 kWp: 3 cadenas de 8 módulos de 580 Wp → caja combinadora CC-DC (fusibles 20 A, DPS DC 600 V, seccionador) → MPPT 1, 2 y 3.|Calentadores eléctricos de paso en cada baño y en la cocina, con relé de prioridad: la domótica deja funcionar un solo calentador a la vez y los deslastra junto con los cargadores EV (límite 40 A) para no superar la acometida de 200 A.|Sistema de puesta a tierra único: varilla Cu 5/8\" × 2.40 m, R ≤ 25 Ω (RETIE), equipotencial con estructura metálica, pérgola y marcos FV.|Jacuzzi empotrado bajo la pérgola: 2P-50 A con diferencial 30 mA, caja IP66 junto al equipo.",
       },
     },
     { id: buildingId, kind: "Building", name: "Casa" },
@@ -1075,7 +1077,7 @@ const NOTES: Record<string, string[]> = {
   ELE: [
     "Diseño según RETIE (Res. 40117 de 2024) y NTC 2050. Sistema monofásico trifilar 120/240 V.",
     "Tablero general de breakers TG en el cuarto técnico, con acceso desde el parqueadero. Sin tablero de respaldo: la domótica, el rack, el CCTV, el WiFi y los detectores quedan en la UPS de 2 kVA del rack (2 a 4 h).",
-    "Calentadores eléctricos de paso en cada baño y en la cocina, en circuitos 240 V independientes; la domótica los deslastra con los cargadores EV para no superar la acometida.",
+    "Calentadores eléctricos de paso en cada baño y en la cocina, en circuitos 240 V independientes; la domótica deja funcionar uno a la vez y los deslastra con los cargadores EV (límite 40 A) para no superar la acometida de 200 A.",
     "Tomas generales a 0.30 m, tomas de mesón a 1.10 m, salidas especiales a la altura indicada en cada equipo.",
     "Protección GFCI en cocina, baños, ropas y exteriores. DPS tipo 2 en TG y tipo 1 en el medidor.",
     "Cargadores EV nivel 2 de 7.7 kW con gestión dinámica: entre ambos no superan 40 A.",

@@ -1383,7 +1383,7 @@ class Designer {
           ...(pr.properties ?? {}),
           ...this.stairInfo,
           acometida: `Acometida subterránea ${d.feeder} en PVC`,
-          totalizador: `Totalizador 2P-${d.mainBreakerA} A · DPS tipo 2 en TG`,
+          totalizador: Number.isNaN(d.mainBreakerA) ? "Totalizador: REVISAR, la demanda supera el mayor normalizado" : `Totalizador 2P-${d.mainBreakerA} A · DPS tipo 2 en TG`,
           tablero_TG: `Tablero general ${Math.ceil((circuitResults(new BimStore(this.b.snapshot())).length + 4) / 6) * 6} ctos. en el cuarto técnico`,
         },
       });

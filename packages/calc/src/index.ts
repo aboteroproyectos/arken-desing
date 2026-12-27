@@ -82,13 +82,15 @@ export function areaTable(reader: ModelReader, levelId?: Id): Table {
 // ─── Eléctrica ───────────────────────────────────────────────
 
 /** Capacidad de corriente de conductores de Cu THHN/THWN-2 a 75 °C, NTC 2050 Tabla 310-16 (A). */
-export const AMPACITY_75C: Readonly<Record<string, number>> = { "14": 20, "12": 25, "10": 35, "8": 50, "6": 65, "4": 85, "3": 100, "2": 115, "1": 130, "1/0": 150, "2/0": 175 };
+export const AMPACITY_75C: Readonly<Record<string, number>> = { "14": 20, "12": 25, "10": 35, "8": 50, "6": 65, "4": 85, "3": 100, "2": 115, "1": 130, "1/0": 150, "2/0": 175, "3/0": 200, "4/0": 230, "250 kcmil": 255, "300 kcmil": 285, "350 kcmil": 310, "500 kcmil": 380 };
 /** Protección máxima para conductores pequeños, NTC 2050 Art. 240-3. */
 export const MAX_OCPD: Readonly<Record<string, number>> = { "14": 15, "12": 20, "10": 30 };
 /** Resistencia en CA de conductores de Cu en tubería no magnética a 75 °C (Ω/km), NTC 2050 Cap. 9 Tabla 9. */
-export const RESISTANCE_OHM_KM: Readonly<Record<string, number>> = { "14": 10.2, "12": 6.6, "10": 3.9, "8": 2.56, "6": 1.61, "4": 1.02, "3": 0.82, "2": 0.62, "1": 0.49, "1/0": 0.39, "2/0": 0.33 };
+export const RESISTANCE_OHM_KM: Readonly<Record<string, number>> = { "14": 10.2, "12": 6.6, "10": 3.9, "8": 2.56, "6": 1.61, "4": 1.02, "3": 0.82, "2": 0.62, "1": 0.49, "1/0": 0.39, "2/0": 0.33, "3/0": 0.26, "4/0": 0.21, "250 kcmil": 0.18, "300 kcmil": 0.15, "350 kcmil": 0.13, "500 kcmil": 0.096 };
 /** Interruptores normalizados (A). */
 export const STANDARD_BREAKERS = [15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 125, 150, 175, 200];
+/** Totalizadores normalizados para la acometida (A). */
+export const MAIN_BREAKERS = [...STANDARD_BREAKERS, 225, 250, 300, 350, 400];
 
 export interface CircuitResult {
   readonly circuit: Circuit;
@@ -222,19 +224,31 @@ function groundFor(breakerA: number): string {
   return breakerA <= 15 ? "14" : breakerA <= 20 ? "12" : breakerA <= 60 ? "10" : breakerA <= 100 ? "8" : breakerA <= 200 ? "6" : "4";
 }
 
+/** Conductor de puesta a tierra de la acometida según el calibre de fase (NTC 2050 Tabla 250-66, Cu). */
+function serviceGroundFor(awg: string): string {
+  const order = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0", "250 kcmil", "300 kcmil", "350 kcmil", "500 kcmil"];
+  const i = order.indexOf(awg);
+  return i <= order.indexOf("2") ? "8" : i <= order.indexOf("1/0") ? "6" : i <= order.indexOf("3/0") ? "4" : i <= order.indexOf("350 kcmil") ? "2" : "1/0";
+}
+
 export interface DemandResult {
   readonly lines: readonly { label: string; va: number }[];
   readonly demandVA: number;
   readonly currentA: number;
+  /** Totalizador normalizado; NaN si la demanda supera el mayor disponible (ver `issues`). */
   readonly mainBreakerA: number;
   readonly feeder: string;
+  /** Problemas del cálculo (p. ej. ningún totalizador alcanza). */
+  readonly issues: readonly string[];
 }
 
 /**
  * Cálculo de la carga de la acometida, vivienda unifamiliar, método estándar de NTC 2050 Sec. 220:
  * alumbrado general 32 VA/m² + pequeños artefactos y lavandería 1500 VA c/u, primeros 3000 VA al 100 %
  * y el resto al 35 %; artefactos fijos al 75 % si son 4 o más; cargadores EV al 100 % del límite de
- * gestión de carga.
+ * gestión de carga. Calentadores eléctricos (`calentador: true` o "calentador" en la descripción) con
+ * deslastre por domótica: si el proyecto fija `calentadores_simultaneos` = n, solo cuentan los n de mayor
+ * potencia, al 100 %; el resto de artefactos fijos sigue la regla del 75 %.
  */
 export function serviceDemand(reader: ModelReader): DemandResult {
   const area = projectNumber(reader, "area_construida_m2", 0);
@@ -244,28 +258,40 @@ export function serviceDemand(reader: ModelReader): DemandResult {
   const small = results.filter((r) => tipo(r) === "pequenos-artefactos" || tipo(r) === "lavanderia").length * 1500;
   const sub = general + small;
   const generalDemand = Math.min(sub, 3000) + Math.max(sub - 3000, 0) * 0.35;
-  const fixed = results.filter((r) => tipo(r) === "fijo");
+  const nHeat = projectNumber(reader, "calentadores_simultaneos", 0);
+  const isHeater = (r: CircuitResult) => r.circuit.properties?.["calentador"] === true || /calentador el[eé]ctrico/i.test(r.circuit.description ?? "");
+  const allFixed = results.filter((r) => tipo(r) === "fijo");
+  const heaters = nHeat > 0 ? allFixed.filter(isHeater) : [];
+  const fixed = allFixed.filter((r) => !heaters.includes(r));
   const fixedVA = fixed.reduce((t, r) => t + r.loadVA, 0);
   const fixedDemand = fixed.length >= 4 ? fixedVA * 0.75 : fixedVA;
+  const heatVA = heaters.map((r) => r.loadVA).sort((a, b) => b - a).slice(0, nHeat).reduce((t, v) => t + v, 0);
   const ev = results.filter((r) => tipo(r) === "ev");
   const evLimitA = projectNumber(reader, "ev_limite_A", 0);
   const evVA = evLimitA > 0 && ev.length > 0 ? evLimitA * 240 : ev.reduce((t, r) => t + r.loadVA, 0);
-  const demandVA = generalDemand + fixedDemand + evVA;
+  const demandVA = generalDemand + fixedDemand + heatVA + evVA;
   const currentA = demandVA / 240;
-  const mainBreakerA = STANDARD_BREAKERS.find((b) => b >= currentA * 1.1) ?? 200;
-  const awg = Object.entries(AMPACITY_75C).find(([, amp]) => amp >= mainBreakerA)?.[0] ?? "2/0";
+  const issues: string[] = [];
+  const mainBreakerA = MAIN_BREAKERS.find((b) => b >= currentA * 1.1) ?? NaN;
+  if (Number.isNaN(mainBreakerA)) issues.push(`La demanda (${f(currentA, 1)} A) supera el mayor totalizador normalizado (${MAIN_BREAKERS[MAIN_BREAKERS.length - 1]} A): revisar la gestión de carga o pasar a acometida trifásica.`);
+  const awg = Number.isNaN(mainBreakerA) ? undefined : Object.entries(AMPACITY_75C).find(([, amp]) => amp >= mainBreakerA)?.[0];
+  if (!Number.isNaN(mainBreakerA) && !awg) issues.push(`Ningún conductor de la tabla alcanza ${mainBreakerA} A.`);
+  const lines: { label: string; va: number }[] = [
+    { label: `Alumbrado general ${f(area, 1)} m² × 32 VA/m²`, va: general },
+    { label: `Pequeños artefactos y lavandería (${small / 1500} × 1500 VA)`, va: small },
+    { label: "Demanda: 3000 VA al 100 % + resto al 35 %", va: generalDemand },
+    { label: `Artefactos fijos (${fixed.length}) ${fixed.length >= 4 ? "al 75 %" : "al 100 %"}`, va: fixedDemand },
+  ];
+  if (heaters.length)
+    lines.push({ label: `Calentadores eléctricos (${heaters.length}) con deslastre por domótica: ${f(nHeat, 0)} a la vez, el de mayor potencia, al 100 %`, va: heatVA });
+  lines.push({ label: evLimitA > 0 ? `Cargadores EV con gestión de carga: límite ${evLimitA} A × 240 V` : "Cargadores EV al 100 %", va: evVA });
   return {
-    lines: [
-      { label: `Alumbrado general ${f(area, 1)} m² × 32 VA/m²`, va: general },
-      { label: `Pequeños artefactos y lavandería (${small / 1500} × 1500 VA)`, va: small },
-      { label: "Demanda: 3000 VA al 100 % + resto al 35 %", va: generalDemand },
-      { label: `Artefactos fijos (${fixed.length}) ${fixed.length >= 4 ? "al 75 %" : "al 100 %"}`, va: fixedDemand },
-      { label: evLimitA > 0 ? `Cargadores EV con gestión de carga: límite ${evLimitA} A × 240 V` : "Cargadores EV al 100 %", va: evVA },
-    ],
+    lines,
     demandVA,
     currentA,
     mainBreakerA,
-    feeder: `2#${awg} + 1#${awg}(N) + 1#${groundFor(mainBreakerA)}(T) Cu THHN/THWN-2`,
+    feeder: awg ? `2#${awg} + 1#${awg}(N) + 1#${serviceGroundFor(awg)}(T) Cu THHN/THWN-2` : "REVISAR: sin conductor normalizado",
+    issues,
   };
 }
 
@@ -273,9 +299,10 @@ export function demandTable(reader: ModelReader): Table {
   const d = serviceDemand(reader);
   const rows: Table["rows"][number][] = d.lines.map((l) => ({ cells: [l.label, f(l.va, 0)] }));
   rows.push({ cells: ["DEMANDA MÁXIMA DE DISEÑO", f(d.demandVA, 0)], bold: true });
-  rows.push({ cells: [`Corriente a 240 V: ${f(d.currentA, 1)} A → totalizador 2P-${d.mainBreakerA} A`, ""], bold: true });
+  const brk = Number.isNaN(d.mainBreakerA) ? "REVISAR: ningún totalizador normalizado alcanza" : `totalizador 2P-${d.mainBreakerA} A`;
+  rows.push({ cells: [`Corriente a 240 V: ${f(d.currentA, 1)} A → 1,1 × I = ${f(d.currentA * 1.1, 1)} A → ${brk}`, ""], bold: true, ...(d.issues.length ? { status: "revisar" as const } : {}) });
   rows.push({ cells: [`Acometida: ${d.feeder}`, ""] });
-  return { title: "CÁLCULO DE ACOMETIDA (NTC 2050 Sec. 220)", columns: ["CONCEPTO", "VA"], widths: [5, 1.2], rows };
+  return { title: "CÁLCULO DE ACOMETIDA (NTC 2050 Sec. 220)", columns: ["CONCEPTO", "VA"], widths: [5, 1.2], rows, ...(d.issues.length ? { notes: [...d.issues] } : {}) };
 }
 
 // ─── Iluminación ─────────────────────────────────────────────
