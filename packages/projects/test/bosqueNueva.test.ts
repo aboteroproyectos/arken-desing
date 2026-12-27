@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { BimStore, validate, type Space, type Wall } from "@arken/core";
 import { allSheets, buildSheet } from "@arken/sheets";
-import { buildBosqueNueva } from "../src";
+import { buildBosqueNueva, buildBosqueNueva2 } from "../src";
 
-const store = new BimStore(buildBosqueNueva());
-const all = [...store.entities()];
-const area = (s: Space) => Math.abs(s.boundary.reduce((t, p, i) => { const q = s.boundary[(i + 1) % s.boundary.length]!; return t + p.x * q.y - q.x * p.y; }, 0)) / 2;
-const spaces = all.filter((e): e is Space => e.kind === "Space");
-const hinge = all.filter((e) => e.kind === "Door").length;
+describe.each([["opción 1", buildBosqueNueva], ["opción 2", buildBosqueNueva2]] as const)("Casa nueva, %s", (_, build) => {
+  const store = new BimStore(build());
+  const all = [...store.entities()];
+  const area = (s: Space) => Math.abs(s.boundary.reduce((t, p, i) => { const q = s.boundary[(i + 1) % s.boundary.length]!; return t + p.x * q.y - q.x * p.y; }, 0)) / 2;
+  const spaces = all.filter((e): e is Space => e.kind === "Space");
+  const hinge = all.filter((e) => e.kind === "Door").length;
 
-describe("Casa Jardín (propuesta nueva)", () => {
   it("cumple las reglas de integridad del modelo", () => {
     expect(validate(store, [...all.map((e) => e.id), ...[...store.relations()].map((r) => r.id)])).toEqual([]);
   });
