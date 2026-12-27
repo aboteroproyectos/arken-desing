@@ -50,7 +50,8 @@ export function buildBosqueNueva2(): BimModel {
     puertas_especificacion: JSON.stringify({
       "principal-vidrio": ["Pivotante en vidrio laminado templado 8+8 mm y aluminio negro, cerradura inteligente y sobreluz fija", "#cfe2f1"],
       lacada: ["Entamborada con chapa natural de madera oscura, laca mate, bisagras ocultas y manija negra", "#8a5f40"],
-      metalica: ["Lámina cold rolled cal. 18 con rejilla de ventilación, pintura electrostática negra", "#6d7278"],
+      persiana: ["Persiana en aluminio negro, igual a la perfilería, con panel interior hermético", "#16181a"],
+      "persiana-ventilada": ["Persiana en aluminio negro, igual a la perfilería, ventilada y con malla", "#16181a"],
     }),
     convenciones_nombres: JSON.stringify({ calentador: "Calentador de paso: eléctrico en baños y cocina; a gas 16 L/min, cámara estanca, en ropas", inversor: "Inversor híbrido 12 kW 120/240 V con 3 MPPT, sin baterías" }),
     estilo_nombre: "Contemporáneo piedra beige, madera oscura y vidrio",
@@ -63,7 +64,7 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "6" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "7" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -130,8 +131,8 @@ export function buildBosqueNueva2(): BimModel {
   b.door(Wwc, v(4.3, 1.325), 0.7, v(4.3, 0.6), v(4.65, 1.325), `P-7 Puerta sanitario suite, ${mad}0.70`);
   b.door(Wfoy, v(13.98, 5.925), 0.7, v(13.98, 5.2), v(13.63, 5.925), `P-8 Puerta baño social, ${mad}0.70`);
   b.door(Wfoy, v(12.53, 5.925), 0.75, v(12.53, 5.2), v(12.15, 5.925), `P-9 Puerta paso de servicio y ropas, ${mad}0.75`);
-  b.door(F1, v(X1, 3.7), 0.8, v(14.2, 3.7), v(X1, 4.1), "P-10 Puerta de servicio desde el parqueadero, 0.80");
-  b.door(F1, v(X1, 0.56), 0.7, v(14.2, 0.56), v(X1, 0.21), "P-11 Puerta cuarto técnico con rejilla, 0.70");
+  b.door(F1, v(X1, 3.7), 0.8, v(14.2, 3.7), v(X1, 4.1), "P-10 Puerta de servicio tipo persiana desde el parqueadero, 0.80");
+  b.door(F1, v(X1, 0.56), 0.7, v(14.2, 0.56), v(X1, 0.21), "P-11 Puerta cuarto técnico tipo persiana ventilada, 0.70");
   b.door(Wutil, v(12.5, 1.775), 0.7, v(12.5, 1.1), v(12.15, 1.775), `P-12 Puerta cuarto útil, ${mad}0.70`);
   b.vano(WA, v(4.775, 3.95), 1.0, 0, 2.6); // paso vestier – alcoba
   b.vano(WA, v(4.775, 2.0), 0.95, 0, 2.6); // paso vestier – baño
@@ -360,6 +361,7 @@ const NOTES: Record<string, string[]> = {
   FACH: [
     "Fachadas generadas desde el modelo. Alturas sobre el NPT ±0.00.",
     "Fachada 1: ventanal continuo de 5.85 m, de piso a cubierta, con la puerta principal en vidrio integrada y sin muros intermedios.",
+    "Puertas de servicio y del cuarto técnico: tipo persiana en aluminio negro mate, del mismo color de la perfilería del ventanal.",
     "Ventana del baño social (V-3) de piso a cubierta: hoja batiente hasta N+2.80 y paño fijo arriba. La cubierta del parqueadero remata contra el travesaño con flanche y sello.",
     "Fachada 2: ventanal del comedor, muro de chimenea y salida de las alcobas 2 y 3 a la terraza.",
     "Fachada 3: alcoba principal, baño principal y alcoba 2 abiertos a la zona verde.",

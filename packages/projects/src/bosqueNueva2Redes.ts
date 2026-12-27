@@ -52,7 +52,7 @@ export const MATERIALES_BOSQUE2: [string, string, string][] = [
   ["Ventanería", "Aluminio arquitectónico negro mate, vidrio laminado 6+6 mm con control solar", "En la fachada 1, laminado templado 8+8 mm"],
   ["Puerta principal", "Pivotante 1.20 × 2.80 m en vidrio laminado templado 8+8 mm y aluminio negro, con sobreluz", "Cerradura inteligente"],
   ["Puertas interiores", "Chapa natural de madera oscura", "Laca mate, bisagras ocultas, manija negra"],
-  ["Puerta cuarto técnico", "Lámina cold rolled cal. 18 con rejilla", "Pintura electrostática negra"],
+  ["Puertas de servicio y cuarto técnico", "Persiana de lamas fijas en aluminio; la de servicio con panel interior hermético, la técnica ventilada con malla", "Negro mate, igual a la perfilería de la fachada"],
   ["Pisos sociales, alcobas, vestier y oficina", "Tablón ancho de madera de ingeniería, 20 cm", "Aceitado mate"],
   ["Pisos de baños", "Piedra natural beige 60 × 120; antideslizante en duchas", "Junta 2 mm, sello hidrofugante"],
   ["Pisos de servicios", "Porcelanato 60 × 60", "Junta 3 mm"],
@@ -637,6 +637,7 @@ function planos(b: ProjectBuilder, level: Id, roof: Id): void {
 
 const N = {
   CARP: [
+    "P-10 y P-11: puertas tipo persiana negras, del color de la perfilería. P-10 lleva panel interior hermético para que el humo de los carros no entre a ropas; P-11 queda ventilada.",
     "P-1: puerta pivotante de 1.20 × 2.80 m en vidrio laminado templado 8+8 mm y aluminio negro, del mismo ventanal, cerradura inteligente y sobreluz fija hasta N+4.20.",
     "V-1, P-1 y V-2 forman un solo ventanal de 5.85 m en la fachada 1: vidrio laminado templado 8+8 mm, perfiles negros compartidos y travesaño a N+2.80. El perfil vertical que recibe la puerta se refuerza con tubo de acero.",
     "V-3 (baño social): batiente hasta N+2.80 y fijo arriba, vidrio laminado templado esmerilado 6+6 mm.",

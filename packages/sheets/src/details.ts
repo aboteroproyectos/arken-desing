@@ -35,6 +35,7 @@ interface Hole {
   z0: number;
   h: number;
   door: boolean;
+  persiana?: boolean;
   main: boolean;
   /** Puerta de vidrio (se dibuja como paño). */
   glass?: boolean;
@@ -386,7 +387,7 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
           const fp = fl?.properties ?? {};
           const nn = (k: string) => (typeof fp[k] === "number" ? (fp[k] as number) : undefined);
           const so = nn("sobreluz_hasta_m"), tv = nn("travesano_m"), md = nn("modulos");
-          holes.push({ u0, u1: u0 + o.width, z0: z0 + o.sillHeight, h: o.height, door: fl?.kind === "Door", main: fl?.kind === "Door" && fp["principal"] === true, glass: fl?.kind === "Door" && /vidrio templado|en vidrio/i.test(fl.name ?? ""), ...(md !== undefined ? { modulos: md } : {}), ...(tv !== undefined ? { trav: z0 + tv } : {}), ...(so !== undefined ? { sobre: z0 + so } : {}) });
+          holes.push({ u0, u1: u0 + o.width, z0: z0 + o.sillHeight, h: o.height, door: fl?.kind === "Door", main: fl?.kind === "Door" && fp["principal"] === true, glass: fl?.kind === "Door" && /vidrio templado|en vidrio/i.test(fl.name ?? ""), ...(fl?.kind === "Door" && /persiana/i.test(fl.name ?? "") ? { persiana: true } : {}), ...(md !== undefined ? { modulos: md } : {}), ...(tv !== undefined ? { trav: z0 + tv } : {}), ...(so !== undefined ? { sobre: z0 + so } : {}) });
         }
       }
       // Acento: revestimiento alrededor del acceso.
@@ -416,6 +417,11 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
           p.rect(x, y, ww, hh, { fill: "solid", color: GLASS, weight: 0 });
           p.line([[x + ww * 0.85, y + hh * 0.35], [x + ww * 0.85, y + hh * 0.6]], { weight: 0.35, color: frame });
           p.rect(x, y, ww, hh, { weight: 0.5, color: frame });
+        } else if (h.door && h.persiana) {
+          // Puerta persiana: hoja del color de los marcos con lamas horizontales.
+          p.rect(x, y, ww, hh, { fill: "solid", color: frame, weight: 0 });
+          slats(p, x, y, ww, hh, mm);
+          p.rect(x, y, ww, hh, { weight: 0.35, color: frame });
         } else if (h.door) {
           p.rect(x, y, ww, hh, { fill: "solid", color: h.main ? accentColor : "#8d949b", weight: 0 });
           if (h.main) for (let k = 1; k < 6; k++) p.line([[x + (ww * k) / 6, y], [x + (ww * k) / 6, y + hh]], { weight: 0.08, color: "#3d2a1c" });
@@ -717,9 +723,16 @@ interface DoorItem {
   kind: string;
 }
 
+/** Lamas horizontales de una puerta persiana, cada 8 cm dentro del marco. */
+function slats(p: Pen, x: number, y: number, w: number, h: number, mm: number): void {
+  const m = 0.08 * mm;
+  for (let z = y + m; z <= y + h - m + 1e-6; z += 0.08 * mm) p.line([[x + m, z], [x + w - m, z]], { weight: 0.1, color: "#8d949b" });
+}
+
 function doorKind(name: string, principal: boolean): string {
   const n = name.toLowerCase();
   if (principal) return /vidrio/.test(n) ? "principal-vidrio" : "principal";
+  if (/persiana/.test(n)) return /ventilada/.test(n) ? "persiana-ventilada" : "persiana";
   if (/corrediza/.test(n)) return "corrediza";
   if (/aluminio|exterior/.test(n)) return "aluminio";
   if (/lámina|rejilla/.test(n)) return "metalica";
@@ -734,6 +747,8 @@ const DOOR_SPEC: Record<string, string> = {
   corrediza: "Puerta corrediza en madera con riel oculto y cierre lento",
   aluminio: "Puerta en aluminio arquitectónico y vidrio templado",
   metalica: "Puerta en lámina cold rolled cal. 18 con rejilla de ventilación, pintura electrostática",
+  persiana: "Persiana de lamas horizontales en aluminio, con panel interior cerrado",
+  "persiana-ventilada": "Persiana de lamas horizontales en aluminio, ventilada",
   vaiven: "Puerta de vaivén en madera lacada con bisagra de piso",
   roble: "Puerta entamborada con chapa de roble natural tono miel, marco en roble",
   lacada: "Puerta entamborada en MDF 30 mm lacada blanca, marco en madera",
@@ -769,7 +784,7 @@ export function drawDoorSchedule(p: Pen, reader: ModelReader, b: SheetBlock): vo
     const w = d.width * mm,
       h = d.height * mm;
     const x = cx - w / 2;
-    const color = own[d.kind]?.[1] ?? (d.kind === "principal" ? "#a8744c" : d.kind === "roble" ? "#c39a6b" : d.kind === "aluminio" || d.kind === "principal-vidrio" ? GLASS : d.kind === "metalica" ? "#9aa1a8" : "#f3f1ec");
+    const color = own[d.kind]?.[1] ?? (d.kind === "principal" ? "#a8744c" : d.kind === "roble" ? "#c39a6b" : d.kind === "aluminio" || d.kind === "principal-vidrio" ? GLASS : d.kind === "metalica" ? "#9aa1a8" : d.kind.startsWith("persiana") ? str(projectProps(reader), "estilo_marco_color", "#2b2f33") : "#f3f1ec");
     p.rect(x - 0.06 * mm, by, w + 0.12 * mm, h + 0.06 * mm, { weight: 0.4 });
     p.rect(x, by, w, h, { fill: "solid", color, weight: 0.25 });
     if (d.kind === "corrediza") p.line([[x + w * 0.5, by + h * 0.5], [x + w * 0.85, by + h * 0.5]], { weight: 0.25 }).line([[x + w * 0.78, by + h * 0.55], [x + w * 0.85, by + h * 0.5], [x + w * 0.78, by + h * 0.45]], { weight: 0.25 });
@@ -778,6 +793,7 @@ export function drawDoorSchedule(p: Pen, reader: ModelReader, b: SheetBlock): vo
       p.line([[x + w - 0.12 * mm, by + 1.0 * mm], [x + w - 0.12 * mm, by + 1.15 * mm]], { weight: 0.5 });
     }
     if (d.kind === "principal-vidrio") p.rect(x + 0.05 * mm, by + 0.05 * mm, w - 0.1 * mm, h - 0.1 * mm, { weight: 0.6, color: INK });
+    if (d.kind.startsWith("persiana")) slats(p, x, by, w, h, mm);
     if (d.kind === "metalica") for (let k = 1; k < 6; k++) p.line([[x + w * 0.2, by + (h * k) / 14], [x + w * 0.8, by + (h * k) / 14]], { weight: 0.1 });
     p.text(fmt(d.width), cx, by - 2.2, 1.6, "center");
     p.text(fmt(d.height), x - 1.2, by + h / 2, 1.6, "right");
