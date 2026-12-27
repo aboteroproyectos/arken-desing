@@ -54,8 +54,12 @@ export function buildBosqueNueva2(): BimModel {
       "persiana-ventilada": ["Persiana en aluminio negro, igual a la perfilería, ventilada y con malla", "#16181a"],
     }),
     convenciones_nombres: JSON.stringify({ calentador: "Calentador de paso: eléctrico en baños y cocina; a gas 16 L/min, cámara estanca, en ropas", inversor: "Inversor híbrido 12 kW 120/240 V con 3 MPPT, sin baterías" }),
-    estilo_nombre: "Contemporáneo piedra beige, madera oscura y vidrio",
-    estilo_muro_color: "#cbbd9f",
+    estilo_nombre: "Contemporáneo piedra volcánica negra, madera oscura y vidrio",
+    estilo_muro_color: "#393b3f",
+    estilo_base_color: "#393b3f",
+    parqueadero_columna_color: "#16181a",
+    estilo_piedra_textura: "laja",
+    estilo_piedra_junta: "#8a8d92",
     estilo_acento_color: "#7a4f30",
     chimenea: JSON.stringify({ x: 13.2, y: 11.5, w: 1.6, d: 0.6, sobre_cubierta_m: 1.1 }),
     lucernarios: JSON.stringify(LUC),
@@ -64,11 +68,11 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "7" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "8" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
-    ...base.filter((x) => x.kind === "Material"),
+    ...base.filter((x) => x.kind === "Material").map((x) => (x.name?.startsWith("Enchape en piedra laja beige") ? { ...x, name: "Enchape en piedra volcánica negra (basalto partido) sobre mortero y malla", displayColor: "#393b3f" } : x)),
     ...sets,
   );
   b.run({
@@ -367,7 +371,8 @@ const NOTES: Record<string, string[]> = {
     "Fachada 3: alcoba principal, baño principal y alcoba 2 abiertos a la zona verde.",
     "Fachada 4: cerrada contra el vecino, sin vanos.",
     "El ducto de la chimenea se ubica en la A-02 y no aparece dibujado en las fachadas.",
-    "Materiales propuestos: piedra beige, madera oscura, vidrio con marco negro y cubierta negra. Ver A-06.",
+    "Fachadas 1 y 4 y zócalos en piedra volcánica negra (basalto partido) en hiladas horizontales.",
+    "Materiales propuestos: piedra volcánica negra, madera oscura, vidrio con marco negro y cubierta negra. Ver A-06.",
   ],
   CORTES: [
     "Corte A-A por la alcoba de servicio, la cocina, la galería y el comedor.",

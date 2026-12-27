@@ -36,7 +36,7 @@ export const ACABADOS_BOSQUE2: Record<string, Props> = {
   "1.17": fin(gPor, "Pintura epóxica blanca", "Estantería metálica", cieloRH, 150),
   "1.18": fin(gMad, muro, "—", cielo, 150),
   "1.19": fin(gMad, muro, "Biblioteca y escritorio en madera oscura", cielo, 500),
-  "2.01": fin("—", "Fachada en piedra laja beige", "Columnas y vigas en acero negro", "Lámina negra sobre perfilería", 0),
+  "2.01": fin("—", "Fachada en piedra volcánica negra", "Columnas y vigas en acero negro", "Lámina negra sobre perfilería", 0),
   "2.02": fin("—", "Fachada en madera oscura y vidrio", "Jacuzzi con borde en piedra; barra BBQ en piedra", "Pérgola: acero negro y listones de teca", 0),
   "2.03": fin("—", "—", "Fogata a gas en piedra; muebles en teca", "A cielo abierto", 0),
 };
@@ -45,7 +45,7 @@ export const MATERIALES_BOSQUE2: [string, string, string][] = [
   ["Estructura principal", "Columnas HSS 150×150×6 mm, vigas IPE 200 y correas en C galvanizadas", "Anticorrosivo epóxico + esmalte poliuretano negro mate"],
   ["Cimentación", "Zapatas de concreto 1.00 × 1.00 × 0.40 m y vigas de amarre 0.30 × 0.30 m; medianeras sobre el lindero sur", "Concreto 28 MPa, acero fy 420 MPa"],
   ["Muros", "Sistema liviano de 15 cm con aislamiento acústico", "Ver acabados por espacio"],
-  ["Fachadas 1 y 4 (oriente y sur)", "Piedra laja beige natural", "Juntas finas, sello hidrofugante mate"],
+  ["Fachadas 1 y 4 (oriente y sur) y zócalos", "Piedra volcánica negra (basalto partido o similar) de 2 a 3 cm, en hiladas horizontales, con anclaje mecánico", "Junta seca, sello hidrofugante mate"],
   ["Fachadas 2 y 3 (norte y occidente)", "Madera termotratada oscura en listones verticales y vidrio", "Aceite protector UV"],
   ["Cubierta", "Panel sándwich termoacústico e = 75 mm, lámina negra mate, pendiente 10 %", "Flanches y goteros cal. 22; sin alero al sur"],
   ["Lucernarios", "Vidrio laminado 6+6 mm con control solar y filtro UV, marco de aluminio negro", "L-1, L-5 y L-6 con apertura motorizada y sensor de lluvia"],
@@ -649,7 +649,7 @@ const N = {
   ],
   MAT: [
     "Materialidad propuesta de cada elemento diseñado; se confirma con los renders y con muestras físicas antes de comprar.",
-    "Piedra beige por dentro y por fuera, madera oscura, vidrio con marco negro y latón cepillado en baños.",
+    "Piedra volcánica negra por fuera y piedra beige por dentro, madera oscura, vidrio con marco negro y latón cepillado en baños.",
     "Todo el cielo interior sigue la pendiente de la cubierta.",
     "Maderas exteriores con aceite protector UV; mantenimiento cada 12 meses.",
   ],

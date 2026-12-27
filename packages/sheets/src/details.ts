@@ -146,6 +146,20 @@ function hatch(p: Pen, kind: string, poly: [number, number][], X: (u: number) =>
       seg([u0, z], [u1, z]);
       for (let u = u0 + rnd() * 0.4; u < u1; u += 0.35 + rnd() * 0.45) seg([u, z], [u + 0.05, z + 0.35]);
     }
+  } else if (kind === "laja") {
+    // Piedra partida en hiladas horizontales de alto variable, con juntas verticales trabadas.
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    for (let z = z0; z < z1; ) {
+      const zt = z + 0.12 + rnd() * 0.12;
+      for (let u = u0 + 0.02; u < u1 - 0.02; ) {
+        const un = Math.min(u1 - 0.02, u + 0.35 + rnd() * 0.75);
+        seg([u, zt], [un, zt]);
+        if (un < u1 - 0.03) seg([un, z + 0.005], [un, zt]);
+        u = un;
+      }
+      z = zt;
+    }
   } else if (kind === "madera") {
     for (let u = u0 + 0.12; u < u1; u += 0.12) seg([u, z0], [u, z1]);
   } else if (kind === "concreto") {
@@ -265,6 +279,10 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
   const accent = str(pr, "estilo_acento", "madera");
   const accentColor = str(pr, "estilo_acento_color", "#9a6a43");
   const base = str(pr, "estilo_base", "piedra");
+  // Piedra propia del proyecto: textura y color de junta (por defecto, laja irregular con junta café).
+  const stoneKind = str(pr, "estilo_piedra_textura", "piedra");
+  const stoneInk = str(pr, "estilo_piedra_junta", "");
+  const baseColor = str(pr, "estilo_base_color", "");
   const roofColor = str(pr, "estilo_cubierta_color", "#4a4f55");
   const roofMat = str(pr, "estilo_cubierta_material", "lamina");
   const frame = str(pr, "estilo_marco_color", "#2b2f33");
@@ -353,10 +371,10 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
       const ff = faceFinish(fc.key);
       const kind = ff === "madera" ? "madera" : ff === "piedra" ? "piedra" : ff === "estuco" ? "estuco" : wallKind;
       fill(wallPoly.map(([u, z]) => [X(u), Y(z)]), v.galeria ? "#e9ecee" : ff === "madera" ? accentColor : wallColor);
-      if (kind !== "estuco" && !v.galeria) hatch(p, kind, wallPoly, X, Y, "#5c4a3c", mm);
+      if (kind !== "estuco" && !v.galeria) hatch(p, kind === "piedra" ? stoneKind : kind, wallPoly, X, Y, (kind === "piedra" && stoneInk) || "#5c4a3c", mm);
       // Zócalo
-      fill([[X(0), Y(0)], [X(vw), Y(0)], [X(vw), Y(zb)], [X(0), Y(zb)]], base === "piedra" ? "#9a958a" : base === "ladrillo" ? "#9c4e33" : base === "concreto" ? "#b4b2ac" : "#d9d3c6");
-      if (base !== "estuco") hatch(p, base, [[0, 0], [vw, 0], [vw, zb], [0, zb]], X, Y, "#4b463f", mm);
+      fill([[X(0), Y(0)], [X(vw), Y(0)], [X(vw), Y(zb)], [X(0), Y(zb)]], baseColor ? baseColor : base === "piedra" ? "#9a958a" : base === "ladrillo" ? "#9c4e33" : base === "concreto" ? "#b4b2ac" : "#d9d3c6");
+      if (base !== "estuco") hatch(p, base === "piedra" ? stoneKind : base, [[0, 0], [vw, 0], [vw, zb], [0, zb]], X, Y, (base === "piedra" && stoneInk) || "#4b463f", mm);
       // Entrepisos
       for (let f = 1; f < floors; f++) {
         const z = f * fh;
@@ -454,7 +472,7 @@ export function drawStyledElevations(p: Pen, reader: ModelReader, b: SheetBlock)
     if (hasCp) {
       const cpEast = cp.x0 >= X1 - 0.2;
       const freeX = cpEast ? cp.x1 - 0.1 : cp.x0 + 0.1;
-      const post = (u: number) => p.rect(X(u) - 0.08 * mm, Y(0), 0.16 * mm, cp.h * mm, { weight: 0.25, fill: "solid", color: "#5c6670" });
+      const post = (u: number) => p.rect(X(u) - 0.08 * mm, Y(0), 0.16 * mm, cp.h * mm, { weight: 0.25, fill: "solid", color: str(pr, "parqueadero_columna_color", "#5c6670") });
       if (along) {
         const a = Math.min(toU(cp.x0, 0), toU(cp.x1, 0)),
           c = Math.max(toU(cp.x0, 0), toU(cp.x1, 0));
