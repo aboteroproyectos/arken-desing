@@ -10,6 +10,7 @@
 
 import type { BimModel, Id, MaterialLayerSet, Project, Vec2 } from "@arken/core";
 import { buildBosqueAgua } from "./bosqueAgua";
+import { ACABADOS_BOSQUE2, LUCERNARIOS_BOSQUE2 as LUC, MATERIALES_BOSQUE2, UNIFILAR_BOSQUE2, redesBosque2 } from "./bosqueNueva2Redes";
 import { ProjectBuilder, newId, rect, v, type Props } from "./builder";
 
 const PI = Math.PI;
@@ -17,15 +18,14 @@ const R_W = -PI / 2; // contra muro occidental
 const R_E = PI / 2; // contra muro oriental
 const R_N = PI; // contra muro norte
 
-/** Lucernarios: nombre, x0, y0, x1, y1. */
-const LUC: [string, number, number, number, number][] = [
-  ["L-1", 9.9, 1.2, 11.5, 1.95],
-  ["L-2", 5.9, 0.8, 6.7, 3.15],
-  ["L-3", 9.3, 3.95, 11.3, 4.75],
-  ["L-4", 4.2, 7.1, 6.2, 7.8],
-  ["L-5", 8.2, 1.15, 8.65, 1.9],
-  ["L-6", 5.2, 5.2, 6.6, 5.9],
-];
+
+/** Nombre y altura de cada mueble en el cuadro de carpintería; los equipos y lo que va en piedra no entran. */
+function carpinteria(p: Props, name: string): Props {
+  if (/^(Muro de chimenea|Calentador|Tableros|Rack|Barra BBQ|Panel de listones)/.test(name)) return { sin_carpinteria: true };
+  if (/^Mesón de cocina|^Barra de cocina/.test(name)) return { carpinteria: name.replace(/^Mesón de cocina, tramo de lavaplatos/, "Mesón del lavaplatos").replace(/^Mesón de cocina, tramo.*/, "Mesón junto a la torre de hornos").replace(/^Barra.*/, "Barra con estufa"), alto_m: 0.9 };
+  if (/^Mueble de maquillaje/.test(name)) return { carpinteria: "Mueble de maquillaje", alto_m: 0.8 };
+  return { carpinteria: name.split(/,| de 4\.40| donde/)[0]!, ...(p["rotulo"] === "ISLA" ? { alto_m: 0.9 } : {}) };
+}
 
 export function buildBosqueNueva2(): BimModel {
   const b = new ProjectBuilder();
@@ -40,9 +40,19 @@ export function buildBosqueNueva2(): BimModel {
   const level = newId();
   const roof = newId();
   const props: Props = { ...(pr.properties ?? {}) };
-  delete props["materiales"];
-  delete props["unifilar_notas"];
   Object.assign(props, {
+    materiales: JSON.stringify(MATERIALES_BOSQUE2),
+    unifilar_notas: UNIFILAR_BOSQUE2,
+    acometida: "Acometida subterránea 2#2/0 + 1#2/0(N) + 1#6(T) Cu THWN-2 en PVC Ø 3\"",
+    carga_gestionada_limite_VA: 19000,
+    chapa_madera: "madera oscura",
+    ventanas_por_codigo: true,
+    puertas_especificacion: JSON.stringify({
+      principal: ["Pivotante en madera oscura y acero negro, cerradura inteligente y sobreluz fija", "#6b4429"],
+      lacada: ["Entamborada con chapa natural de madera oscura, laca mate, bisagras ocultas y manija negra", "#8a5f40"],
+      metalica: ["Lámina cold rolled cal. 18 con rejilla de ventilación, pintura electrostática negra", "#6d7278"],
+    }),
+    convenciones_nombres: JSON.stringify({ calentador: "Calentador de paso: eléctrico en baños y cocina; a gas 16 L/min, cámara estanca, en ropas", inversor: "Inversor híbrido 12 kW 120/240 V con 3 MPPT, sin baterías" }),
     estilo_nombre: "Contemporáneo piedra beige, madera oscura y vidrio",
     estilo_muro_color: "#cbbd9f",
     estilo_acento_color: "#7a4f30",
@@ -53,7 +63,7 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", tramite: "Anteproyecto arquitectónico para aprobación", revision: "4" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "5" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -130,10 +140,10 @@ export function buildBosqueNueva2(): BimModel {
   const glass = "Aluminio arquitectónico negro mate, vidrio laminado 6+6 mm con control solar";
   const win = (wall: Id, at: Vec2, w: number, sill: number, height: number, name: string, p: Props = {}) => b.window(wall, at, w, sill, height, name, { descripcion: glass, ...p });
   win(Whall, v(6.85, 6.825), 1.9, 0, 2.4, "V-11 División en vidrio oficina – hall, con cortina enrollable", { operacion: "fixed", descripcion: "Vidrio templado laminado 8+8 mm con perfil negro mínimo", modulos: 2 });
-  win(F1, v(X1, 6.5), 0.35, 0, 4.2, "V-1 Paño fijo junto a la puerta principal, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 1, dintel: "perfil" });
-  win(F1, v(X1, 10.0), 3.5, 0, 4.2, "V-2 Ventanal de la sala, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 3, dintel: "perfil" });
-  win(F1, v(X1, 5.05), 0.5, 1.5, 1.1, "V-3 Ventana baño social, vidrio esmerilado", { operacion: "casement" });
-  win(F1, v(X1, 2.8), 0.45, 1.5, 0.7, "V-12 Ventana de ventilación zona de ropas", { operacion: "casement" });
+  // Un solo frente de vidrio entre las columnas D y F, con la puerta principal integrada (sin tramos de muro).
+  win(F1, v(X1, 6.375), 0.75, 0, 4.2, "V-1 Paño fijo junto a la puerta principal, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 1, dintel: "perfil" });
+  win(F1, v(X1, 9.9), 3.9, 0, 4.2, "V-2 Ventanal de la sala, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 3, dintel: "perfil" });
+  win(F1, v(X1, 5.6), 0.5, 0, 4.2, "V-3 Ventana baño social, de piso a cubierta y a ras del muro norte, vidrio esmerilado", { operacion: "casement", travesano_m: 2.8, modulos: 1 });
   win(F2, v(9.95, Y1), 3.3, 0, 2.8, "V-4 Ventanal comedor corredizo a la terraza", { modulos: 3 });
   win(F2, v(1.5, Y1), 2.0, 0, 2.8, "V-5 Ventanal alcoba 2 corredizo a la terraza");
   win(F2, v(3.925, Y1), 1.55, 1.8, 0.9, "V-6 Ventana alta baño alcobas, de muro a muro, vidrio esmerilado", { operacion: "casement", modulos: 2 });
@@ -146,7 +156,7 @@ export function buildBosqueNueva2(): BimModel {
   const roble = "Madera de ingeniería, tablón ancho";
   const piedra = "Piedra natural 60×120";
   const porc = "Porcelanato 60×60";
-  const S = (n: string, name: string, poly: Vec2[], piso: string, lx: number, ly: number, p: Props = {}) => b.space(n, name, poly, { piso, etiqueta_x: lx, etiqueta_y: ly, ...p });
+  const S = (n: string, name: string, poly: Vec2[], piso: string, lx: number, ly: number, p: Props = {}) => b.space(n, name, poly, { piso, etiqueta_x: lx, etiqueta_y: ly, ...ACABADOS_BOSQUE2[n], ...p });
   S("1.01", "Sala", rect(11.3, 8.05, 14.85, 11.85), roble, 13.2, 9.4);
   S("1.02", "Comedor", rect(8.05, 8.05, 11.3, 11.85), roble, 9.85, 8.58);
   S("1.03", "Cocina", rect(9.1, 2.8, 11.95, 6.15), roble, 10.2, 4.5);
@@ -164,14 +174,14 @@ export function buildBosqueNueva2(): BimModel {
   S("1.15", "Ropas", [v(12.1, 1.85), v(13.2, 1.85), v(13.2, 2.35), v(12.95, 2.35), v(12.95, 2.5), v(14.85, 2.5), v(14.85, 4.15), v(13.4, 4.15), v(13.4, 5.85), v(12.1, 5.85)], porc, 13.4, 3.75);
   S("1.16", "Cto. técnico", rect(13.35, 0.15, 14.85, 2.35), porc, 14.22, 1.45);
   S("1.17", "Cto. útil", rect(12.1, 0.15, 13.2, 1.7), porc, 12.36, 0.72, { etiqueta_rot: true });
-  S("1.18", "Hall alcobas", [v(3.15, 6.9), v(7.9, 6.9), v(7.9, 8.05), v(4.7, 8.05), v(4.7, 9.1), v(3.15, 9.1)], roble, 7.05, 7.55);
+  S("1.18", "Hall alcobas", [v(3.15, 6.9), v(7.9, 6.9), v(7.9, 8.05), v(4.7, 8.05), v(4.7, 9.1), v(3.15, 9.1)], roble, 3.95, 7.6);
   S("1.19", "Oficina", rect(4.85, 4.7, 7.9, 6.75), roble, 5.9, 5.7);
   S("2.01", "Parqueadero cubierto", rect(15, 0, 21, 6), "Adoquín de concreto", 18, 3.0, { exterior: true });
   S("2.02", "Terraza bajo pérgola", rect(0, 12, 15, 16), "Deck en madera teca inmunizada", 9.0, 12.7, { exterior: true });
   S("2.03", "Sala exterior con fogata", rect(-6.0, 12.6, -0.6, 18.4), "Piedra laja sobre placa", -3.3, 18.05, { exterior: true });
 
   // ─── Mobiliario ──────────────────────────────────────────────
-  const A = (sym: string, x: number, y: number, rot: number, p: Props = {}, name?: string) => b.device("ARQ", sym, v(x, y), 0, p, name ? { rot, name } : { rot });
+  const A = (sym: string, x: number, y: number, rot: number, p: Props = {}, name?: string) => b.device("ARQ", sym, v(x, y), 0, sym === "mueble" ? { ...p, ...carpinteria(p, name ?? "") } : p, name ? { rot, name } : { rot });
   const closet = (x: number, y: number, rot: number, w: number, name: string) => A("mueble", x, y, rot, { ancho_m: w, fondo_m: 0.6, tipo: "closet" }, name);
   // Sala
   A("mueble", 13.2, 11.85, R_N, { ancho_m: 2.6, fondo_m: 0.45, rotulo: "TV · CHIMENEA" }, "Muro de chimenea y TV en piedra");
@@ -228,6 +238,7 @@ export function buildBosqueNueva2(): BimModel {
   A("electrodomestico", 13.32, 2.5, 0, { ancho_m: 0.65, fondo_m: 0.62, rotulo: "LAV+SEC", tipo: "redondo" }, "Torre de lavadora y secadora");
   A("mueble", 13.77, 2.5, 0, { ancho_m: 0.24, fondo_m: 0.55, tipo: "alto", rotulo: "" }, "Escobero");
   A("lavaplatos", 14.37, 2.5, 0, { ancho_m: 0.95, fondo_m: 0.55, tipo: "tanque" }, "Lavadero con tanque y fregadero, calentador de agua encima");
+  A("mueble", 14.37, 2.5, 0, { ancho_m: 0.45, fondo_m: 0.2, tipo: "alto", rotulo: "CAL" }, "Calentador de agua a gas sobre el lavadero");
   A("mueble", 13.4, 5.0, R_E, { ancho_m: 1.5, fondo_m: 0.4, tipo: "alto", rotulo: "ROPA LIMPIA" }, "Mueble de ropa limpia y plancha");
   A("mueble", 13.2, 0.9, R_E, { ancho_m: 1.5, fondo_m: 0.4, tipo: "alto", rotulo: "" }, "Estantería cuarto útil de piso a cielo");
   A("mueble", 13.35, 1.05, R_W, { ancho_m: 1.5, fondo_m: 0.2, tipo: "alto", rotulo: "TABLEROS" }, "Tableros eléctricos");
@@ -248,7 +259,7 @@ export function buildBosqueNueva2(): BimModel {
   // ─── Textos y contornos ──────────────────────────────────────
   const T = (x: number, y: number, t: string, size: number, p: Props = {}) => b.note("ARQ", "text", [v(x, y)], t, { align: "center", ...p }, size);
   const vert = { rot: PI / 2 };
-  for (const [, x0, y0, x1, y1] of LUC) b.note("ARQ", "dashed", rect(x0, y0, x1, y1), undefined, { descripcion: "Lucernario en cubierta" });
+  for (const [, x0, y0, x1, y1] of LUC) b.note("ARQ", "dashed", [...rect(x0, y0, x1, y1), v(x0, y0)], undefined, { descripcion: "Lucernario en cubierta" });
   b.note("ARQ", "dashed", [v(-1.2, 0), v(16.2, 0), v(16.2, 13.2), v(-1.2, 13.2), v(-1.2, 0)], undefined, { descripcion: "Proyección de cubierta" });
   b.note("ARQ", "dashed", rect(15.0, 0, 21.3, 6.3), undefined, { descripcion: "Cubierta del parqueadero" });
   b.note("ARQ", "dashed", [v(-6.49, 0), v(23.0, 0), v(23.0, 19.0), v(-6.49, 19.0), v(-6.49, 0)], undefined, { descripcion: "Lindero del lote", weight: 0.5 });
@@ -318,6 +329,7 @@ export function buildBosqueNueva2(): BimModel {
   sheet(2, "A-02", "Planta de cubierta", roof, ["ARQ"], [notes(112, 430, NOTES.CUB!)], v(8.7, 6.6));
   sheet(3, "A-03", "Fachadas", level, [], [{ type: "fachadas", x: 34, y: 20, w: 610, h: 555 }, notes(112, 430, NOTES.FACH!)], v(1000, 1000), { escala: "1:50" });
   sheet(4, "A-04", "Cortes", level, [], [{ type: "cortes", x: 34, y: 20, w: 610, h: 555 }, notes(112, 430, NOTES.CORTES!)], v(1000, 1000), { escala: "1:50" });
+  redesBosque2(b, level, roof);
   return b.snapshot();
 }
 
@@ -330,28 +342,30 @@ const NOTES: Record<string, string[]> = {
     "Zona social en la esquina nororiental, abierta a la terraza y a la fachada principal, con la cocina en U y barra hacia el comedor.",
     "Suite principal: alcoba y baño con ventanal a la zona verde, vestier con clóset de 4.40 m de muro a muro, isla y lucernario L-2, y sanitario en cuarto aparte.",
     "Alcoba de servicio con baño propio y acceso desde ropas. Como el costado sur es cerrado, se iluminan y ventilan por los lucernarios L-1 y L-5, con apertura motorizada.",
-    "Oficina entre el hall y el vestier, con división en vidrio hacia el hall y lucernario L-6.",
+    "Oficina entre el hall y el vestier, con división en vidrio hacia el hall y lucernario L-6 con apertura motorizada para ventilar.",
     "Servicios: desde el parqueadero se entra a ropas y de ahí a la galería. El cuarto útil abre a ropas y el cuarto técnico tiene puerta propia al parqueadero, con 0.90 m libres frente a tableros.",
+    "Zona de ropas sin ventana: ventila con extractor y ducto a cubierta. El calentador a gas es de cámara estanca: toma el aire y saca los gases por un ducto concéntrico a cubierta.",
     "Puertas: principal 1.20 m; suite 1.00 m; alcobas y oficina 0.80 m; alcoba de servicio, baños, cuarto útil y cuarto técnico 0.70 m; baño de servicio 0.60 m. Todas abren contra un muro.",
-    "Anteproyecto arquitectónico. La estructura y las redes se diseñan después de aprobar esta planta.",
+    "Planta aprobada por el propietario el 27 de diciembre de 2026, con los ajustes de ventanas y del calentador a gas que pidió ese mismo día. Estructura en ES-01 y ES-02; redes en los planos E, D, H, S, G y FV.",
     "Verificar levantamiento topográfico, retiros y norma de la parcelación antes de implantar.",
   ],
   CUB: [
     "Cubierta a una sola agua, pendiente del 10 %: borde alto N+4.50 en la fachada 1 y borde bajo N+3.00 en la fachada 3.",
     "Toda el agua va a la canal occidental. Nada descarga sobre el lindero sur.",
     "Aleros de 1.20 m en oriente, norte y occidente; sin alero en el sur.",
-    "L-1 y L-5: lucernarios de la alcoba y el baño de servicio, vidrio laminado con control solar y apertura motorizada con sensor de lluvia.",
-    "L-2, L-3, L-4 y L-6: lucernarios fijos del vestier, la cocina, el hall de alcobas y la oficina, con vidrio laminado, control solar y filtro UV.",
-    "La ubicación de los paneles solares se define con el diseño eléctrico.",
+    "L-1, L-5 y L-6: lucernarios de la alcoba y el baño de servicio y de la oficina, vidrio laminado con control solar y apertura motorizada con sensor de lluvia.",
+    "L-2, L-3 y L-4: lucernarios fijos del vestier, la cocina y el hall de alcobas, con vidrio laminado, control solar y filtro UV.",
+    "Paneles solares en FV-01 y estructura de cubierta en ES-02.",
   ],
   FACH: [
     "Fachadas generadas desde el modelo. Alturas sobre el NPT ±0.00.",
-    "Fachada 1: portal de acceso y ventanal de la sala, ambos de piso a cubierta.",
+    "Fachada 1: ventanal continuo de 5.85 m, de piso a cubierta, con la puerta principal integrada y sin muros intermedios.",
+    "Ventana del baño social (V-3) de piso a cubierta: hoja batiente hasta N+2.80 y paño fijo arriba. La cubierta del parqueadero remata contra el travesaño con flanche y sello.",
     "Fachada 2: ventanal del comedor, muro de chimenea y salida de las alcobas 2 y 3 a la terraza.",
     "Fachada 3: alcoba principal, baño principal y alcoba 2 abiertos a la zona verde.",
     "Fachada 4: cerrada contra el vecino, sin vanos.",
     "El ducto de la chimenea se ubica en la A-02 y no aparece dibujado en las fachadas.",
-    "Materiales propuestos: piedra beige, madera oscura, vidrio con marco negro y cubierta negra. Se definen al aprobar la planta.",
+    "Materiales propuestos: piedra beige, madera oscura, vidrio con marco negro y cubierta negra. Ver A-06.",
   ],
   CORTES: [
     "Corte A-A por la alcoba de servicio, la cocina, la galería y el comedor.",

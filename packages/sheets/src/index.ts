@@ -361,7 +361,7 @@ export function drawTable(p: Pen, t: Table, x: number, top: number, w: number, m
   t.columns.forEach((c, i) => p.text(c, (xs[i]! + xs[i + 1]!) / 2, y - rh / 2, fs * 0.85, "center", true));
   y -= rh;
   for (const r of t.rows) {
-    if (top - y + rh > maxH - noteLines.length * rh * 0.75) {
+    if (top - y + rh > maxH - noteLines.length * rh * 0.75 + 1e-6) {
       p.text("… (continúa: amplíe el bloque)", x + 1, y - rh / 2, fs * 0.85, "left", false, "#c4372b");
       y -= rh;
       break;
@@ -394,6 +394,10 @@ function drawLegend(p: Pen, reader: ModelReader, sheet: Sheet, b: SheetBlock, cf
   const syms = symbols.filter((s) => SYMBOLS.has(s) && SYMBOLS.get(s)!.discipline !== "ARQ");
   syms.sort((a, c) => (SYMBOLS.get(a)?.discipline ?? "").localeCompare(SYMBOLS.get(c)?.discipline ?? "") || a.localeCompare(c));
   const items = syms.length + systems.length;
+  // `convenciones_nombres` del proyecto: JSON { símbolo: texto } para equipos con otra capacidad.
+  let names: Record<string, string> = {};
+  for (const e of reader.entities())
+    if (e.kind === "Project" && typeof e.properties?.["convenciones_nombres"] === "string") names = JSON.parse(e.properties["convenciones_nombres"]) as Record<string, string>;
   // `cf`: tamaño elegido por el usuario; si las convenciones no caben en el bloque, se reduce hasta que quepan.
   const cf = Math.max(0.6, Math.min(cf0, (b.h - 4 - 4 * cf0) / Math.max(items, 1) / 4.2));
   const rh = Math.max(4 * cf, Math.min(6.2 * cf, (b.h - 4 - 4 * cf) / Math.max(items, 1)));
@@ -409,7 +413,7 @@ function drawLegend(p: Pen, reader: ModelReader, sheet: Sheet, b: SheetBlock, cf
       ? drawSymbol(key, { position: at, rotation: 0, mm: p.k, style: `d:${def.discipline}`, props: legendProps(key, p.k) })
       : drawSymbol(key, { position: at, rotation: 0, mm: p.k, style: `d:${def.discipline}`, props: {} });
     p.out.push(...prims);
-    const lines = wrap(def.name, Math.floor((b.w - 14) / (1.12 * cf)));
+    const lines = wrap(names[key] ?? def.name, Math.floor((b.w - 14) / (1.12 * cf)));
     lines.slice(0, 2).forEach((l, i) => p.text(l, b.x + 13, y + (lines.length > 1 ? (1.1 - i * 2.4) * cf : 0), 1.75 * cf));
     y -= rh;
   }

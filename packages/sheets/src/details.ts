@@ -614,7 +614,12 @@ export function drawSections(p: Pen, reader: ModelReader, b: SheetBlock): void {
         const o = reader.getEntity(id);
         if (!o || o.kind !== "Opening" || along > len || along < o.offsetAlongAxis || along > o.offsetAlongAxis + o.width) continue;
         const f = reader.indices.fillingOfOpening ? [...reader.entities()].find((x) => x.kind === "Window" && reader.indices.fillingOfOpening(o.id) === x.id) : undefined;
-        cuts.push({ a: z0 + o.sillHeight, b: Math.min(wallTop, z0 + o.sillHeight + o.height), glass: !!f });
+        const top = Math.min(wallTop, z0 + o.sillHeight + o.height);
+        cuts.push({ a: z0 + o.sillHeight, b: top, glass: !!f });
+        // Sobreluz fija de la puerta (`sobreluz_hasta_m`): vidrio desde el dintel hasta esa altura.
+        const door = [...reader.entities()].find((x) => x.kind === "Door" && reader.indices.fillingOfOpening?.(o.id) === x.id);
+        const so = num(door?.properties ?? {}, "sobreluz_hasta_m", NaN);
+        if (z0 + so > top) cuts.push({ a: top, b: Math.min(wallTop, z0 + so), glass: true });
       }
       let from = z0;
       const solid = (za: number, zb: number) => {
@@ -744,6 +749,8 @@ export function drawDoorSchedule(p: Pen, reader: ModelReader, b: SheetBlock): vo
     const o = opening(d.id);
     items.push({ name: d.name ?? "", width: o?.width ?? d.leafWidth, height: o?.height ?? d.leafHeight, kind: doorKind(d.name ?? "", d.properties?.["principal"] === true || /principal/i.test(d.name ?? "") && /pivotante|portón|puerta principal/i.test(d.name ?? "")) });
   }
+  // `puertas_especificacion` del proyecto: JSON { tipo: [descripción, color] } cuando el acabado no es el estándar.
+  const own = JSON.parse(str(projectProps(reader), "puertas_especificacion", "{}")) as Record<string, [string, string]>;
   const groups = groupBy(items, (d) => `${d.kind}|${d.width.toFixed(2)}|${d.height.toFixed(2)}`);
   const types = [...groups.values()].sort((a, c) => c[0]!.width - a[0]!.width);
 
@@ -762,7 +769,7 @@ export function drawDoorSchedule(p: Pen, reader: ModelReader, b: SheetBlock): vo
     const w = d.width * mm,
       h = d.height * mm;
     const x = cx - w / 2;
-    const color = d.kind === "principal" ? "#a8744c" : d.kind === "roble" ? "#c39a6b" : d.kind === "aluminio" || d.kind === "principal-vidrio" ? GLASS : d.kind === "metalica" ? "#9aa1a8" : "#f3f1ec";
+    const color = own[d.kind]?.[1] ?? (d.kind === "principal" ? "#a8744c" : d.kind === "roble" ? "#c39a6b" : d.kind === "aluminio" || d.kind === "principal-vidrio" ? GLASS : d.kind === "metalica" ? "#9aa1a8" : "#f3f1ec");
     p.rect(x - 0.06 * mm, by, w + 0.12 * mm, h + 0.06 * mm, { weight: 0.4 });
     p.rect(x, by, w, h, { fill: "solid", color, weight: 0.25 });
     if (d.kind === "corrediza") p.line([[x + w * 0.5, by + h * 0.5], [x + w * 0.85, by + h * 0.5]], { weight: 0.25 }).line([[x + w * 0.78, by + h * 0.55], [x + w * 0.85, by + h * 0.5], [x + w * 0.78, by + h * 0.45]], { weight: 0.25 });
@@ -781,7 +788,7 @@ export function drawDoorSchedule(p: Pen, reader: ModelReader, b: SheetBlock): vo
     title: "CUADRO DE PUERTAS",
     columns: ["TIPO", "CANT.", "VANO (A × H)", "DESCRIPCIÓN", "UBICACIÓN"],
     widths: [0.6, 0.6, 1.2, 4.2, 4.4],
-    rows: types.map((g, i) => ({ cells: [`P${i + 1}`, String(g.length), `${fmt(g[0]!.width)} × ${fmt(g[0]!.height)}`, DOOR_SPEC[g[0]!.kind] ?? "", g.map((d) => d.name.split(" ")[0]).join(", ")] })),
+    rows: types.map((g, i) => ({ cells: [`P${i + 1}`, String(g.length), `${fmt(g[0]!.width)} × ${fmt(g[0]!.height)}`, own[g[0]!.kind]?.[0] ?? DOOR_SPEC[g[0]!.kind] ?? "", g.map((d) => d.name.split(" ")[0]).join(", ")] })),
   };
   drawTable(p, t, b.x, b.y + 10 + tableH, b.w, tableH);
 }
@@ -807,7 +814,11 @@ export function drawWindowSchedule(p: Pen, reader: ModelReader, b: SheetBlock): 
     items.push({ name: w.name ?? "", width: o?.width ?? w.frameWidth, height: o?.height ?? w.frameHeight, sill: o?.sillHeight ?? 0, op: w.operation, mods: typeof w.properties?.["modulos"] === "number" ? (w.properties["modulos"] as number) : undefined, trav: typeof w.properties?.["travesano_m"] === "number" ? (w.properties["travesano_m"] as number) : undefined });
   }
   const groups = groupBy(items, (w) => `${w.op}|${w.width.toFixed(2)}|${w.height.toFixed(2)}|${w.sill.toFixed(2)}`);
-  const types = [...groups.values()].sort((a, c) => c[0]!.width * c[0]!.height - a[0]!.width * a[0]!.height);
+  // `ventanas_por_codigo`: el cuadro usa el código del modelo (V-8) en vez de numerar por tamaño.
+  const codeNum = (g: Win[]) => Number(/^V-(\d+)/.exec(g[0]!.name)?.[1] ?? 999);
+  const byCode = projectProps(reader)["ventanas_por_codigo"] === true;
+  const types = [...groups.values()].sort((a, c) => (byCode ? codeNum(a) - codeNum(c) : c[0]!.width * c[0]!.height - a[0]!.width * a[0]!.height));
+  const tag = (g: Win[], i: number) => (byCode ? g.map((w) => w.name.split(" ")[0]).join(", ") : `V${i + 1}`);
 
   const tableH = Math.min(b.h * 0.45, 10 + types.length * 3.6);
   const gridTop = b.y + b.h - 8;
@@ -841,7 +852,7 @@ export function drawWindowSchedule(p: Pen, reader: ModelReader, b: SheetBlock): 
     p.text(fmt(w0.width), cx, fy - 2.2, 1.5, "center");
     p.text(fmt(w0.height), x - 1, y + h / 2, 1.5, "right");
     if (w0.sill > 0) p.text(`ant. ${fmt(w0.sill)}`, x + w + 1, fy + (w0.sill * mm) / 2, 1.4, "left", false, "#5b6068");
-    p.text(`V${i + 1}`, cx, y + h + 3, 2.3, "center", true, BRAND);
+    p.text(tag(g, i), cx, y + h + 3, 2.3, "center", true, BRAND);
     p.text(`${g.length} UND`, cx, fy - 4.4, 1.5, "center");
   });
   const opName: Record<string, string> = { fixed: "Fija", sliding: "Corrediza", casement: "Batiente", tilt_turn: "Oscilobatiente" };
@@ -849,7 +860,7 @@ export function drawWindowSchedule(p: Pen, reader: ModelReader, b: SheetBlock): 
     title: "CUADRO DE VENTANAS",
     columns: ["TIPO", "CANT.", "VANO (A × H)", "ANTEPECHO", "OPERACIÓN", "UBICACIÓN"],
     widths: [0.6, 0.6, 1.2, 0.9, 1.1, 6.6],
-    rows: types.map((g, i) => ({ cells: [`V${i + 1}`, String(g.length), `${fmt(g[0]!.width)} × ${fmt(g[0]!.height)}`, fmt(g[0]!.sill), opName[g[0]!.op] ?? g[0]!.op, g.map((w) => w.name.replace(/^V-\d+\s*/, "")).filter((v, k, a) => a.indexOf(v) === k).join(" · ")] })),
+    rows: types.map((g, i) => ({ cells: [tag(g, i), String(g.length), `${fmt(g[0]!.width)} × ${fmt(g[0]!.height)}`, fmt(g[0]!.sill), opName[g[0]!.op] ?? g[0]!.op, g.map((w) => w.name.replace(/^V-\d+\s*/, "")).filter((v, k, a) => a.indexOf(v) === k).join(" · ")] })),
   };
   drawTable(p, t, b.x, b.y + 10 + tableH, b.w, tableH);
 }
@@ -863,15 +874,18 @@ export function drawFurniture(p: Pen, reader: ModelReader, b: SheetBlock): void 
     d: number;
     tipo: string;
     sym: string;
+    alto?: number;
   }
+  const chapa = str(projectProps(reader), "chapa_madera", "roble");
   const items: Item[] = [];
   for (const e of reader.entities()) {
     if (e.kind !== "Device") continue;
     const dv = e as Device;
     const pr = dv.properties ?? {};
     if (dv.symbol !== "mueble" && !(dv.symbol === "lavamanos" && pr["carpinteria"])) continue;
+    if (pr["sin_carpinteria"] === true) continue; // equipos u obra en piedra que se dibujan como mueble
     const name = str(pr, "carpinteria", str(pr, "rotulo", "") || (pr["tipo"] === "closet" ? "Clóset" : "Mueble"));
-    items.push({ name, w: num(pr, "ancho_m", 1.2), d: num(pr, "fondo_m", 0.6), tipo: dv.symbol === "lavamanos" ? "lavamanos" : str(pr, "tipo", ""), sym: dv.symbol });
+    items.push({ name, w: num(pr, "ancho_m", 1.2), d: num(pr, "fondo_m", 0.6), tipo: dv.symbol === "lavamanos" ? "lavamanos" : str(pr, "tipo", ""), sym: dv.symbol, ...(typeof pr["alto_m"] === "number" ? { alto: pr["alto_m"] as number } : {}) });
   }
   const groups = groupBy(items, (m) => `${m.name}|${m.w.toFixed(2)}|${m.d.toFixed(2)}|${m.tipo}`);
   const types = [...groups.values()].sort((a, c) => (c[0]!.tipo === "closet" ? 1 : 0) - (a[0]!.tipo === "closet" ? 1 : 0) || c[0]!.w - a[0]!.w);
@@ -879,7 +893,7 @@ export function drawFurniture(p: Pen, reader: ModelReader, b: SheetBlock): void 
   const tableH = Math.min(b.h * 0.45, 10 + types.length * 3.6);
   const gridTop = b.y + b.h - 8;
   const gridBottom = b.y + tableH + 18;
-  const heightOf = (m: Item) => (m.tipo === "closet" || m.tipo === "alto" ? 2.4 : /escritorio/i.test(m.name) ? 0.75 : /tv/i.test(m.name) ? 0.55 : /isla|cocina|lavadero|bbq|buffet/i.test(m.name) ? 0.9 : m.tipo === "lavamanos" ? 0.85 : 0.45);
+  const heightOf = (m: Item) => m.alto ?? (m.tipo === "closet" || m.tipo === "alto" ? 2.4 : /escritorio/i.test(m.name) ? 0.75 : /tv/i.test(m.name) ? 0.55 : /isla|cocina|lavadero|bbq|buffet/i.test(m.name) ? 0.9 : m.tipo === "lavamanos" ? 0.85 : 0.45);
   const maxW = Math.max(...types.map((g) => g[0]!.w), 1);
   const { cols, cw, ch, mm } = bestGrid(types.length, b.w, gridTop - gridBottom, (cw, ch) => Math.min(50, (cw - 12) / maxW, (ch - 16) / 2.5));
   p.text(b.title ?? `CLÓSETS Y MUEBLES EN MADERA · ALZADOS FRONTALES · ESCALA 1:${Math.round(1000 / mm)}`, b.x, b.y + b.h - 3, 2.6, "left", true, BRAND);
@@ -931,14 +945,14 @@ export function drawFurniture(p: Pen, reader: ModelReader, b: SheetBlock): void 
   });
   const spec = (m: Item) =>
     m.tipo === "closet"
-      ? "Clóset en MDF RH 18 mm, frentes en chapa de roble, maletero, barra de colgar, entrepaños, cajones con corredera de cierre lento"
+      ? `Clóset en MDF RH 18 mm, frentes en chapa de ${chapa}, maletero, barra de colgar, entrepaños, cajones con corredera de cierre lento`
       : m.tipo === "alto"
-        ? "Mueble alto en MDF RH 18 mm con entrepaños graduables y puertas en chapa de roble"
+        ? `Mueble alto en MDF RH 18 mm con entrepaños graduables y puertas en chapa de ${chapa}`
         : /cocina|isla/i.test(m.name)
           ? "Módulos en MDF RH 18 mm laca poliuretano, encimera en cuarzo 20 mm, herrajes de cierre lento"
           : m.tipo === "lavamanos"
-            ? "Mueble flotante en MDF RH con chapa de roble y encimera en cuarzo o mármol"
-            : "Mueble en MDF 18 mm con chapa de roble natural y laca mate";
+            ? `Mueble flotante en MDF RH con chapa de ${chapa} y encimera en cuarzo o mármol`
+            : (chapa === "roble" ? "Mueble en MDF 18 mm con chapa de roble natural y laca mate" : `Mueble en MDF RH 18 mm con chapa de ${chapa} y laca mate`);
   const t: Table = {
     title: "CUADRO DE MUEBLES EN MADERA",
     columns: ["TIPO", "CANT.", "MUEBLE", "ANCHO × FONDO × ALTO", "ESPECIFICACIÓN"],

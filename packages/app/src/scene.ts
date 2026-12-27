@@ -15,7 +15,11 @@ const ORDER: Record<ElementPlanGeometry["kind"], number> = { Space: 0, Wall: 1, 
 /** En el fondo de un plano de redes solo se ven la arquitectura básica, el mobiliario y la estructura. */
 function backgroundOk(reader: ModelReader, g: ElementPlanGeometry): boolean {
   if (g.kind === "Wall" || g.kind === "Door" || g.kind === "Window" || g.kind === "Space") return true;
-  if (g.discipline === "EST") return true;
+  if (g.discipline === "EST") {
+    // La cimentación y las vigas de amarre pueden quedar solo en su plano para no recargar los de redes.
+    const a = g.kind === "Annotation" ? getOfKind(reader, g.elementId, "Annotation") : undefined;
+    return a?.properties?.["solo_estructura"] !== true;
+  }
   if (g.kind === "Device" && g.discipline === "ARQ") return true;
   if (g.kind === "Annotation" && g.discipline === "ARQ") {
     const a = getOfKind(reader, g.elementId, "Annotation");

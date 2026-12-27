@@ -244,13 +244,18 @@ export function serviceDemand(reader: ModelReader): DemandResult {
   const small = results.filter((r) => tipo(r) === "pequenos-artefactos" || tipo(r) === "lavanderia").length * 1500;
   const sub = general + small;
   const generalDemand = Math.min(sub, 3000) + Math.max(sub - 3000, 0) * 0.35;
-  const fixed = results.filter((r) => tipo(r) === "fijo");
+  // Cargas con relé de prioridad (`gestion: true`): entran al 100 % del límite simultáneo que fija la gestión de carga.
+  const limitVA = projectNumber(reader, "carga_gestionada_limite_VA", 0);
+  const managed = limitVA > 0 ? results.filter((r) => r.circuit.properties?.["gestion"] === true) : [];
+  const managedTotal = managed.reduce((t, r) => t + r.loadVA, 0);
+  const managedVA = Math.min(managedTotal, limitVA);
+  const fixed = results.filter((r) => tipo(r) === "fijo" && !managed.includes(r));
   const fixedVA = fixed.reduce((t, r) => t + r.loadVA, 0);
   const fixedDemand = fixed.length >= 4 ? fixedVA * 0.75 : fixedVA;
   const ev = results.filter((r) => tipo(r) === "ev");
   const evLimitA = projectNumber(reader, "ev_limite_A", 0);
   const evVA = evLimitA > 0 && ev.length > 0 ? evLimitA * 240 : ev.reduce((t, r) => t + r.loadVA, 0);
-  const demandVA = generalDemand + fixedDemand + evVA;
+  const demandVA = generalDemand + fixedDemand + managedVA + evVA;
   const currentA = demandVA / 240;
   const mainBreakerA = STANDARD_BREAKERS.find((b) => b >= currentA * 1.1) ?? 200;
   const awg = Object.entries(AMPACITY_75C).find(([, amp]) => amp >= mainBreakerA)?.[0] ?? "2/0";
@@ -260,6 +265,7 @@ export function serviceDemand(reader: ModelReader): DemandResult {
       { label: `Pequeños artefactos y lavandería (${small / 1500} × 1500 VA)`, va: small },
       { label: "Demanda: 3000 VA al 100 % + resto al 35 %", va: generalDemand },
       { label: `Artefactos fijos (${fixed.length}) ${fixed.length >= 4 ? "al 75 %" : "al 100 %"}`, va: fixedDemand },
+      ...(managed.length ? [{ label: `Calentadores y jacuzzi con relé de prioridad (${managed.length}, ${f(managedTotal / 1000, 1)} kW): límite simultáneo ${f(limitVA / 1000, 1)} kW`, va: managedVA }] : []),
       { label: evLimitA > 0 ? `Cargadores EV con gestión de carga: límite ${evLimitA} A × 240 V` : "Cargadores EV al 100 %", va: evVA },
     ],
     demandVA,
