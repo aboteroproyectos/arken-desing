@@ -48,7 +48,7 @@ export function buildBosqueNueva2(): BimModel {
     chapa_madera: "madera oscura",
     ventanas_por_codigo: true,
     puertas_especificacion: JSON.stringify({
-      principal: ["Pivotante en madera oscura y acero negro, cerradura inteligente y sobreluz fija", "#6b4429"],
+      "principal-vidrio": ["Pivotante en vidrio laminado templado 8+8 mm y aluminio negro, cerradura inteligente y sobreluz fija", "#cfe2f1"],
       lacada: ["Entamborada con chapa natural de madera oscura, laca mate, bisagras ocultas y manija negra", "#8a5f40"],
       metalica: ["Lámina cold rolled cal. 18 con rejilla de ventilación, pintura electrostática negra", "#6d7278"],
     }),
@@ -63,7 +63,7 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "5" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "6" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -119,7 +119,7 @@ export function buildBosqueNueva2(): BimModel {
 
   // ─── Puertas: todas abren contra un muro ─────────────────────
   const mad = "madera, ";
-  b.door(F1, v(X1, 7.35), 1.2, v(14, 7.35), v(X1, 7.95), "P-1 Puerta principal pivotante en madera y acero negro, 1.20 × 2.80, con sobreluz hasta la cubierta", { cerradura: "inteligente", principal: true, alto_m: 2.8, sobreluz_hasta_m: 4.2, dintel: "perfil" });
+  b.door(F1, v(X1, 7.35), 1.2, v(14, 7.35), v(X1, 7.95), "P-1 Puerta principal pivotante en vidrio templado laminado con marco de aluminio negro, 1.20 × 2.80, con sobreluz fija hasta la cubierta", { cerradura: "inteligente", principal: true, alto_m: 2.8, sobreluz_hasta_m: 4.2, dintel: "perfil" });
   b.door(Whall, v(4.15, 6.825), 1.0, v(4.15, 6), v(4.65, 6.825), `P-2 Puerta alcoba principal, ${mad}1.00`);
   b.door(Whall, v(5.32, 6.825), 0.8, v(5.32, 6), v(4.92, 6.825), `P-14 Puerta oficina, ${mad}0.80`);
   b.door(Wa2, v(3.075, 8.65), 0.8, v(2.4, 8.65), v(3.075, 8.25), `P-3 Puerta alcoba 2, ${mad}0.80`);
@@ -359,7 +359,7 @@ const NOTES: Record<string, string[]> = {
   ],
   FACH: [
     "Fachadas generadas desde el modelo. Alturas sobre el NPT ±0.00.",
-    "Fachada 1: ventanal continuo de 5.85 m, de piso a cubierta, con la puerta principal integrada y sin muros intermedios.",
+    "Fachada 1: ventanal continuo de 5.85 m, de piso a cubierta, con la puerta principal en vidrio integrada y sin muros intermedios.",
     "Ventana del baño social (V-3) de piso a cubierta: hoja batiente hasta N+2.80 y paño fijo arriba. La cubierta del parqueadero remata contra el travesaño con flanche y sello.",
     "Fachada 2: ventanal del comedor, muro de chimenea y salida de las alcobas 2 y 3 a la terraza.",
     "Fachada 3: alcoba principal, baño principal y alcoba 2 abiertos a la zona verde.",

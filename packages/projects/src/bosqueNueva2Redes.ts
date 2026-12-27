@@ -50,7 +50,7 @@ export const MATERIALES_BOSQUE2: [string, string, string][] = [
   ["Cubierta", "Panel sándwich termoacústico e = 75 mm, lámina negra mate, pendiente 10 %", "Flanches y goteros cal. 22; sin alero al sur"],
   ["Lucernarios", "Vidrio laminado 6+6 mm con control solar y filtro UV, marco de aluminio negro", "L-1, L-5 y L-6 con apertura motorizada y sensor de lluvia"],
   ["Ventanería", "Aluminio arquitectónico negro mate, vidrio laminado 6+6 mm con control solar", "En la fachada 1, laminado templado 8+8 mm"],
-  ["Puerta principal", "Pivotante 1.20 × 2.80 m en madera oscura y acero negro, con sobreluz", "Cerradura inteligente"],
+  ["Puerta principal", "Pivotante 1.20 × 2.80 m en vidrio laminado templado 8+8 mm y aluminio negro, con sobreluz", "Cerradura inteligente"],
   ["Puertas interiores", "Chapa natural de madera oscura", "Laca mate, bisagras ocultas, manija negra"],
   ["Puerta cuarto técnico", "Lámina cold rolled cal. 18 con rejilla", "Pintura electrostática negra"],
   ["Pisos sociales, alcobas, vestier y oficina", "Tablón ancho de madera de ingeniería, 20 cm", "Aceitado mate"],
@@ -637,7 +637,7 @@ function planos(b: ProjectBuilder, level: Id, roof: Id): void {
 
 const N = {
   CARP: [
-    "P-1: puerta pivotante de 1.20 × 2.80 m en madera oscura y acero negro, cerradura inteligente y sobreluz fija hasta N+4.20.",
+    "P-1: puerta pivotante de 1.20 × 2.80 m en vidrio laminado templado 8+8 mm y aluminio negro, del mismo ventanal, cerradura inteligente y sobreluz fija hasta N+4.20.",
     "V-1, P-1 y V-2 forman un solo ventanal de 5.85 m en la fachada 1: vidrio laminado templado 8+8 mm, perfiles negros compartidos y travesaño a N+2.80. El perfil vertical que recibe la puerta se refuerza con tubo de acero.",
     "V-3 (baño social): batiente hasta N+2.80 y fijo arriba, vidrio laminado templado esmerilado 6+6 mm.",
     "V-8 (baño principal): paño fijo en vidrio laminado templado 8+8 mm con película inteligente que se opaca con un botón. La fuente va sobre el módulo de accesorios del vestier.",
