@@ -51,7 +51,7 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", tramite: "Anteproyecto arquitectónico para aprobación", revision: "2" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", tramite: "Anteproyecto arquitectónico para aprobación", revision: "3" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -176,14 +176,14 @@ export function buildBosqueNueva2(): BimModel {
   A("sofa", 14.2, 11.05, R_N, { ancho_m: 0.55, fondo_m: 0.55, mesa_centro: 0 }, "Puf");
   // Comedor y cocina
   A("mesa", 9.85, 10.05, R_E, { ancho_m: 2.4, fondo_m: 1.0, sillas_lado: 4 }, "Mesa de comedor, 8 puestos");
-  // Cocina en U: torre y nevecón contra la oficina, cocción en el muro oriental y barra hacia el comedor
+  // Cocina en U: torre y nevecón contra la oficina, lavaplatos en el muro oriental y barra con estufa hacia el comedor
   A("electrodomestico", 9.57, 3.55, 0, { ancho_m: 0.92, fondo_m: 0.7, rotulo: "NEV" }, "Nevecón");
   A("mueble", 10.37, 3.55, 0, { ancho_m: 0.66, fondo_m: 0.62, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
   A("mueble", 11.015, 3.55, 0, { ancho_m: 0.63, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina, tramo contra la oficina");
-  A("mueble", 11.95, 4.775, R_E, { ancho_m: 2.45, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina, tramo de cocción con campana");
-  A("estufa", 11.93, 5.0, R_E);
-  A("mueble", 10.525, 6.9, R_N, { ancho_m: 2.85, fondo_m: 0.9, rotulo: "" }, "Barra de cocina con lavaplatos y puestos hacia el comedor");
-  A("lavaplatos", 10.3, 6.58, R_N, { ancho_m: 0.9 });
+  A("mueble", 11.95, 4.775, R_E, { ancho_m: 2.45, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina, tramo de lavaplatos");
+  A("lavaplatos", 11.95, 5.0, R_E, { ancho_m: 0.9 });
+  A("mueble", 10.525, 6.9, R_N, { ancho_m: 2.85, fondo_m: 0.9, rotulo: "" }, "Barra de cocina con estufa, campana de techo y puestos hacia el comedor");
+  A("estufa", 10.3, 6.58, R_N);
   for (const x of [9.55, 10.25, 10.95, 11.65]) A("sofa", x, 7.38, R_N, { ancho_m: 0.42, fondo_m: 0.42, mesa_centro: 0 }, "Butaca de barra");
   // Suite
   A("cama", 2.2, 3.1, 0, { ancho_m: 2.0, largo_m: 2.1 });
