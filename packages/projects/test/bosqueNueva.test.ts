@@ -3,7 +3,7 @@ import { BimStore, validate, type Space, type Wall } from "@arken/core";
 import { allSheets, buildSheet } from "@arken/sheets";
 import { buildBosqueNueva, buildBosqueNueva2 } from "../src";
 
-describe.each([["opción 1", buildBosqueNueva], ["opción 2", buildBosqueNueva2]] as const)("Casa nueva, %s", (_, build) => {
+describe.each([["opción 1", buildBosqueNueva, 12, ["Oficina"]], ["opción 2", buildBosqueNueva2, 14, ["Oficina", "Alcoba servicio", "Baño servicio"]]] as const)("Casa nueva, %s", (_, build, puertas, propios) => {
   const store = new BimStore(build());
   const all = [...store.entities()];
   const area = (s: Space) => Math.abs(s.boundary.reduce((t, p, i) => { const q = s.boundary[(i + 1) % s.boundary.length]!; return t + p.x * q.y - q.x * p.y; }, 0)) / 2;
@@ -22,14 +22,14 @@ describe.each([["opción 1", buildBosqueNueva], ["opción 2", buildBosqueNueva2]
   });
   it("tiene los espacios pedidos, sin traslapes, y caben en los 180 m²", () => {
     const names = spaces.map((s) => s.name);
-    for (const n of ["Alcoba principal", "Vestier principal", "Baño principal", "WC suite", "Alcoba 2", "Alcoba 3", "Baño alcobas", "Baño social", "Oficina", "Cto. útil", "Cto. técnico", "Ropas"]) expect(names).toContain(n);
+    for (const n of ["Alcoba principal", "Vestier principal", "Baño principal", "WC suite", "Alcoba 2", "Alcoba 3", "Baño alcobas", "Baño social", ...propios, "Cto. útil", "Cto. técnico", "Ropas"]) expect(names).toContain(n);
     const inside = spaces.filter((s) => s.properties?.["exterior"] !== true);
     const total = inside.reduce((t, s) => t + area(s), 0);
     expect(total).toBeGreaterThan(150);
     expect(total).toBeLessThan(170);
     const has = (s: Space, x: number, y: number) => { let c = false; const b = s.boundary; for (let i = 0, j = b.length - 1; i < b.length; j = i++) { const p = b[i]!, q = b[j]!; if (p.y > y !== q.y > y && x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x) c = !c; } return c; };
     for (let x = 0.03; x < 15; x += 0.1) for (let y = 0.03; y < 12; y += 0.1) expect(inside.filter((s) => has(s, x, y)).length).toBeLessThan(2);
-    expect(hinge).toBe(12);
+    expect(hinge).toBe(puertas);
   });
   it("genera los 4 planos arquitectónicos", () => {
     const sheets = allSheets(store);
