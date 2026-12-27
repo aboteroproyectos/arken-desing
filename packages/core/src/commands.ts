@@ -178,6 +178,7 @@ export interface InsertDoorParams {
   height?: Meters; // alto del hueco
   swingSide?: SwingSide;
   swingDirection?: SwingDirection;
+  operation?: "single_swing" | "double_swing" | "sliding";
 }
 
 export function insertDoor(p: InsertDoorParams): Command & { readonly doorId: Id; readonly openingId: Id } {
@@ -199,7 +200,7 @@ export function insertDoor(p: InsertDoorParams): Command & { readonly doorId: Id
           kind: "Door",
           leafWidth: Math.max(width - 0.08, 0.1),
           leafHeight: Math.max(height - 0.07, 0.1),
-          operation: "single_swing",
+          operation: p.operation ?? "single_swing",
           swingSide: p.swingSide ?? "left",
           swingDirection: p.swingDirection ?? "inward",
         },

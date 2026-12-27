@@ -6,6 +6,7 @@ import {
   createEntity,
   createLevelElement,
   createWall,
+  deleteElements,
   emptyModel,
   getOfKind,
   insertDoor,
@@ -80,7 +81,7 @@ export class ProjectBuilder {
     const dS = Math.hypot(hingeNear.x - jambStart.x, hingeNear.y - jambStart.y);
     const dE = Math.hypot(hingeNear.x - jambEnd.x, hingeNear.y - jambEnd.y);
     const cmd = this.run(
-      insertDoor({ wallId, offsetAlongAxis: offset, width, height: 2.4, swingSide: dS <= dE ? "left" : "right", swingDirection: side < 0 ? "inward" : "outward" }),
+      insertDoor({ wallId, offsetAlongAxis: offset, width, height: typeof props?.["alto_m"] === "number" ? (props["alto_m"] as number) : 2.4, swingSide: dS <= dE ? "left" : "right", swingDirection: side < 0 ? "inward" : "outward", ...(props?.corrediza ? { operation: "sliding" as const } : {}) }),
     );
     if (name || props) {
       const d = getOfKind(this.store, cmd.doorId, "Door")!;
@@ -95,6 +96,17 @@ export class ProjectBuilder {
     const w = getOfKind(this.store, cmd.windowId, "Window")!;
     this.put({ ...w, operation: (props?.["operacion"] as "fixed" | "sliding" | "casement") ?? "sliding", ...(name ? { name } : {}), properties: { ...(props ?? {}) } });
     return cmd.windowId;
+  }
+
+  /**
+   * Vano sin relleno: hueco libre en el muro desde `sill` hasta `sill + height` (el muro sigue arriba y abajo).
+   * Sirve, por ejemplo, para un muro a ras que solo cierra la parte alta sobre un nicho de electrodomésticos.
+   */
+  vano(wallId: Id, center: Vec2, width: number, sill: number, height: number): Id {
+    const { offset } = this.along(wallId, center, width);
+    const cmd = this.run(insertWindow({ wallId, offsetAlongAxis: offset, width, height, sillHeight: sill }));
+    this.run(deleteElements([cmd.windowId]));
+    return cmd.openingId;
   }
 
   space(number: string, name: string, boundary: Vec2[], props: Props = {}): Id {
