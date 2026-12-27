@@ -21,8 +21,9 @@ const R_N = PI; // contra muro norte
 
 /** Nombre y altura de cada mueble en el cuadro de carpintería; los equipos y lo que va en piedra no entran. */
 function carpinteria(p: Props, name: string): Props {
-  if (/^(Muro de chimenea|Calentador|Tableros|Rack|Barra BBQ|Panel de listones)/.test(name)) return { sin_carpinteria: true };
+  if (/^(Muro de chimenea|Calentador|Tableros|Rack|Barra BBQ)/.test(name)) return { sin_carpinteria: true };
   if (/^Mesón de cocina|^Barra de cocina/.test(name)) return { carpinteria: name.replace(/^Mesón de cocina, tramo de lavaplatos/, "Mesón del lavaplatos").replace(/^Mesón de cocina, tramo.*/, "Mesón junto a la torre de hornos").replace(/^Barra.*/, "Barra con estufa"), alto_m: 0.9 };
+  if (/^Panel de listones/.test(name)) return { carpinteria: "Panel de listones detrás del sofá", alto_m: 2.8 };
   if (/^Mueble de maquillaje/.test(name)) return { carpinteria: "Mueble de maquillaje", alto_m: 0.8 };
   return { carpinteria: name.split(/,| de 4\.40| donde/)[0]!, ...(p["rotulo"] === "ISLA" ? { alto_m: 0.9 } : {}) };
 }
@@ -68,7 +69,7 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "8" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", revision: "9" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -190,7 +191,7 @@ export function buildBosqueNueva2(): BimModel {
   const closet = (x: number, y: number, rot: number, w: number, name: string) => A("mueble", x, y, rot, { ancho_m: w, fondo_m: 0.6, tipo: "closet" }, name);
   // Sala
   A("mueble", 13.2, 11.85, R_N, { ancho_m: 2.6, fondo_m: 0.45, rotulo: "TV · CHIMENEA" }, "Muro de chimenea y TV en piedra");
-  A("mueble", 14.22, 7.98, 0, { ancho_m: 1.25, fondo_m: 0.12, tipo: "alto", rotulo: "" }, "Panel de listones de madera: recibe la puerta principal y protege la sala");
+  A("mueble", 14.22, 7.98, 0, { ancho_m: 1.25, fondo_m: 0.12, tipo: "alto", rotulo: "" }, "Panel de listones de madera, 2.80 de alto: recibe la puerta principal y protege la sala");
   A("sofa", 13.2, 8.18, 0, { ancho_m: 2.6, fondo_m: 0.95, mesa_centro: 0 }, "Sofá principal");
   A("mesa", 13.2, 10.15, 0, { ancho_m: 1.2, fondo_m: 0.6, tipo: "centro" }, "Mesa de centro");
   A("sofa", 12.2, 11.05, R_N, { ancho_m: 0.55, fondo_m: 0.55, mesa_centro: 0 }, "Puf");

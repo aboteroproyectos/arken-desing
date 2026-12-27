@@ -931,7 +931,7 @@ export function drawFurniture(p: Pen, reader: ModelReader, b: SheetBlock): void 
   const gridBottom = b.y + tableH + 18;
   const heightOf = (m: Item) => m.alto ?? (m.tipo === "closet" || m.tipo === "alto" ? 2.4 : /escritorio/i.test(m.name) ? 0.75 : /tv/i.test(m.name) ? 0.55 : /isla|cocina|lavadero|bbq|buffet/i.test(m.name) ? 0.9 : m.tipo === "lavamanos" ? 0.85 : 0.45);
   const maxW = Math.max(...types.map((g) => g[0]!.w), 1);
-  const { cols, cw, ch, mm } = bestGrid(types.length, b.w, gridTop - gridBottom, (cw, ch) => Math.min(50, (cw - 12) / maxW, (ch - 16) / 2.5));
+  const { cols, cw, ch, mm } = bestGrid(types.length, b.w, gridTop - gridBottom, (cw, ch) => Math.min(50, (cw - 12) / maxW, (ch - 16) / Math.max(2.5, ...items.map((m) => (m.alto ?? 0) + 0.1))));
   p.text(b.title ?? `CLÓSETS Y MUEBLES EN MADERA · ALZADOS FRONTALES · ESCALA 1:${Math.round(1000 / mm)}`, b.x, b.y + b.h - 3, 2.6, "left", true, BRAND);
   const wood = "#d8bf9c";
   types.forEach((g, i) => {
@@ -959,6 +959,8 @@ export function drawFurniture(p: Pen, reader: ModelReader, b: SheetBlock): void 
       // Interior (líneas ocultas): barra de colgar y entrepaños
       p.line([[x + 0.05 * mm, y + 1.8 * mm], [x + w * 0.5, y + 1.8 * mm]], { weight: 0.12, dash: [1, 0.6] });
       for (const z of [0.5, 0.9, 1.3, 1.7]) p.line([[x + w * 0.55, y + z * mm], [x + w - 0.05 * mm, y + z * mm]], { weight: 0.12, dash: [1, 0.6] });
+    } else if (/panel de listones/i.test(m.name)) {
+      for (let u = 0.05; u < m.w - 0.01; u += 0.05) p.line([[x + u * mm, y], [x + u * mm, y + h]], { weight: 0.12 });
     } else if (m.tipo === "alto") {
       for (const z of [0.4, 0.8, 1.2, 1.6, 2.0]) p.line([[x, y + z * mm], [x + w, y + z * mm]], { weight: 0.15 });
       const n = Math.max(1, Math.round(m.w / 0.6));
@@ -982,6 +984,8 @@ export function drawFurniture(p: Pen, reader: ModelReader, b: SheetBlock): void 
   const spec = (m: Item) =>
     m.tipo === "closet"
       ? `Clóset en MDF RH 18 mm, frentes en chapa de ${chapa}, maletero, barra de colgar, entrepaños, cajones con corredera de cierre lento`
+      : /panel de listones/i.test(m.name)
+        ? `Listones verticales macizos en ${chapa} sobre bastidor de acero negro, anclado al piso; abierto hasta el cielo`
       : m.tipo === "alto"
         ? `Mueble alto en MDF RH 18 mm con entrepaños graduables y puertas en chapa de ${chapa}`
         : /cocina|isla/i.test(m.name)
