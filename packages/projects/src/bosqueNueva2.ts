@@ -3,7 +3,7 @@
 //
 // Partido: dos muros largos (x = 4.775 y x = 7.975) ordenan toda la casa. La suite ocupa el costado suroccidental,
 // con el baño principal abierto a la zona verde y un vestier lineal de 6.60 m. Las alcobas auxiliares miran al norte
-// y la zona social queda al nororiente, con la cocina en línea contra el muro de la oficina. Oficina y jardín de
+// y la zona social queda al nororiente, con la cocina en U y barra hacia el comedor. Oficina y jardín de
 // luz van al fondo. La fachada 4 (lindero sur) no lleva ningún vano.
 //
 // Mismas convenciones: origen en la esquina suroccidental, x al oriente, y al norte, muros de 0.15 m.
@@ -21,7 +21,7 @@ const R_N = PI; // contra muro norte
 const LUC: [string, number, number, number, number][] = [
   ["L-1", 10.4, 0.3, 11.95, 3.4],
   ["L-2", 5.9, 1.2, 6.7, 5.6],
-  ["L-3", 9.2, 5.35, 11.2, 6.15],
+  ["L-3", 9.3, 4.7, 11.3, 5.5],
   ["L-4", 4.2, 7.1, 6.2, 7.8],
 ];
 
@@ -51,7 +51,7 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", tramite: "Anteproyecto arquitectónico para aprobación", revision: "1" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", tramite: "Anteproyecto arquitectónico para aprobación", revision: "2" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -95,7 +95,7 @@ export function buildBosqueNueva2(): BimModel {
   // Oficina y jardín de luz
   const Wofi = W(interior, 7.975, 3.475, 12.025, 3.475, "Muro oficina – cocina");
   const Wjo = W(interior, 10.325, Y0, 10.325, 3.475, "Muro oficina – jardín de luz");
-  W(humedo, 12.025, Y0, 12.025, 6.75, "Muro cocina – núcleo de servicios");
+  W(humedo, 12.025, Y0, 12.025, 6.9, "Muro cocina – núcleo de servicios");
   // Servicios
   const Wfoy = W(interior, 12.025, 5.925, X1, 5.925, "Muro vestíbulo – servicios");
   W(humedo, 13.475, 4.225, 13.475, 5.925, "Muro paso de servicio – baño social");
@@ -143,9 +143,9 @@ export function buildBosqueNueva2(): BimModel {
   const porc = "Porcelanato 60×60";
   const S = (n: string, name: string, poly: Vec2[], piso: string, lx: number, ly: number, p: Props = {}) => b.space(n, name, poly, { piso, etiqueta_x: lx, etiqueta_y: ly, ...p });
   S("1.01", "Sala", rect(11.3, 8.05, 14.85, 11.85), roble, 13.2, 9.4);
-  S("1.02", "Comedor", rect(8.05, 8.05, 11.3, 11.85), roble, 9.85, 8.4);
-  S("1.03", "Cocina", rect(9.1, 3.55, 11.95, 6.75), roble, 10.2, 4.98);
-  S("1.04", "Galería", [v(8.05, 3.55), v(9.1, 3.55), v(9.1, 6.75), v(12.1, 6.75), v(12.1, 6.0), v(14.85, 6.0), v(14.85, 8.05), v(8.05, 8.05)], roble, 10.0, 7.5);
+  S("1.02", "Comedor", rect(8.05, 8.05, 11.3, 11.85), roble, 9.85, 8.58);
+  S("1.03", "Cocina", rect(9.1, 3.55, 11.95, 6.9), roble, 10.2, 5.25);
+  S("1.04", "Galería", [v(8.05, 3.55), v(9.1, 3.55), v(9.1, 6.9), v(12.1, 6.9), v(12.1, 6.0), v(14.85, 6.0), v(14.85, 8.05), v(8.05, 8.05)], roble, 9.85, 7.87);
   S("1.05", "Alcoba principal", rect(0.15, 3.1, 4.7, 6.75), roble, 1.9, 6.4);
   S("1.06", "Vestier principal", rect(4.85, 0.15, 7.9, 6.75), roble, 6.3, 6.4);
   S("1.07", "Baño principal", [v(0.15, 0.15), v(3.25, 0.15), v(3.25, 1.4), v(4.7, 1.4), v(4.7, 2.95), v(0.15, 2.95)], piedra, 2.35, 1.95);
@@ -176,12 +176,15 @@ export function buildBosqueNueva2(): BimModel {
   A("sofa", 14.2, 11.05, R_N, { ancho_m: 0.55, fondo_m: 0.55, mesa_centro: 0 }, "Puf");
   // Comedor y cocina
   A("mesa", 9.85, 10.05, R_E, { ancho_m: 2.4, fondo_m: 1.0, sillas_lado: 4 }, "Mesa de comedor, 8 puestos");
-  A("electrodomestico", 11.47, 3.55, 0, { ancho_m: 0.92, fondo_m: 0.7, rotulo: "NEV" }, "Nevecón");
-  A("mueble", 10.67, 3.55, 0, { ancho_m: 0.66, fondo_m: 0.62, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
-  A("mueble", 9.67, 3.55, 0, { ancho_m: 1.32, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina");
-  A("lavaplatos", 9.67, 3.55, 0, { ancho_m: 0.9 });
-  A("mueble", 10.2, 5.36, 0, { ancho_m: 2.2, fondo_m: 0.95, rotulo: "" }, "Isla de cocina con barra");
-  A("estufa", 10.2, 5.44, 0);
+  // Cocina en U: torre y nevecón contra la oficina, cocción en el muro oriental y barra hacia el comedor
+  A("electrodomestico", 9.57, 3.55, 0, { ancho_m: 0.92, fondo_m: 0.7, rotulo: "NEV" }, "Nevecón");
+  A("mueble", 10.37, 3.55, 0, { ancho_m: 0.66, fondo_m: 0.62, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
+  A("mueble", 11.015, 3.55, 0, { ancho_m: 0.63, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina, tramo contra la oficina");
+  A("mueble", 11.95, 4.775, R_E, { ancho_m: 2.45, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina, tramo de cocción con campana");
+  A("estufa", 11.93, 5.0, R_E);
+  A("mueble", 10.525, 6.9, R_N, { ancho_m: 2.85, fondo_m: 0.9, rotulo: "" }, "Barra de cocina con lavaplatos y puestos hacia el comedor");
+  A("lavaplatos", 10.3, 6.58, R_N, { ancho_m: 0.9 });
+  for (const x of [9.55, 10.25, 10.95, 11.65]) A("sofa", x, 7.38, R_N, { ancho_m: 0.42, fondo_m: 0.42, mesa_centro: 0 }, "Butaca de barra");
   // Suite
   A("cama", 2.2, 3.1, 0, { ancho_m: 2.0, largo_m: 2.1 });
   closet(7.9, 3.45, R_E, 6.6, "Clóset vestier de 6.60 m, de muro a muro y de piso a cielo");
@@ -313,7 +316,7 @@ const NOTES: Record<string, string[]> = {
     "Cotas en metros, a ejes de muro salvo las generales. Muros de 0.15 m.",
     "Fachada 4 (sur, contra el vecino) totalmente cerrada: sin ventanas, rejillas ni desagües.",
     "Dos muros maestros alineados (A y B) ordenan la casa de sur a norte y facilitan la estructura.",
-    "Zona social en la esquina nororiental, abierta a la terraza y a la fachada principal, con la cocina en línea contra el muro de la oficina.",
+    "Zona social en la esquina nororiental, abierta a la terraza y a la fachada principal, con la cocina en U y barra hacia el comedor.",
     "Suite principal: alcoba y baño con ventanal a la zona verde, vestier lineal de 6.60 m con clóset de 6.60 m de muro a muro, isla y lucernario L-2, y sanitario en cuarto aparte.",
     "Jardín de luz bajo lucernario L-1 con apertura motorizada: ilumina la oficina. Está cubierto y cuenta dentro de los 180 m².",
     "Servicios: desde el parqueadero se entra a ropas y de ahí a la galería. El cuarto útil abre a ropas y el cuarto técnico tiene puerta propia al parqueadero, con 0.90 m libres frente a tableros.",
