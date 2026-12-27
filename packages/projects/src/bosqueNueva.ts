@@ -19,7 +19,7 @@ const R_N = PI; // contra muro norte
 
 /** Lucernarios: nombre, x0, y0, x1, y1. */
 const LUC: [string, number, number, number, number][] = [
-  ["L-1", 7.85, 3.3, 10.05, 6.7],
+  ["L-1", 7.85, 3.3, 9.6, 6.7],
   ["L-2", 5.1, 1.7, 6.9, 4.6],
   ["L-3", 10.7, 1.7, 11.9, 3.1],
   ["L-4", 4.3, 7.0, 5.2, 8.6],
@@ -51,7 +51,7 @@ export function buildBosqueNueva(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Jardín · Bosque de Agua", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA JARDÍN · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA", tramite: "Anteproyecto arquitectónico para aprobación", revision: "2" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Jardín · Bosque de Agua", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA JARDÍN · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA", tramite: "Anteproyecto arquitectónico para aprobación", revision: "3" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -84,14 +84,14 @@ export function buildBosqueNueva(): BimModel {
   const Wjar = W(humedo, 7.775, Y0, 7.775, 6.775, "Muro vestier – baño principal – jardín");
   W(humedo, 6.275, Y0, 6.275, 1.275, "Muro sanitario suite (occidente)");
   W(humedo, 6.275, 1.275, 7.775, 1.275, "Muro sanitario suite (norte)");
-  const Wbn = W(humedo, 7.775, 3.225, 12.475, 3.225, "Muro baño principal – jardín – oficina");
+  const Wbn = W(humedo, 7.775, 3.225, 12.025, 3.225, "Muro baño principal – jardín – oficina");
   W(humedo, 12.025, Y0, 12.025, 3.225, "Muro baño principal – servicios");
   // Jardín interior y oficina
-  const Wgal = W(interior, 7.775, 6.775, 12.475, 6.775, "Muro galería – jardín – oficina");
-  const Wjo = W(interior, 10.125, 3.225, 10.125, 6.775, "Muro jardín – oficina");
-  W(interior, 12.475, 3.225, 12.475, 6.775, "Muro oficina – paso de servicio");
+  const Wgal = W(interior, 7.775, 6.775, 12.025, 6.775, "Muro galería – jardín – oficina");
+  const Wjo = W(interior, 9.675, 3.225, 9.675, 6.775, "Muro jardín – oficina");
+  W(interior, 12.025, 3.225, 12.025, 6.775, "Muro oficina – paso de servicio");
   // Servicios
-  const Wfoy = W(interior, 12.475, 5.925, X1, 5.925, "Muro vestíbulo – servicios");
+  const Wfoy = W(interior, 12.025, 5.925, X1, 5.925, "Muro vestíbulo – servicios");
   W(humedo, 13.475, 4.225, 13.475, 5.925, "Muro paso de servicio – baño social");
   W(humedo, 13.475, 4.225, X1, 4.225, "Muro ropas – baño social");
   const Wser = W(humedo, 12.025, 2.425, X1, 2.425, "Muro ropas – cuarto útil – cuarto técnico");
@@ -109,10 +109,10 @@ export function buildBosqueNueva(): BimModel {
   b.door(Waux, v(3.725, 7.4), 0.8, v(3, 7.4), v(3.725, 7.8), `P-3 Puerta alcoba 2, ${mad}0.80`);
   b.door(Waux, v(3.725, 8.5), 0.8, v(3, 8.5), v(3.725, 8.1), `P-4 Puerta alcoba 3, ${mad}0.80`);
   b.door(Wbal, v(4.22, 8.975), 0.7, v(4.22, 9.7), v(3.87, 8.975), `P-5 Puerta baño alcobas, ${mad}0.70`);
-  b.door(Wgal, v(11.95, 6.775), 0.8, v(11.95, 6), v(12.35, 6.775), `P-6 Puerta oficina, ${mad}0.80`);
+  b.door(Wgal, v(11.5, 6.775), 0.8, v(11.5, 6), v(11.9, 6.775), `P-6 Puerta oficina, ${mad}0.80`);
   b.door(Wjar, v(7.775, 0.57), 0.7, v(8.5, 0.57), v(7.775, 0.2), `P-7 Puerta sanitario suite, ${mad}0.70`);
   b.door(Wfoy, v(13.98, 5.925), 0.7, v(13.98, 5.2), v(13.63, 5.925), `P-8 Puerta baño social, ${mad}0.70`);
-  b.door(Wfoy, v(12.98, 5.925), 0.75, v(12.98, 5.2), v(12.6, 5.925), `P-9 Puerta paso de servicio y ropas, ${mad}0.75`);
+  b.door(Wfoy, v(12.53, 5.925), 0.75, v(12.53, 5.2), v(12.15, 5.925), `P-9 Puerta paso de servicio y ropas, ${mad}0.75`);
   b.door(F1, v(X1, 3.7), 0.8, v(14.2, 3.7), v(X1, 4.1), "P-10 Puerta de servicio desde el parqueadero, 0.80");
   b.door(F1, v(X1, 0.56), 0.7, v(14.2, 0.56), v(X1, 0.21), "P-11 Puerta cuarto técnico con rejilla, 0.70");
   b.door(Wser, v(12.5, 2.425), 0.7, v(12.5, 1.7), v(12.15, 2.425), `P-12 Puerta cuarto útil, ${mad}0.70`);
@@ -133,9 +133,9 @@ export function buildBosqueNueva(): BimModel {
   win(F3, v(X0, 6.4), 2.6, 0, 2.7, "V-8 Ventanal alcoba 2 corredizo a la zona verde", { modulos: 2 });
   win(F3, v(X0, 10.25), 2.6, 0, 2.7, "V-9 Ventanal alcoba 3", { operacion: "fixed", modulos: 2 });
   const vj = { operacion: "fixed", descripcion: "Vidrio templado laminado 8+8 mm con perfil negro mínimo" };
-  win(Wgal, v(8.95, 6.775), 2.1, 0, 2.7, "V-10 Jardín interior – galería", { ...vj, modulos: 2 });
-  win(Wjo, v(10.125, 5.0), 3.1, 0, 2.7, "V-11 Jardín interior – oficina", { ...vj, operacion: "sliding", modulos: 3 });
-  win(Wbn, v(8.95, 3.225), 2.1, 0, 2.7, "V-12 Jardín interior – baño principal, vidrio que se opaca con un botón", { ...vj, modulos: 1 });
+  win(Wgal, v(8.725, 6.775), 1.65, 0, 2.7, "V-10 Jardín interior – galería", { ...vj, modulos: 2 });
+  win(Wjo, v(9.675, 5.0), 3.1, 0, 2.7, "V-11 Jardín interior – oficina", { ...vj, operacion: "sliding", modulos: 3 });
+  win(Wbn, v(8.725, 3.225), 1.65, 0, 2.7, "V-12 Jardín interior – baño principal, vidrio que se opaca con un botón", { ...vj, modulos: 1 });
   win(Wjar, v(7.775, 6.35), 0.65, 0, 2.7, "V-13 Jardín interior – acceso a alcobas", { ...vj, modulos: 1 });
 
   // ─── Espacios (a caras interiores) ───────────────────────────
@@ -146,7 +146,7 @@ export function buildBosqueNueva(): BimModel {
   S("1.01", "Sala", rect(11.6, 8.05, 14.85, 11.85), roble, 13.3, 9.4);
   S("1.02", "Comedor", rect(9.0, 8.05, 11.6, 11.85), roble, 10.3, 8.4);
   S("1.03", "Cocina", rect(5.85, 8.05, 9.0, 11.85), roble, 7.1, 10.0, { etiqueta_rot: true });
-  S("1.04", "Galería", [v(5.85, 6.0), v(7.7, 6.0), v(7.7, 6.85), v(12.55, 6.85), v(12.55, 6.0), v(14.85, 6.0), v(14.85, 8.05), v(5.85, 8.05)], roble, 9.2, 7.6);
+  S("1.04", "Galería", [v(5.85, 6.0), v(7.7, 6.0), v(7.7, 6.85), v(12.1, 6.85), v(12.1, 6.0), v(14.85, 6.0), v(14.85, 8.05), v(5.85, 8.05)], roble, 9.2, 7.6);
   S("1.05", "Alcoba principal", rect(0.15, 0.15, 4.15, 4.3), roble, 1.0, 3.95);
   S("1.06", "Vestier principal", [v(4.3, 0.15), v(6.2, 0.15), v(6.2, 1.35), v(7.7, 1.35), v(7.7, 5.85), v(4.3, 5.85)], roble, 6.1, 4.95);
   S("1.07", "Baño principal", rect(7.85, 0.15, 11.95, 3.15), piedra, 9.35, 1.7);
@@ -154,10 +154,10 @@ export function buildBosqueNueva(): BimModel {
   S("1.09", "Alcoba 2", [v(0.15, 4.45), v(4.15, 4.45), v(4.15, 5.85), v(3.65, 5.85), v(3.65, 7.87), v(0.15, 7.87)], roble, 3.0, 5.45);
   S("1.10", "Alcoba 3", rect(0.15, 8.03, 3.65, 11.85), roble, 0.93, 11.3);
   S("1.11", "Baño alcobas", rect(3.8, 9.05, 5.7, 11.85), piedra, 4.35, 10.2, { etiqueta_rot: true });
-  S("1.12", "Oficina", rect(10.2, 3.3, 12.4, 6.7), roble, 11.68, 5.6);
-  S("1.13", "Jardín interior", rect(7.85, 3.3, 10.05, 6.7), "Vegetación nativa y piedra", 8.95, 6.4);
+  S("1.12", "Oficina", rect(9.75, 3.3, 11.95, 6.7), roble, 11.23, 5.6);
+  S("1.13", "Jardín interior", rect(7.85, 3.3, 9.6, 6.7), "Vegetación nativa y piedra", 8.725, 6.4);
   S("1.14", "Baño social", rect(13.55, 4.3, 14.85, 5.85), piedra, 14.28, 5.2);
-  S("1.15", "Ropas", [v(12.1, 2.5), v(14.85, 2.5), v(14.85, 4.15), v(13.4, 4.15), v(13.4, 5.85), v(12.55, 5.85), v(12.55, 3.15), v(12.1, 3.15)], porc, 13.4, 3.75);
+  S("1.15", "Ropas", [v(12.1, 2.5), v(14.85, 2.5), v(14.85, 4.15), v(13.4, 4.15), v(13.4, 5.85), v(12.1, 5.85)], porc, 13.4, 3.75);
   S("1.16", "Cto. técnico", rect(13.35, 0.15, 14.85, 2.35), porc, 14.22, 1.45);
   S("1.17", "Cto. útil", rect(12.1, 0.15, 13.2, 2.35), porc, 12.4, 1.0, { etiqueta_rot: true });
   S("1.18", "Hall alcobas", [v(3.8, 6.0), v(5.85, 6.0), v(5.85, 7.9), v(5.7, 7.9), v(5.7, 8.9), v(3.8, 8.9)], roble, 4.75, 6.75);
@@ -192,7 +192,7 @@ export function buildBosqueNueva(): BimModel {
   A("mueble", 5.98, 1.95, 0, { ancho_m: 0.7, fondo_m: 1.7, rotulo: "ISLA" }, "Isla joyero con cajones y tapa de vidrio");
   A("sofa", 5.98, 3.95, 0, { ancho_m: 0.6, fondo_m: 0.45, mesa_centro: 0 }, "Puf del vestier");
   A("wc", 6.35, 0.68, R_W, {}, "Sanitario suspendido");
-  A("banera", 8.95, 3.08, R_N, { ancho_m: 1.7, fondo_m: 0.8 }, "Bañera exenta frente al jardín");
+  A("banera", 8.75, 3.08, R_N, { ancho_m: 1.7, fondo_m: 0.8 }, "Bañera exenta frente al jardín");
   A("ducha", 11.3, 3.15, R_N, { ancho_m: 1.3, fondo_m: 1.5 }, "Ducha doble con vidrio fijo");
   A("lavamanos", 9.65, 0.15, 0, { ancho_m: 2.0, pocetas: 2 }, "Mesón largo con dos lavamanos");
   A("mueble", 11.3, 0.15, 0, { ancho_m: 1.25, fondo_m: 0.55, rotulo: "MAQUILLAJE" }, "Mueble de maquillaje");
@@ -205,14 +205,15 @@ export function buildBosqueNueva(): BimModel {
   A("wc", 5.7, 10.5, R_E, {}, "Sanitario suspendido");
   A("ducha", 4.75, 11.85, R_N, { ancho_m: 1.9, fondo_m: 0.95 }, "Ducha con mampara");
   // Oficina y jardín
-  A("mueble", 10.3, 4.75, R_W, { ancho_m: 1.8, fondo_m: 0.7, rotulo: "ESCRITORIO" }, "Escritorio frente al jardín");
-  A("mueble", 11.3, 3.3, 0, { ancho_m: 2.15, fondo_m: 0.35, tipo: "alto", rotulo: "BIBLIOTECA" }, "Biblioteca");
+  A("mueble", 9.85, 4.75, R_W, { ancho_m: 1.8, fondo_m: 0.7, rotulo: "ESCRITORIO" }, "Escritorio frente al jardín");
+  A("mueble", 10.85, 3.3, 0, { ancho_m: 2.15, fondo_m: 0.35, tipo: "alto", rotulo: "BIBLIOTECA" }, "Biblioteca");
   // Servicios
   A("wc", 14.45, 4.3, 0, {}, "Sanitario suspendido");
   A("lavamanos", 13.85, 4.3, 0, { ancho_m: 0.55 }, "Lavamanos en piedra");
   A("electrodomestico", 13.32, 2.5, 0, { ancho_m: 0.65, fondo_m: 0.62, rotulo: "LAV+SEC", tipo: "redondo" }, "Torre de lavadora y secadora");
   A("mueble", 13.77, 2.5, 0, { ancho_m: 0.24, fondo_m: 0.55, tipo: "alto", rotulo: "" }, "Escobero");
   A("lavaplatos", 14.37, 2.5, 0, { ancho_m: 0.95, fondo_m: 0.55, tipo: "tanque" }, "Lavadero con tanque y fregadero, calentador de agua encima");
+  A("mueble", 13.4, 5.0, R_E, { ancho_m: 1.5, fondo_m: 0.4, tipo: "alto", rotulo: "ROPA LIMPIA" }, "Mueble de ropa limpia y plancha");
   A("mueble", 13.2, 1.05, R_E, { ancho_m: 1.8, fondo_m: 0.4, tipo: "alto", rotulo: "" }, "Estantería cuarto útil de piso a cielo");
   A("mueble", 13.35, 1.05, R_W, { ancho_m: 1.5, fondo_m: 0.2, tipo: "alto", rotulo: "TABLEROS" }, "Tableros eléctricos");
   A("mueble", 14.2, 2.35, R_N, { ancho_m: 1.2, fondo_m: 0.45, tipo: "alto", rotulo: "RACK · INVERSOR" }, "Rack de comunicaciones e inversor");
@@ -233,7 +234,7 @@ export function buildBosqueNueva(): BimModel {
   const T = (x: number, y: number, t: string, size: number, p: Props = {}) => b.note("ARQ", "text", [v(x, y)], t, { align: "center", ...p }, size);
   const vert = { rot: PI / 2 };
   // Jardín: matas en planta
-  for (const [x, y, r] of [[8.4, 4.0, 0.42], [9.5, 3.85, 0.36], [8.9, 4.9, 0.55], [9.6, 5.6, 0.34], [8.3, 5.8, 0.36]] as const)
+  for (const [x, y, r] of [[8.35, 4.0, 0.4], [9.2, 3.8, 0.32], [8.75, 4.9, 0.52], [9.2, 5.75, 0.32], [8.25, 5.8, 0.32]] as const)
     for (const k of [1, 0.6, 0.25]) b.note("ARQ", "outline", Array.from({ length: 17 }, (_, i) => v(x + r * k * (1 + (i % 2) * 0.14) * Math.cos((i * PI) / 8.5), y + r * k * (1 + (i % 2) * 0.14) * Math.sin((i * PI) / 8.5))), undefined, { weight: 0.1 });
   for (const [, x0, y0, x1, y1] of LUC.slice(1)) b.note("ARQ", "dashed", rect(x0, y0, x1, y1), undefined, { descripcion: "Lucernario en cubierta" });
   b.note("ARQ", "dashed", [v(-1.2, 0), v(16.2, 0), v(16.2, 13.2), v(-1.2, 13.2), v(-1.2, 0)], undefined, { descripcion: "Proyección de cubierta" });
