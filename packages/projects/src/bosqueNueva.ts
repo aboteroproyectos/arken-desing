@@ -51,7 +51,7 @@ export function buildBosqueNueva(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Jardín · Bosque de Agua", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA JARDÍN · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA", tramite: "Anteproyecto arquitectónico para aprobación", revision: "1" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Jardín · Bosque de Agua", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA JARDÍN · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA", tramite: "Anteproyecto arquitectónico para aprobación", revision: "2" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -94,8 +94,8 @@ export function buildBosqueNueva(): BimModel {
   const Wfoy = W(interior, 12.475, 5.925, X1, 5.925, "Muro vestíbulo – servicios");
   W(humedo, 13.475, 4.225, 13.475, 5.925, "Muro paso de servicio – baño social");
   W(humedo, 13.475, 4.225, X1, 4.225, "Muro ropas – baño social");
-  W(humedo, 12.025, 2.675, X1, 2.675, "Muro ropas – cuarto técnico");
-  W(interior, 12.025, 1.375, X1, 1.375, "Muro cuarto técnico – cuarto útil");
+  const Wser = W(humedo, 12.025, 2.425, X1, 2.425, "Muro ropas – cuarto útil – cuarto técnico");
+  W(interior, 13.275, Y0, 13.275, 2.425, "Muro cuarto útil – cuarto técnico");
   // Alcobas auxiliares
   const Waux = W(interior, 3.725, 5.925, 3.725, Y1, "Muro alcobas – hall y baño");
   W(interior, X0, 7.95, 3.725, 7.95, "Muro alcoba 2 – alcoba 3");
@@ -113,9 +113,9 @@ export function buildBosqueNueva(): BimModel {
   b.door(Wjar, v(7.775, 0.57), 0.7, v(8.5, 0.57), v(7.775, 0.2), `P-7 Puerta sanitario suite, ${mad}0.70`);
   b.door(Wfoy, v(13.98, 5.925), 0.7, v(13.98, 5.2), v(13.63, 5.925), `P-8 Puerta baño social, ${mad}0.70`);
   b.door(Wfoy, v(12.98, 5.925), 0.75, v(12.98, 5.2), v(12.6, 5.925), `P-9 Puerta paso de servicio y ropas, ${mad}0.75`);
-  b.door(F1, v(X1, 3.68), 0.8, v(14.2, 3.68), v(X1, 4.08), "P-10 Puerta de servicio desde el parqueadero, 0.80");
-  b.door(F1, v(X1, 1.87), 0.7, v(14.2, 1.87), v(X1, 1.52), "P-11 Puerta cuarto técnico con rejilla, 0.70");
-  b.door(F1, v(X1, 0.57), 0.7, v(14.2, 0.57), v(X1, 0.22), "P-12 Puerta cuarto útil, 0.70");
+  b.door(F1, v(X1, 3.7), 0.8, v(14.2, 3.7), v(X1, 4.1), "P-10 Puerta de servicio desde el parqueadero, 0.80");
+  b.door(F1, v(X1, 0.56), 0.7, v(14.2, 0.56), v(X1, 0.21), "P-11 Puerta cuarto técnico con rejilla, 0.70");
+  b.door(Wser, v(12.5, 2.425), 0.7, v(12.5, 1.7), v(12.15, 2.425), `P-12 Puerta cuarto útil, ${mad}0.70`);
   b.vano(Walc, v(4.225, 3.72), 1.0, 0, 2.6); // paso vestier – alcoba
   b.vano(Wjar, v(7.775, 2.0), 0.95, 0, 2.6); // paso vestier – baño
 
@@ -125,6 +125,7 @@ export function buildBosqueNueva(): BimModel {
   win(F1, v(X1, 6.5), 0.35, 0, 4.2, "V-1 Paño fijo junto a la puerta principal, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 1, dintel: "perfil" });
   win(F1, v(X1, 10.0), 3.5, 0, 4.2, "V-2 Ventanal de la sala, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 3, dintel: "perfil" });
   win(F1, v(X1, 5.05), 0.5, 1.5, 1.1, "V-3 Ventana baño social, vidrio esmerilado", { operacion: "casement" });
+  win(F1, v(X1, 2.8), 0.45, 1.5, 0.7, "V-14 Ventana de ventilación zona de ropas", { operacion: "casement" });
   win(F2, v(9.1, Y1), 5.0, 0, 2.8, "V-4 Ventanal comedor y cocina corredizo a la terraza", { modulos: 4 });
   win(F2, v(1.9, Y1), 2.4, 0, 2.8, "V-5 Ventanal alcoba 3 corredizo a la terraza");
   win(F2, v(4.75, Y1), 0.9, 1.8, 0.9, "V-6 Ventana alta baño alcobas", { operacion: "casement" });
@@ -156,9 +157,9 @@ export function buildBosqueNueva(): BimModel {
   S("1.12", "Oficina", rect(10.2, 3.3, 12.4, 6.7), roble, 11.68, 5.6);
   S("1.13", "Jardín interior", rect(7.85, 3.3, 10.05, 6.7), "Vegetación nativa y piedra", 8.95, 6.4);
   S("1.14", "Baño social", rect(13.55, 4.3, 14.85, 5.85), piedra, 14.28, 5.2);
-  S("1.15", "Ropas", [v(12.1, 2.75), v(14.85, 2.75), v(14.85, 4.15), v(13.4, 4.15), v(13.4, 5.85), v(12.55, 5.85), v(12.55, 3.15), v(12.1, 3.15)], porc, 13.2, 3.75);
-  S("1.16", "Cto. técnico", rect(12.1, 1.45, 14.85, 2.6), porc, 13.35, 1.95);
-  S("1.17", "Cto. útil", rect(12.1, 0.15, 14.85, 1.3), porc, 13.45, 0.75);
+  S("1.15", "Ropas", [v(12.1, 2.5), v(14.85, 2.5), v(14.85, 4.15), v(13.4, 4.15), v(13.4, 5.85), v(12.55, 5.85), v(12.55, 3.15), v(12.1, 3.15)], porc, 13.4, 3.75);
+  S("1.16", "Cto. técnico", rect(13.35, 0.15, 14.85, 2.35), porc, 14.22, 1.45);
+  S("1.17", "Cto. útil", rect(12.1, 0.15, 13.2, 2.35), porc, 12.4, 1.0, { etiqueta_rot: true });
   S("1.18", "Hall alcobas", [v(3.8, 6.0), v(5.85, 6.0), v(5.85, 7.9), v(5.7, 7.9), v(5.7, 8.9), v(3.8, 8.9)], roble, 4.75, 6.75);
   S("2.01", "Parqueadero cubierto", rect(15, 0, 21, 6), "Adoquín de concreto", 18, 3.0, { exterior: true });
   S("2.02", "Terraza bajo pérgola", rect(0, 12, 15, 16), "Deck en madera teca inmunizada", 9.0, 12.7, { exterior: true });
@@ -209,12 +210,12 @@ export function buildBosqueNueva(): BimModel {
   // Servicios
   A("wc", 14.45, 4.3, 0, {}, "Sanitario suspendido");
   A("lavamanos", 13.85, 4.3, 0, { ancho_m: 0.55 }, "Lavamanos en piedra");
-  A("electrodomestico", 12.9, 2.75, 0, { ancho_m: 0.6, fondo_m: 0.6, rotulo: "LAV", tipo: "redondo" });
-  A("electrodomestico", 13.52, 2.75, 0, { ancho_m: 0.6, fondo_m: 0.6, rotulo: "SEC", tipo: "redondo" });
-  A("lavaplatos", 14.32, 2.75, 0, { ancho_m: 0.95, fondo_m: 0.55, tipo: "tanque" }, "Lavadero con tanque y fregadero");
-  A("mueble", 12.1, 0.725, R_W, { ancho_m: 1.1, fondo_m: 0.45, tipo: "alto", rotulo: "" }, "Estantería cuarto útil");
-  A("mueble", 13.0, 2.6, R_N, { ancho_m: 1.6, fondo_m: 0.2, tipo: "alto", rotulo: "TABLEROS" }, "Tableros eléctricos");
-  A("mueble", 12.1, 2.0, R_W, { ancho_m: 0.6, fondo_m: 0.45, tipo: "alto", rotulo: "RACK" }, "Rack de comunicaciones e inversor");
+  A("electrodomestico", 13.32, 2.5, 0, { ancho_m: 0.65, fondo_m: 0.62, rotulo: "LAV+SEC", tipo: "redondo" }, "Torre de lavadora y secadora");
+  A("mueble", 13.77, 2.5, 0, { ancho_m: 0.24, fondo_m: 0.55, tipo: "alto", rotulo: "" }, "Escobero");
+  A("lavaplatos", 14.37, 2.5, 0, { ancho_m: 0.95, fondo_m: 0.55, tipo: "tanque" }, "Lavadero con tanque y fregadero, calentador de agua encima");
+  A("mueble", 13.2, 1.05, R_E, { ancho_m: 1.8, fondo_m: 0.4, tipo: "alto", rotulo: "" }, "Estantería cuarto útil de piso a cielo");
+  A("mueble", 13.35, 1.05, R_W, { ancho_m: 1.5, fondo_m: 0.2, tipo: "alto", rotulo: "TABLEROS" }, "Tableros eléctricos");
+  A("mueble", 14.2, 2.35, R_N, { ancho_m: 1.2, fondo_m: 0.45, tipo: "alto", rotulo: "RACK · INVERSOR" }, "Rack de comunicaciones e inversor");
   // Exteriores
   A("carro", 18.1, 1.5, 0);
   A("carro", 18.1, 4.5, 0);
@@ -260,10 +261,10 @@ export function buildBosqueNueva(): BimModel {
   const dims = (pts: number[], fixed: number, off: number, vertical: boolean) => {
     for (let k = 0; k + 1 < pts.length; k++) b.dim(vertical ? v(fixed, pts[k]!) : v(pts[k]!, fixed), vertical ? v(fixed, pts[k + 1]!) : v(pts[k + 1]!, fixed), off);
   };
-  dims([X0, 4.225, 6.275, 7.775, 12.025, X1], Y0, -2.6, false);
+  dims([X0, 4.225, 6.275, 7.775, 12.025, 13.275, X1], Y0, -2.6, false);
   dims([X0, 3.725, 5.775, X1], Y1, 5.4, false);
   dims([Y0, 4.375, 7.95, Y1], X0, 5.0, true);
-  dims([Y0, 1.375, 2.675, 4.225, 5.925, Y1], X1, -7.0, true);
+  dims([Y0, 2.425, 4.225, 5.925, Y1], X1, -7.0, true);
 
   // ─── Planta de cubierta ──────────────────────────────────────
   b.levelId = roof;
@@ -316,6 +317,7 @@ const NOTES: Record<string, string[]> = {
     "Zona social en la esquina nororiental, abierta a la galería, a la terraza y a la fachada principal. Las alcobas quedan al occidente, detrás de un hall privado con lucernario L-4.",
     "Jardín interior bajo lucernario L-1 con apertura motorizada: da luz a la galería, la oficina y el baño principal. Está cubierto y cuenta dentro de los 180 m².",
     "Suite principal: vestier con isla y lucernario L-2, baño con bañera frente al jardín, ducha doble, dos lavamanos, maquillaje y sanitario en cuarto aparte.",
+    "Servicios: desde el parqueadero se entra a ropas y de ahí a la galería. El cuarto útil abre a ropas y el cuarto técnico tiene puerta propia al parqueadero, con 0.90 m libres frente a tableros.",
     "Puertas: principal 1.20 m; suite 1.00 m; alcobas y oficina 0.80 m; baños, cuarto útil y cuarto técnico 0.70 m. Todas abren contra un muro.",
     "Anteproyecto arquitectónico. La estructura y las redes se diseñan después de aprobar esta planta.",
     "Verificar levantamiento topográfico, retiros y norma de la parcelación antes de implantar.",
