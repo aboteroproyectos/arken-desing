@@ -3,7 +3,7 @@
 //
 // Partido: dos muros largos (x = 4.775 y x = 7.975) ordenan toda la casa. La suite ocupa el costado suroccidental,
 // con el baño principal abierto a la zona verde y un vestier lineal de 6.60 m. Las alcobas auxiliares miran al norte
-// y la zona social queda al nororiente, con la cocina en línea contra el núcleo de servicios. Oficina y jardín de
+// y la zona social queda al nororiente, con la cocina en línea contra el muro de la oficina. Oficina y jardín de
 // luz van al fondo. La fachada 4 (lindero sur) no lleva ningún vano.
 //
 // Mismas convenciones: origen en la esquina suroccidental, x al oriente, y al norte, muros de 0.15 m.
@@ -21,7 +21,7 @@ const R_N = PI; // contra muro norte
 const LUC: [string, number, number, number, number][] = [
   ["L-1", 10.4, 0.3, 11.95, 3.4],
   ["L-2", 5.9, 1.2, 6.7, 5.6],
-  ["L-3", 9.35, 4.1, 10.15, 6.1],
+  ["L-3", 9.2, 5.35, 11.2, 6.15],
   ["L-4", 4.2, 7.1, 6.2, 7.8],
 ];
 
@@ -51,7 +51,7 @@ export function buildBosqueNueva2(): BimModel {
     fachada_nombres: JSON.stringify({ E: "FACHADA 1 · ACCESO (ORIENTE)", N: "FACHADA 2 · TERRAZA Y PÉRGOLA (NORTE)", W: "FACHADA 3 · ALCOBAS Y SUITE A ZONA VERDE (OCCIDENTE)", S: "FACHADA 4 · CERRADA CONTRA EL VECINO (SUR)" }),
   });
   b.put(
-    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", tramite: "Anteproyecto arquitectónico para aprobación", revision: "0" }, properties: props },
+    { id: projectId, kind: "Project", name: "Casa Bosque · Opción 2", lengthUnit: "m", titleBlock: { ...pr.titleBlock, proyecto: "CASA BOSQUE · OPCIÓN 2 · BOSQUE DE AGUA · LOTE 1", archivo: "BDA-NUEVA-2", tramite: "Anteproyecto arquitectónico para aprobación", revision: "1" }, properties: props },
     { id: buildingId, kind: "Building", name: "Casa" },
     { id: level, kind: "Level", name: "Primer piso", elevation: 0, height: 3.0 },
     { id: roof, kind: "Level", name: "Cubierta", elevation: 4.5, height: 0.3 },
@@ -79,7 +79,7 @@ export function buildBosqueNueva2(): BimModel {
   const W = (set: Id, x0: number, y0: number, x1: number, y1: number, name: string) => b.wall(set, v(x0, y0), v(x1, y1), h, {}, name);
   // Dos muros maestros alineados de fachada a fachada
   const WA = W(humedo, 4.775, Y0, 4.775, 6.825, "Muro maestro A: alcoba y baño principal – vestier");
-  W(humedo, 4.775, 8.125, 4.775, Y1, "Muro maestro A: baño alcobas – alcoba 3");
+  const WAn = W(humedo, 4.775, 8.125, 4.775, Y1, "Muro maestro A: baño alcobas – alcoba 3");
   W(interior, 7.975, Y0, 7.975, 6.825, "Muro maestro B: vestier – oficina");
   W(interior, 7.975, 8.125, 7.975, Y1, "Muro maestro B: alcoba 3 – zona social");
   const Whall = W(interior, X0, 6.825, 7.975, 6.825, "Muro suite – hall de alcobas");
@@ -89,7 +89,9 @@ export function buildBosqueNueva2(): BimModel {
   const Wwc = W(humedo, 3.325, 1.325, 4.775, 1.325, "Muro sanitario suite (norte)");
   // Alcobas auxiliares
   const Wa2 = W(interior, 3.075, 6.825, 3.075, Y1, "Muro alcoba 2 – hall y baño alcobas");
-  const Waux = W(interior, 3.075, 8.125, 7.975, 8.125, "Muro hall – baño alcobas – alcoba 3");
+  W(interior, 4.775, 8.125, 7.975, 8.125, "Muro hall – alcoba 3");
+  const Wbal = W(humedo, 3.075, 9.175, 4.775, 9.175, "Muro hall – baño alcobas");
+  W(interior, 2.2, 8.125, 3.075, 8.125, "Muro corto de acceso alcoba 2: recibe la puerta y oculta el clóset");
   // Oficina y jardín de luz
   const Wofi = W(interior, 7.975, 3.475, 12.025, 3.475, "Muro oficina – cocina");
   const Wjo = W(interior, 10.325, Y0, 10.325, 3.475, "Muro oficina – jardín de luz");
@@ -104,10 +106,10 @@ export function buildBosqueNueva2(): BimModel {
   // ─── Puertas: todas abren contra un muro ─────────────────────
   const mad = "madera, ";
   b.door(F1, v(X1, 7.35), 1.2, v(14, 7.35), v(X1, 7.95), "P-1 Puerta principal pivotante en madera y acero negro, 1.20 × 2.80, con sobreluz hasta la cubierta", { cerradura: "inteligente", principal: true, alto_m: 2.8, sobreluz_hasta_m: 4.2, dintel: "perfil" });
-  b.door(Whall, v(7.35, 6.825), 1.0, v(7.35, 6), v(7.85, 6.825), `P-2 Puerta suite principal, ${mad}1.00`);
-  b.door(Wa2, v(3.075, 7.45), 0.8, v(2.4, 7.45), v(3.075, 7.05), `P-3 Puerta alcoba 2, ${mad}0.80`);
-  b.door(Waux, v(5.3, 8.125), 0.8, v(5.3, 9), v(4.9, 8.125), `P-4 Puerta alcoba 3, ${mad}0.80`);
-  b.door(Waux, v(3.57, 8.125), 0.7, v(3.57, 9), v(3.22, 8.125), `P-5 Puerta baño alcobas, ${mad}0.70`);
+  b.door(Whall, v(4.15, 6.825), 1.0, v(4.15, 6), v(4.65, 6.825), `P-2 Puerta alcoba principal, ${mad}1.00`);
+  b.door(Wa2, v(3.075, 8.65), 0.8, v(2.4, 8.65), v(3.075, 8.25), `P-3 Puerta alcoba 2, ${mad}0.80`);
+  b.door(WAn, v(4.775, 8.65), 0.8, v(5.5, 8.65), v(4.775, 8.25), `P-4 Puerta alcoba 3, enfrentada a la P-3, ${mad}0.80`);
+  b.door(Wbal, v(3.57, 9.175), 0.7, v(3.57, 9.9), v(3.22, 9.175), `P-5 Puerta baño alcobas, ${mad}0.70`);
   b.door(Wofi, v(8.5, 3.475), 0.8, v(8.5, 2.7), v(8.1, 3.475), `P-6 Puerta oficina, ${mad}0.80`);
   b.door(Wwc, v(4.3, 1.325), 0.7, v(4.3, 0.6), v(4.65, 1.325), `P-7 Puerta sanitario suite, ${mad}0.70`);
   b.door(Wfoy, v(13.98, 5.925), 0.7, v(13.98, 5.2), v(13.63, 5.925), `P-8 Puerta baño social, ${mad}0.70`);
@@ -115,7 +117,7 @@ export function buildBosqueNueva2(): BimModel {
   b.door(F1, v(X1, 3.7), 0.8, v(14.2, 3.7), v(X1, 4.1), "P-10 Puerta de servicio desde el parqueadero, 0.80");
   b.door(F1, v(X1, 0.56), 0.7, v(14.2, 0.56), v(X1, 0.21), "P-11 Puerta cuarto técnico con rejilla, 0.70");
   b.door(Wser, v(12.5, 2.425), 0.7, v(12.5, 1.7), v(12.15, 2.425), `P-12 Puerta cuarto útil, ${mad}0.70`);
-  b.vano(WA, v(4.775, 5.9), 1.0, 0, 2.6); // paso vestier – alcoba
+  b.vano(WA, v(4.775, 5.15), 1.0, 0, 2.6); // paso vestier – alcoba
   b.vano(WA, v(4.775, 2.0), 0.95, 0, 2.6); // paso vestier – baño
 
   // ─── Ventanería ───────────────────────────────────────────────
@@ -124,17 +126,16 @@ export function buildBosqueNueva2(): BimModel {
   win(F1, v(X1, 6.5), 0.35, 0, 4.2, "V-1 Paño fijo junto a la puerta principal, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 1, dintel: "perfil" });
   win(F1, v(X1, 10.0), 3.5, 0, 4.2, "V-2 Ventanal de la sala, de piso a cubierta", { operacion: "fixed", travesano_m: 2.8, modulos: 3, dintel: "perfil" });
   win(F1, v(X1, 5.05), 0.5, 1.5, 1.1, "V-3 Ventana baño social, vidrio esmerilado", { operacion: "casement" });
-  win(F1, v(X1, 2.8), 0.45, 1.5, 0.7, "V-14 Ventana de ventilación zona de ropas", { operacion: "casement" });
+  win(F1, v(X1, 2.8), 0.45, 1.5, 0.7, "V-12 Ventana de ventilación zona de ropas", { operacion: "casement" });
   win(F2, v(9.95, Y1), 3.3, 0, 2.8, "V-4 Ventanal comedor corredizo a la terraza", { modulos: 3 });
   win(F2, v(1.5, Y1), 2.0, 0, 2.8, "V-5 Ventanal alcoba 2 corredizo a la terraza");
-  win(F2, v(3.95, Y1), 0.8, 1.8, 0.9, "V-6 Ventana alta baño alcobas", { operacion: "casement" });
-  win(F2, v(6.4, Y1), 2.4, 0, 2.8, "V-7 Ventanal alcoba 3 corredizo a la terraza");
+  win(F2, v(3.925, Y1), 1.55, 1.8, 0.9, "V-6 Ventana alta baño alcobas, de muro a muro, vidrio esmerilado", { operacion: "casement", modulos: 2 });
+  win(F2, v(6.375, Y1), 3.05, 0, 2.8, "V-7 Ventanal alcoba 3 corredizo a la terraza, de muro a muro", { modulos: 3 });
   win(F3, v(X0, 1.55), 2.3, 0, 2.7, "V-8 Ventanal baño principal a la zona verde, vidrio que se opaca con un botón", { operacion: "fixed", modulos: 1 });
   win(F3, v(X0, 4.95), 3.2, 0, 2.7, "V-9 Ventanal alcoba principal corredizo a la zona verde", { modulos: 2 });
   win(F3, v(X0, 10.0), 2.6, 0, 2.7, "V-10 Ventanal alcoba 2", { operacion: "fixed", modulos: 2 });
   const vj = { operacion: "fixed", descripcion: "Vidrio templado laminado 8+8 mm con perfil negro mínimo" };
   win(Wjo, v(10.325, 1.8), 2.9, 0, 2.7, "V-11 Jardín de luz – oficina", { ...vj, operacion: "sliding", modulos: 2 });
-  win(Wofi, v(11.15, 3.475), 1.3, 1.05, 1.65, "V-12 Jardín de luz – cocina", { ...vj, modulos: 1 });
 
   // ─── Espacios (a caras interiores) ───────────────────────────
   const roble = "Madera de ingeniería, tablón ancho";
@@ -143,22 +144,22 @@ export function buildBosqueNueva2(): BimModel {
   const S = (n: string, name: string, poly: Vec2[], piso: string, lx: number, ly: number, p: Props = {}) => b.space(n, name, poly, { piso, etiqueta_x: lx, etiqueta_y: ly, ...p });
   S("1.01", "Sala", rect(11.3, 8.05, 14.85, 11.85), roble, 13.2, 9.4);
   S("1.02", "Comedor", rect(8.05, 8.05, 11.3, 11.85), roble, 9.85, 8.4);
-  S("1.03", "Cocina", rect(9.1, 3.55, 11.95, 6.75), roble, 10.78, 5.0, { etiqueta_rot: true });
+  S("1.03", "Cocina", rect(9.1, 3.55, 11.95, 6.75), roble, 10.2, 4.98);
   S("1.04", "Galería", [v(8.05, 3.55), v(9.1, 3.55), v(9.1, 6.75), v(12.1, 6.75), v(12.1, 6.0), v(14.85, 6.0), v(14.85, 8.05), v(8.05, 8.05)], roble, 10.0, 7.5);
-  S("1.05", "Alcoba principal", rect(0.15, 3.1, 4.7, 6.75), roble, 2.3, 6.4);
-  S("1.06", "Vestier principal", rect(4.85, 0.15, 7.9, 6.75), roble, 6.3, 6.25);
+  S("1.05", "Alcoba principal", rect(0.15, 3.1, 4.7, 6.75), roble, 1.9, 6.4);
+  S("1.06", "Vestier principal", rect(4.85, 0.15, 7.9, 6.75), roble, 6.3, 6.4);
   S("1.07", "Baño principal", [v(0.15, 0.15), v(3.25, 0.15), v(3.25, 1.4), v(4.7, 1.4), v(4.7, 2.95), v(0.15, 2.95)], piedra, 2.35, 1.95);
-  S("1.08", "WC suite", rect(3.4, 0.15, 4.7, 1.25), piedra, 4.2, 0.55);
-  S("1.09", "Alcoba 2", rect(0.15, 6.9, 3.0, 11.85), roble, 1.2, 8.35);
+  S("1.08", "WC suite", rect(3.4, 0.15, 4.7, 1.25), piedra, 4.22, 0.44);
+  S("1.09", "Alcoba 2", [v(0.15, 6.9), v(3.0, 6.9), v(3.0, 8.05), v(2.2, 8.05), v(2.2, 8.2), v(3.0, 8.2), v(3.0, 11.85), v(0.15, 11.85)], roble, 1.05, 8.75);
   S("1.10", "Alcoba 3", rect(4.85, 8.2, 7.9, 11.85), roble, 5.75, 11.55);
-  S("1.11", "Baño alcobas", rect(3.15, 8.2, 4.7, 11.85), piedra, 3.55, 9.95, { etiqueta_rot: true });
+  S("1.11", "Baño alcobas", rect(3.15, 9.25, 4.7, 11.85), piedra, 3.55, 10.3, { etiqueta_rot: true });
   S("1.12", "Oficina", rect(8.05, 0.15, 10.25, 3.4), roble, 8.8, 2.4);
   S("1.13", "Jardín de luz", rect(10.4, 0.15, 11.95, 3.4), "Vegetación nativa y piedra", 11.17, 3.15);
   S("1.14", "Baño social", rect(13.55, 4.3, 14.85, 5.85), piedra, 14.28, 5.2);
   S("1.15", "Ropas", [v(12.1, 2.5), v(14.85, 2.5), v(14.85, 4.15), v(13.4, 4.15), v(13.4, 5.85), v(12.1, 5.85)], porc, 13.4, 3.75);
   S("1.16", "Cto. técnico", rect(13.35, 0.15, 14.85, 2.35), porc, 14.22, 1.45);
   S("1.17", "Cto. útil", rect(12.1, 0.15, 13.2, 2.35), porc, 12.4, 1.0, { etiqueta_rot: true });
-  S("1.18", "Hall alcobas", rect(3.15, 6.9, 7.9, 8.05), roble, 7.05, 7.55);
+  S("1.18", "Hall alcobas", [v(3.15, 6.9), v(7.9, 6.9), v(7.9, 8.05), v(4.7, 8.05), v(4.7, 9.1), v(3.15, 9.1)], roble, 7.05, 7.55);
   S("2.01", "Parqueadero cubierto", rect(15, 0, 21, 6), "Adoquín de concreto", 18, 3.0, { exterior: true });
   S("2.02", "Terraza bajo pérgola", rect(0, 12, 15, 16), "Deck en madera teca inmunizada", 9.0, 12.7, { exterior: true });
   S("2.03", "Sala exterior con fogata", rect(-6.0, 12.6, -0.6, 18.4), "Piedra laja sobre placa", -3.3, 18.05, { exterior: true });
@@ -175,31 +176,32 @@ export function buildBosqueNueva2(): BimModel {
   A("sofa", 14.2, 11.05, R_N, { ancho_m: 0.55, fondo_m: 0.55, mesa_centro: 0 }, "Puf");
   // Comedor y cocina
   A("mesa", 9.85, 10.05, R_E, { ancho_m: 2.4, fondo_m: 1.0, sillas_lado: 4 }, "Mesa de comedor, 8 puestos");
-  A("electrodomestico", 11.95, 6.28, R_E, { ancho_m: 0.92, fondo_m: 0.7, rotulo: "NEV" }, "Nevecón");
-  A("mueble", 11.95, 5.48, R_E, { ancho_m: 0.66, fondo_m: 0.62, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
-  A("mueble", 11.95, 4.35, R_E, { ancho_m: 1.58, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina");
-  A("lavaplatos", 11.95, 4.35, R_E, { ancho_m: 0.9 });
-  A("mueble", 10.23, 5.2, R_E, { ancho_m: 2.3, fondo_m: 0.95, rotulo: "" }, "Isla de cocina con barra");
-  A("estufa", 10.15, 5.2, R_E);
+  A("electrodomestico", 11.47, 3.55, 0, { ancho_m: 0.92, fondo_m: 0.7, rotulo: "NEV" }, "Nevecón");
+  A("mueble", 10.67, 3.55, 0, { ancho_m: 0.66, fondo_m: 0.62, tipo: "alto", rotulo: "HORNOS" }, "Torre de hornos");
+  A("mueble", 9.67, 3.55, 0, { ancho_m: 1.32, fondo_m: 0.62, rotulo: "" }, "Mesón de cocina");
+  A("lavaplatos", 9.67, 3.55, 0, { ancho_m: 0.9 });
+  A("mueble", 10.2, 5.36, 0, { ancho_m: 2.2, fondo_m: 0.95, rotulo: "" }, "Isla de cocina con barra");
+  A("estufa", 10.2, 5.44, 0);
   // Suite
   A("cama", 2.2, 3.1, 0, { ancho_m: 2.0, largo_m: 2.1 });
-  closet(7.9, 2.9, R_E, 5.5, "Clóset vestier de 5.50 m, de piso a cielo");
-  A("mueble", 4.85, 3.98, R_W, { ancho_m: 2.65, fondo_m: 0.45, tipo: "alto", rotulo: "BOLSOS · VITRINA" }, "Vitrina iluminada de bolsos y accesorios");
+  closet(7.9, 3.45, R_E, 6.6, "Clóset vestier de 6.60 m, de muro a muro y de piso a cielo");
+  A("mueble", 4.85, 3.56, R_W, { ancho_m: 2.1, fondo_m: 0.45, tipo: "alto", rotulo: "BOLSOS · VITRINA" }, "Vitrina iluminada de bolsos y accesorios");
+  A("mueble", 4.85, 6.21, R_W, { ancho_m: 1.06, fondo_m: 0.45, tipo: "alto", rotulo: "SOMBREROS" }, "Módulo de sombreros y maletas");
   A("mueble", 6.05, 0.15, 0, { ancho_m: 2.3, fondo_m: 0.35, tipo: "alto", rotulo: "ZAPATOS" }, "Zapatero y espejo de piso a cielo");
   A("mueble", 6.3, 2.5, 0, { ancho_m: 0.6, fondo_m: 2.2, rotulo: "ISLA" }, "Isla joyero con cajones y tapa de vidrio");
   A("wc", 3.4, 0.7, R_W, {}, "Sanitario suspendido");
   A("banera", 0.3, 1.55, R_W, { ancho_m: 1.7, fondo_m: 0.8 }, "Bañera exenta frente a la zona verde");
   A("ducha", 2.45, 0.15, 0, { ancho_m: 1.6, fondo_m: 1.15 }, "Ducha doble con vidrio fijo");
   A("lavamanos", 2.15, 2.95, R_N, { ancho_m: 1.7, pocetas: 2 }, "Mesón largo con dos lavamanos");
-  A("mueble", 3.5, 2.95, R_N, { ancho_m: 0.95, fondo_m: 0.5, rotulo: "MAQUILLAJE" }, "Mueble de maquillaje");
+  A("mueble", 3.86, 2.95, R_N, { ancho_m: 1.68, fondo_m: 0.5, rotulo: "MAQUILLAJE" }, "Mueble de maquillaje hasta el muro");
   // Alcobas auxiliares
-  closet(1.15, 6.9, 0, 1.95, "Clóset alcoba 2");
-  A("cama", 3.0, 10.15, R_E, { ancho_m: 1.5, largo_m: 2.0 });
+  closet(1.575, 6.9, 0, 2.8, "Clóset alcoba 2, de muro a muro");
+  A("cama", 3.0, 10.5, R_E, { ancho_m: 1.5, largo_m: 2.0 });
   closet(6.85, 8.2, 0, 2.05, "Clóset alcoba 3");
   A("cama", 7.9, 10.3, R_E, { ancho_m: 1.5, largo_m: 2.0 });
-  A("lavamanos", 4.7, 9.4, R_E, { ancho_m: 1.0 }, "Mueble lavamanos suspendido");
-  A("wc", 4.7, 10.3, R_E, {}, "Sanitario suspendido");
-  A("ducha", 3.925, 11.85, R_N, { ancho_m: 1.55, fondo_m: 1.05 }, "Ducha con mampara");
+  A("lavamanos", 4.7, 9.7, R_E, { ancho_m: 0.9 }, "Mueble lavamanos suspendido");
+  A("wc", 4.7, 10.53, R_E, {}, "Sanitario suspendido");
+  A("ducha", 3.925, 11.85, R_N, { ancho_m: 1.55, fondo_m: 0.9 }, "Ducha con mampara");
   // Oficina
   A("mueble", 10.2, 1.45, R_E, { ancho_m: 1.7, fondo_m: 0.7, rotulo: "ESCRITORIO" }, "Escritorio frente al jardín");
   A("mueble", 9.0, 0.15, 0, { ancho_m: 1.85, fondo_m: 0.35, tipo: "alto", rotulo: "BIBLIOTECA" }, "Biblioteca");
@@ -311,9 +313,9 @@ const NOTES: Record<string, string[]> = {
     "Cotas en metros, a ejes de muro salvo las generales. Muros de 0.15 m.",
     "Fachada 4 (sur, contra el vecino) totalmente cerrada: sin ventanas, rejillas ni desagües.",
     "Dos muros maestros alineados (A y B) ordenan la casa de sur a norte y facilitan la estructura.",
-    "Zona social en la esquina nororiental, abierta a la terraza y a la fachada principal, con la cocina en línea contra el núcleo de servicios.",
-    "Suite principal: alcoba y baño con ventanal a la zona verde, vestier lineal de 6.60 m con clóset de 5.50 m, isla y lucernario L-2, y sanitario en cuarto aparte.",
-    "Jardín de luz bajo lucernario L-1 con apertura motorizada: ilumina la oficina y la cocina. Está cubierto y cuenta dentro de los 180 m².",
+    "Zona social en la esquina nororiental, abierta a la terraza y a la fachada principal, con la cocina en línea contra el muro de la oficina.",
+    "Suite principal: alcoba y baño con ventanal a la zona verde, vestier lineal de 6.60 m con clóset de 6.60 m de muro a muro, isla y lucernario L-2, y sanitario en cuarto aparte.",
+    "Jardín de luz bajo lucernario L-1 con apertura motorizada: ilumina la oficina. Está cubierto y cuenta dentro de los 180 m².",
     "Servicios: desde el parqueadero se entra a ropas y de ahí a la galería. El cuarto útil abre a ropas y el cuarto técnico tiene puerta propia al parqueadero, con 0.90 m libres frente a tableros.",
     "Puertas: principal 1.20 m; suite 1.00 m; alcobas y oficina 0.80 m; baños, cuarto útil y cuarto técnico 0.70 m. Todas abren contra un muro.",
     "Anteproyecto arquitectónico. La estructura y las redes se diseñan después de aprobar esta planta.",
