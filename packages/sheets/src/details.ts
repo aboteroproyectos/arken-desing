@@ -551,7 +551,22 @@ export function drawSections(p: Pen, reader: ModelReader, b: SheetBlock): void {
   const fill = (pts: [number, number][], color: string) => p.out.push({ kind: "polygon", points: pts.map(([x, y]) => p.w(x, y)), style: "hoja", fill: "solid", color, weight: 0 });
   const cellH = (b.h - 10) / 2;
   sections.forEach((sec, i) => {
-    const rv = roofView(sec.face, sec.width, W, L, H, type, slope, eave, t);
+    // Cubierta a una agua: el lado alto sale del volumen, y en el corte paralelo a los aleros la altura es la del
+    // plano de corte (no la del borde), para que el corte muestre la altura real de los espacios.
+    const vol = framed ? undefined : volumes(pr)[0];
+    const high = vol?.high ?? "W";
+    const rv = roofView(sec.face, sec.width, W, L, H, type, slope, eave, t, high, vol?.eaves);
+    const acrossX = high === "W" || high === "E";
+    if (type === "una-agua" && !framed && (sec.face === "E") === acrossX) {
+      const far = high === "W" || high === "S" ? sec.at : (acrossX ? W : L) - sec.at;
+      const zc = H + (slope / 100) * ((acrossX ? W : L) - far);
+      const [lo, hi] = LR[sec.face];
+      const a = -(vol?.eaves?.[lo] ?? eave);
+      const c = sec.width + (vol?.eaves?.[hi] ?? eave);
+      rv.wallTop = () => zc;
+      rv.roof = [[[a, zc], [c, zc], [c, zc + t], [a, zc + t]]];
+      rv.marks = [zc];
+    }
     const top = Math.max(...rv.roof.flat().map(([, z]) => z));
     const cx0 = b.x + 24 + (b.w - 40 - (sec.width + 2 * eave) * mm) / 2 + eave * mm;
     const cy0 = b.y + (1 - i) * cellH + (cellH - top * mm) / 2 + 6;
@@ -589,8 +604,31 @@ export function drawSections(p: Pen, reader: ModelReader, b: SheetBlock): void {
       }
       if (u === undefined) continue;
       const th = w.properties?.["fachada"] ? 0.2 : 0.12;
-      const wallTop = w.properties?.["fachada"] ? Math.min(rv.wallTop(u), z0 + fh + (z0 + fh >= H - 0.01 ? rv.wallTop(u) - H : 0)) : z0 + fh - 0.25;
-      fill([[X(u - th / 2), Y(z0)], [X(u + th / 2), Y(z0)], [X(u + th / 2), Y(wallTop)], [X(u - th / 2), Y(wallTop)]], "#1f2225");
+      const last = z0 + fh >= H - 0.01;
+      const wallTop = w.properties?.["fachada"] ? Math.min(rv.wallTop(u), z0 + fh + (last ? rv.wallTop(u) - H : 0)) : slopedCeil && last ? rv.wallTop(u) - 0.12 : z0 + fh - 0.25;
+      // Vanos que atraviesa el corte: el muro se interrumpe y, si es ventana, se dibuja el vidrio.
+      const len = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y);
+      const along = Math.abs(sec.face === "E" ? sec.at - w.start.x : sec.at - w.start.y);
+      const cuts: { a: number; b: number; glass: boolean }[] = [];
+      for (const id of reader.indices.openingsOfHost(w.id) ?? []) {
+        const o = reader.getEntity(id);
+        if (!o || o.kind !== "Opening" || along > len || along < o.offsetAlongAxis || along > o.offsetAlongAxis + o.width) continue;
+        const f = reader.indices.fillingOfOpening ? [...reader.entities()].find((x) => x.kind === "Window" && reader.indices.fillingOfOpening(o.id) === x.id) : undefined;
+        cuts.push({ a: z0 + o.sillHeight, b: Math.min(wallTop, z0 + o.sillHeight + o.height), glass: !!f });
+      }
+      let from = z0;
+      const solid = (za: number, zb: number) => {
+        if (zb - za > 0.01) fill([[X(u! - th / 2), Y(za)], [X(u! + th / 2), Y(za)], [X(u! + th / 2), Y(zb)], [X(u! - th / 2), Y(zb)]], "#1f2225");
+      };
+      for (const c of cuts.sort((m, n) => m.a - n.a)) {
+        solid(from, c.a);
+        if (c.glass) {
+          p.line([[X(u - 0.02), Y(c.a)], [X(u - 0.02), Y(c.b)]], { weight: 0.18, color: "#4b87b8" });
+          p.line([[X(u + 0.02), Y(c.a)], [X(u + 0.02), Y(c.b)]], { weight: 0.18, color: "#4b87b8" });
+        }
+        from = c.b;
+      }
+      solid(from, wallTop);
     }
     // Escalera
     const sx0 = num(pr, "escalera_x0", NaN);
@@ -622,15 +660,35 @@ export function drawSections(p: Pen, reader: ModelReader, b: SheetBlock): void {
       fill(band.map(([u, z]) => [X(u), Y(z)]), roofColor);
       p.line(prof.map(([u, z]) => [X(u), Y(z)]), { weight: 0.5, color: INK });
     }
+    // Lucernarios que atraviesa el corte (`lucernarios`: [nombre, x0, y0, x1, y1])
+    try {
+      for (const [n, x0, y0, x1, y1] of JSON.parse(str(pr, "lucernarios", "[]")) as [string, number, number, number, number][]) {
+        const hit = sec.face === "E" ? sec.at > x0 && sec.at < x1 : sec.at > y0 && sec.at < y1;
+        if (!hit) continue;
+        const [a, c] = sec.face === "E" ? [y0, y1] : [x0, x1];
+        const pts: [number, number][] = [[a, rv.wallTop(a) - 0.12], [c, rv.wallTop(c) - 0.12], [c, rv.wallTop(c) + t], [a, rv.wallTop(a) + t]];
+        fill(pts.map(([u, z]) => [X(u), Y(z)]), "#cfe2f1");
+        p.line([...pts, pts[0]!].map(([u, z]) => [X(u), Y(z)]), { weight: 0.25 });
+        p.text(`LUCERNARIO ${n}`, X((a + c) / 2), Y(rv.wallTop((a + c) / 2) + t) + 2.5, 2, "center", true, "#41454b");
+      }
+    } catch {
+      /* sin lucernarios */
+    }
     // Nombres de los espacios cortados
     for (const s of spaces) {
       const z0 = levelOf(reader, s.id)?.elevation ?? 0;
-      const xs = s.boundary.map((q) => q.x),
-        ys = s.boundary.map((q) => q.y);
-      const [a0, a1] = sec.face === "E" ? [Math.min(...xs), Math.max(...xs)] : [Math.min(...ys), Math.max(...ys)];
-      if (sec.at < a0 || sec.at > a1) continue;
-      const [b0, b1] = sec.face === "E" ? [Math.min(...ys), Math.max(...ys)] : [Math.min(...xs), Math.max(...xs)];
-      if (b1 - b0 < 1.2) continue;
+      // Tramo del recinto que de verdad cruza el corte (sirve también para recintos en L).
+      const hits: number[] = [];
+      s.boundary.forEach((q, k) => {
+        const n = s.boundary[(k + 1) % s.boundary.length]!;
+        const [pa, pb, ua, ub] = sec.face === "E" ? [q.x, n.x, q.y, n.y] : [q.y, n.y, q.x, n.x];
+        if (pa > sec.at !== pb > sec.at) hits.push(ua + ((ub - ua) * (sec.at - pa)) / (pb - pa));
+      });
+      if (hits.length < 2) continue;
+      hits.sort((m, n) => m - n);
+      let [b0, b1] = [hits[0]!, hits[1]!];
+      for (let k = 2; k + 1 < hits.length; k += 2) if (hits[k + 1]! - hits[k]! > b1 - b0) [b0, b1] = [hits[k]!, hits[k + 1]!];
+      if (b1 - b0 < 1.1) continue;
       p.text((s.name ?? "").toUpperCase(), X((b0 + b1) / 2), Y(z0 + 1.2), 2.2, "center", true, "#41454b");
     }
     // Terreno y niveles
