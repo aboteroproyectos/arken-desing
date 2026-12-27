@@ -643,6 +643,7 @@ const N = {
     "V-3 (baño social): batiente hasta N+2.80 y fijo arriba, vidrio laminado templado esmerilado 6+6 mm.",
     "V-8 (baño principal): paño fijo en vidrio laminado templado 8+8 mm con película inteligente que se opaca con un botón. La fuente va sobre el módulo de accesorios del vestier.",
     "V-11: división en vidrio templado laminado entre la oficina y el hall, con cortina enrollable.",
+    "Todas las ventanas y ventanales llevan perfilería de aluminio negro mate.",
     "Duchas con vidrio templado de 10 mm sin marco.",
     "Acabados completos por espacio en A-06. Verificar todas las medidas en obra antes de fabricar.",
   ],

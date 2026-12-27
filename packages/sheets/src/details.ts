@@ -857,6 +857,8 @@ export function drawWindowSchedule(p: Pen, reader: ModelReader, b: SheetBlock): 
     for (let k = 1; k < parts; k++) p.line([[x + (w * k) / parts, y], [x + (w * k) / parts, y + h]], { weight: 0.35 });
     const ty = w0.trav && w0.trav < w0.height ? y + w0.trav * mm : null;
     if (ty !== null) p.line([[x, ty], [x + w, ty]], { weight: 0.35 });
+    // Marco perimetral, del color de la perfilería.
+    p.rect(x, y, w, h, { weight: 0.5, color: str(projectProps(reader), "estilo_marco_color", INK) });
     const ah = ty !== null ? (ty - y) / 2 : h / 2;
     if (w0.op === "sliding" && parts > 1)
       for (let k = 0; k < parts; k++) {
