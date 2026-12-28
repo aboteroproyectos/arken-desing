@@ -1095,10 +1095,10 @@ const NOTES: Record<string, string[]> = {
   EST: [
     "Estructura principal en acero ASTM A500 Gr. C: columnas HSS 150×150×6 mm en los ejes 1 a 4 y A a C; vigas IPE 220 en la dirección de la pendiente y correas en C galvanizadas de grado 50: C 220×80×20×2.5 mm en la casa, cada 1.24 m, y C 200×60×20×2 mm en el parqueadero, cada 1.00 m.",
     "Parqueadero: solo dos columnas HSS 150×150×6 en las esquinas del eje 5 (sin columna central); viga de borde IPE 220 de 5.85 m de luz con nudos rígidos a momento, vigas IPE 200 hacia la casa y bases empotradas en el pedestal de la Z-1.",
-    "Viga del parqueadero en el eje 5: carga mayorada 5.0 kN/m, M = 21 kN·m (φMn IPE 220 ≈ 98 kN·m); flecha en servicio 10 mm = L/610 (límite L/360).",
+    "Viga del parqueadero en el eje 5: carga mayorada 5.0 kN/m, M = 21 kN·m (φMn IPE 220 ≈ 64 kN·m); flecha en servicio 10 mm = L/610 (límite L/360).",
     "Fachada 1 (eje 4, entre B y C): viga de borde HSS 200×100×6 con su cara inferior a N+4.30 sobre el ventanal; flecha ≤ L/500 y perfil superior de la ventanería con holgura de 15 mm para que el vidrio no reciba carga.",
     "Pérgola: columnas HSS 120×120×5 en el eje D, vigas HSS 200×100×5 y listones de teca 50×150 mm cada 0.45 m.",
-    "Correas, luz 5.93 m: flecha en servicio 14 mm en la casa y 15 mm en el parqueadero (límite L/360 = 16 mm).",
+    "Correas, luz 5.93 m: flecha en servicio 14.9 mm en la casa y 15.9 mm en el parqueadero (límite L/360 = 16.5 mm).",
     "Eje A, sobre el lindero sur: zapatas medianeras Z-2 de 1.00 × 1.00 m corridas hacia adentro. Ninguna parte de la cimentación pasa al lote vecino. La excentricidad la toman las vigas de amarre hacia el eje B.",
     "Cimentación: zapatas aisladas Z-1 de 1.00 × 1.00 × 0.40 m en concreto 28 MPa, refuerzo #4 cada 0.15 en ambas direcciones, pedestal 0.40 × 0.40 con platina base y pernos de anclaje.",
     "Vigas de amarre VA-1 de 0.30 × 0.30 m en concreto 21 MPa entre zapatas, por los ejes.",
