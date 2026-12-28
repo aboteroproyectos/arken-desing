@@ -34,6 +34,8 @@ export interface ReportOptions {
   readonly date?: string;
   /** Capítulos adicionales (por ejemplo, topografía y movimiento de tierras). */
   readonly extra?: readonly ReportChapter[];
+  /** Número de planos del juego, cuando no sale de los planos del modelo. */
+  readonly sheets?: number;
 }
 
 export interface ReportChapter {
@@ -83,7 +85,7 @@ function tableChecks(t: Table, label: (cells: readonly string[]) => string): Che
 
 // ─── Capítulos ───────────────────────────────────────────────
 
-function chapterProject(reader: ModelReader): ReportChapter {
+function chapterProject(reader: ModelReader, sheetCount?: number): ReportChapter {
   const pr = project(reader);
   const tb = pr?.titleBlock ?? {};
   const spaces = [...reader.entities()].filter((x): x is Space => x.kind === "Space");
@@ -91,7 +93,7 @@ function chapterProject(reader: ModelReader): ReportChapter {
   const built = projectNumber(reader, "area_construida_m2", 0);
   const W = projectNumber(reader, "casa_xmax", 0) - projectNumber(reader, "casa_xmin", 0);
   const L = projectNumber(reader, "casa_ymax", 0) - projectNumber(reader, "casa_ymin", 0);
-  const sheets = [...reader.entities()].filter((x) => x.kind === "Sheet").length;
+  const sheets = sheetCount ?? [...reader.entities()].filter((x) => x.kind === "Sheet").length;
   const rows: [string, string][] = [
     ["Proyecto", e(tb["proyecto"] ?? pr?.name ?? "")],
     ["Localización", e(tb["localizacion"] ?? "")],
@@ -115,7 +117,7 @@ function chapterElectric(reader: ModelReader): ReportChapter {
   const d = serviceDemand(reader);
   let html = norms([
     "NTC 2050 (Código Eléctrico Colombiano): Sec. 210, 220, 240, 250 y 310.",
-    "RETIE, Resolución 40117 de 2024 del Ministerio de Minas y Energía.",
+    "RETIE, Resolución 40117 de 2024 del Ministerio de Minas y Energía, modificada por la Resolución 40284 de 2026.",
     "Conductores de cobre THHN/THWN-2, ampacidad a 75 °C (NTC 2050 Tabla 310-16).",
   ]);
   html += h3("Método");
@@ -143,7 +145,8 @@ function chapterElectric(reader: ModelReader): ReportChapter {
   html += h3("Acometida y totalizador");
   html += p("Carga de la vivienda por el método estándar de NTC 2050 Sec. 220: alumbrado general a 32 VA/m², 1 500 VA por circuito de pequeños artefactos y de lavandería, los primeros 3 000 VA al 100 % y el resto al 35 %; artefactos fijos al 75 % cuando son cuatro o más; cargadores de vehículo eléctrico al 100 % del límite de su gestión de carga.");
   html += tableHtml(demandTable(reader));
-  html += eq(`I = ${f(d.demandVA, 0)} VA / 240 V = ${f(d.currentA, 1)} A → 1,1 × I = ${f(d.currentA * 1.1, 1)} A → totalizador 2P-${d.mainBreakerA} A`);
+  const tight = d.mainBreakerA < d.currentA * 1.1;
+  html += eq(`I = ${f(d.demandVA, 0)} VA / 240 V = ${f(d.currentA, 1)} A ${tight ? `≤ ${d.mainBreakerA} A` : `→ 1,1 × I = ${f(d.currentA * 1.1, 1)} A`} → totalizador 2P-${d.mainBreakerA} A${tight ? ` (reserva ${f((1 - d.currentA / d.mainBreakerA) * 100, 1)} %, menor del 10 % habitual)` : ""}`);
   const checks: Check[] = results.map((r) => ({ item: `Circuito ${r.circuit.number}`, ok: r.issues.length === 0, detail: r.issues.join("; ") || `I ${f(r.currentA, 1)} A, ΔV ${f(r.dropPct, 2)} %` }));
   return { title: "Instalaciones eléctricas", html, checks };
 }
@@ -151,7 +154,7 @@ function chapterElectric(reader: ModelReader): ReportChapter {
 function chapterLighting(reader: ModelReader): ReportChapter {
   const t = lightingTable(reader);
   if (!t.rows.length) return { title: "Iluminación", html: p("El modelo no tiene espacios con nivel de iluminación objetivo.") };
-  let html = norms(["RETILAP (Reglamento Técnico de Iluminación y Alumbrado Público), Tabla 410.1 de niveles de iluminancia.", "Método de los lúmenes (cavidad zonal)."]);
+  let html = norms(["RETILAP (Reglamento Técnico de Iluminación y Alumbrado Público), Resolución 40150 de 2024, modificada por la Resolución 40286 de 2026.", "Método de los lúmenes (cavidad zonal)."]);
   html += h3("Método");
   html += eq("E = Φ · CU · FM / A");
   html += p("Φ es el flujo total de las luminarias dentro del espacio, CU el coeficiente de utilización del local, FM el factor de mantenimiento y A el área. Se acepta el espacio cuando E ≥ 90 % del nivel objetivo.");
@@ -240,14 +243,14 @@ function chapterSolar(reader: ModelReader): ReportChapter {
 // ─── Documento ───────────────────────────────────────────────
 
 /** Capítulos de cálculo del modelo (sin los adicionales). */
-export function reportChapters(reader: ModelReader): ReportChapter[] {
-  return [chapterProject(reader), chapterElectric(reader), chapterLighting(reader), chapterWater(reader), chapterSanitary(reader), chapterGas(reader), chapterSolar(reader)];
+export function reportChapters(reader: ModelReader, sheets?: number): ReportChapter[] {
+  return [chapterProject(reader, sheets), chapterElectric(reader), chapterLighting(reader), chapterWater(reader), chapterSanitary(reader), chapterGas(reader), chapterSolar(reader)];
 }
 
 export function calcReportHtml(reader: ModelReader, opts: ReportOptions = {}): string {
   const pr = project(reader);
   const tb = pr?.titleBlock ?? {};
-  const chapters = [...reportChapters(reader), ...(opts.extra ?? [])];
+  const chapters = [...reportChapters(reader, opts.sheets), ...(opts.extra ?? [])];
   const checks = chapters.flatMap((c, i) => (c.checks ?? []).map((k) => ({ ...k, ch: i + 1 })));
   const bad = checks.filter((c) => !c.ok);
   const title = tb["proyecto"] ?? pr?.name ?? "Proyecto";

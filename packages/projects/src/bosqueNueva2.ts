@@ -44,8 +44,9 @@ export function buildBosqueNueva2(): BimModel {
   Object.assign(props, {
     materiales: JSON.stringify(MATERIALES_BOSQUE2),
     unifilar_notas: UNIFILAR_BOSQUE2,
-    acometida: "Acometida subterránea 2#2/0 + 1#2/0(N) + 1#6(T) Cu THWN-2 en PVC Ø 3\"",
+    acometida: "Acometida subterránea 2#3/0 + 1#3/0(N) + 1#4(T) Cu THWN-2 en PVC Ø 3\"",
     carga_gestionada_limite_VA: 19000,
+    totalizador_A: 200, // acometida de 200 A, dos baños calentando a la vez
     chapa_madera: "madera oscura",
     ventanas_por_codigo: true,
     puertas_especificacion: JSON.stringify({
@@ -54,7 +55,7 @@ export function buildBosqueNueva2(): BimModel {
       persiana: ["Persiana en aluminio negro, igual a la perfilería, con panel interior hermético", "#16181a"],
       "persiana-ventilada": ["Persiana en aluminio negro, igual a la perfilería, ventilada y con malla", "#16181a"],
     }),
-    convenciones_nombres: JSON.stringify({ calentador: "Calentador de paso: eléctrico en baños y cocina; a gas 16 L/min, cámara estanca, en ropas", inversor: "Inversor híbrido 12 kW 120/240 V con 3 MPPT, sin baterías" }),
+    convenciones_nombres: JSON.stringify({ calentador: "Calentador de paso: eléctrico en el baño principal y el de alcobas; a gas 16 L/min, cámara estanca, en ropas", inversor: "Inversor híbrido 12 kW 120/240 V con 3 MPPT, sin baterías" }),
     estilo_nombre: "Contemporáneo piedra volcánica negra, madera oscura y vidrio",
     estilo_muro_color: "#393b3f",
     estilo_base_color: "#393b3f",

@@ -1,5 +1,5 @@
 // CASA BOSQUE · OPCIÓN 2: estructura, redes, acabados y planos técnicos sobre la planta aprobada (R4, 27-12-2026).
-// Mismos criterios de servicio de la Casa Bosque de Agua (calentadores eléctricos por baño y cocina, gas natural,
+// Mismos criterios de servicio de la Casa Bosque de Agua (calentador a gas en ropas y eléctricos en los dos baños de alcobas, gas natural,
 // inversor sin baterías, pozo séptico bajo el parqueadero). Nada sale ni se apoya fuera del lindero sur.
 
 import type { Id, Vec2 } from "@arken/core";
@@ -220,9 +220,10 @@ function electrica(b: ProjectBuilder): void {
   C("C19", "Domótica, rack, CCTV, WiFi y detectores (UPS 2 kVA)", 120, "B", 20, "12", t34, "fijo", true);
   C("C20", "Calentador eléctrico de paso baño principal 9.5 kW", 240, "AB", 50, "6", "PVC 1\"", "fijo", true);
   C("C21", "Calentador eléctrico de paso baño alcobas 9.5 kW", 240, "AB", 50, "6", "PVC 1\"", "fijo", true);
-  C("C22", "Calentador eléctrico de paso baño de servicio 7.2 kW", 240, "AB", 40, "8", "PVC 1\"", "fijo", true);
-  C("C23", "Calentador eléctrico de paso baño social 3.5 kW", 240, "AB", 20, "12", t34, "fijo", true);
-  C("C24", "Calentador eléctrico de paso cocina 5.5 kW", 240, "AB", 30, "10", t34, "fijo", true);
+  // C22 a C24 eran los calentadores de servicio, baño social y cocina: los atiende el calentador a gas de ropas (Adolfo, 28-12-2026).
+  C("C22", "Reserva equipada", 120, "A", 20, "12", "—", "reserva");
+  C("C23", "Reserva equipada", 120, "B", 20, "12", "—", "reserva");
+  C("C24", "Reserva equipada", 120, "A", 20, "12", "—", "reserva");
   C("C25", "Cortinas, lucernarios motorizados, vidrio inteligente y chimenea", 120, "B", 20, "12", t34, "fijo");
   C("C26", "Inversor híbrido 12 kW (conexión a red, sin baterías)", 240, "AB", 60, "6", "PVC 1-1/4\"", "inversor");
   C("C27", "Jacuzzi (bomba, blower y calefactor) 7.5 kW", 240, "AB", 50, "6", "PVC 1\"", "fijo", true);
@@ -263,11 +264,8 @@ function electrica(b: ProjectBuilder): void {
   E("C17", [["salida-motor", 1920, [[21.9, 13.3, 0.5, "Equipo de presión"]]]]);
   E("C18", [["toma-ip", 180, [[2.75, 12.12, 0.4], [8.1, 12.12, 0.4], [11.75, 12.12, 0.4], [15.12, 4.65, 0.4], [-0.1, 3.05, 0.4]]]], k10);
   E("C19", [["toma-especial", 800, [[RACK.x, 2.25, 0.5, "Rack de comunicaciones (UPS 2 kVA)"]]]]);
-  E("C20", [["toma-240", 9500, [[2.95, 2.8, 0.45, "Calentador eléctrico baño principal 9.5 kW"]]]], k6);
-  E("C21", [["toma-240", 9500, [[4.6, 10.2, 1.9, "Calentador eléctrico baño alcobas 9.5 kW"]]]], k6);
-  E("C22", [["toma-240", 7200, [[8.15, 1.9, 1.9, "Calentador eléctrico baño de servicio 7.2 kW"]]]], k8);
-  E("C23", [["toma-240", 3500, [[13.65, 4.45, 0.4, "Calentador eléctrico baño social 3.5 kW"]]]]);
-  E("C24", [["toma-240", 5500, [[11.85, 4.85, 0.4, "Calentador eléctrico cocina 5.5 kW"]]]], k10);
+  E("C20", [["toma-240", 9500, [[2.15, 2.8, 0.45, "Calentador eléctrico baño principal 9.5 kW"]]]], k6);
+  E("C21", [["toma-240", 9500, [[4.6, 9.95, 0.45, "Calentador eléctrico baño alcobas 9.5 kW"]]]], k6);
   E("C25", [["toma-especial", 60, [[4.95, 2.6, 2.3, "Fuente del vidrio inteligente de V-8, registrable sobre el módulo de accesorios"], [9.95, 1.95, 2.8, "Motor lucernario L-1"], [8.6, 1.95, 2.8, "Motor lucernario L-5"], [6.6, 5.95, 2.8, "Motor lucernario L-6"]]], ["toma-especial", 100, [[12.4, 11.75, 0.3, "Chimenea a gas (ventilador y encendido)"]]]]);
   E("C27", [["toma-240", 7500, [[5.3, 13.6, 0.5, "Jacuzzi (caja IP66, diferencial 30 mA)"]]]], k6);
   E("C28", [["toma-especial", 1200, [[13.45, 2.6, 1.1, "Secadora por condensación"]]]]);
@@ -330,7 +328,7 @@ function electrica(b: ProjectBuilder): void {
   I(c3, "C3", "baliza", [[-2.0, 1.0], [-2.0, 5.0], [-2.0, 9.0], [17.0, 8.2], [19.0, 8.2], [21.0, 8.2], [16.2, 12.5], [-6.0, 12.8], [-0.8, 12.8], [-6.0, 18.2], [-0.8, 18.2]], { w: 5, va: 5, lm: 300 }, 0.6);
   runs.push({ c: "C3", pts: c3, disc: "ILU", cond: k10 });
   for (const r of runs) b.run_(r.disc, "CIR", orthoPath([TG, ...chain(TG, r.pts)], "y"), { circuito: r.c, tablero: "TG", conductor: r.cond, rotulo_t: 0.5 }, `${r.c} · ${r.cond}`);
-  b.run_("ELE", "ACO", [v(22.6, 8.7), v(21.4, 8.7), v(21.4, 6.2), v(15.3, 6.2), v(15.3, 1.35), TG], { conductor: "2#2/0+1#2/0N+1#6T" }, "Acometida 2#2/0+1#2/0(N)+1#6(T) Cu · PVC 3\"");
+  b.run_("ELE", "ACO", [v(22.6, 8.7), v(21.4, 8.7), v(21.4, 6.2), v(15.3, 6.2), v(15.3, 1.35), TG], { conductor: "2#3/0+1#3/0N+1#4T" }, "Acometida 2#3/0+1#3/0(N)+1#4(T) Cu · PVC 3\"");
 }
 
 // ─── DOMÓTICA Y COMUNICACIONES ─────────────────────────────────
@@ -395,13 +393,12 @@ function hidraulica(b: ProjectBuilder): void {
   H("bomba", 21.6, 13.3, 0.3, {}, "Equipo de presión 1 HP, 40 m.c.a., tanque 80 L");
   H("filtro", 21.0, 13.3, 0.3, {}, "Filtro de sedimentos + carbón activado");
   const cal = (x: number, y: number, h: number, n: string) => H("calentador", x, y, h, { uc_ac: 0, tipo: "electrico" }, n);
-  cal(2.95, 2.8, 0.45, "Calentador eléctrico de paso 9.5 kW bajo el mesón, baño principal");
-  cal(4.6, 10.2, 1.9, "Calentador eléctrico de paso 9.5 kW, baño alcobas");
-  cal(8.15, 1.9, 1.9, "Calentador eléctrico de paso 7.2 kW, baño de servicio");
-  cal(13.65, 4.45, 0.4, "Calentador eléctrico de paso 3.5 kW bajo lavamanos, baño social");
-  cal(11.85, 4.85, 0.4, "Calentador eléctrico de paso 5.5 kW bajo mesón, cocina");
-  H("calentador", 14.37, 2.6, 1.6, { uc_ac: 0, tipo: "gas" }, "Calentador de agua a gas 16 L/min sobre el lavadero (ver G-01)");
+  cal(2.15, 2.8, 0.45, "Calentador eléctrico de paso 9.5 kW, baño principal, bajo el mueble de lavamanos");
+  cal(4.6, 9.95, 0.45, "Calentador eléctrico de paso 9.5 kW, baño alcobas, bajo el lavamanos");
+  H("calentador", 14.37, 2.6, 1.6, { uc_ac: 0, tipo: "gas" }, "Calentador de agua a gas 16 L/min sobre el lavadero: ropas, cocina, baño de servicio y baño social");
   const P = (sym: string, x: number, y: number, h: number, af: number, ac: number, name: string) => H(sym, x, y, h, { uc_af: af, ...(ac ? { uc_ac: ac } : {}) }, name);
+  H("calentador-previsto", 13.7, 2.6, 1.6, {}, "Espacio y salidas para un segundo calentador a gas de 26 kW, en paralelo con el primero");
+  for (const [x, y, n] of [[3.45, 2.7, "VI-1 Interconexión baño principal"], [4.5, 8.5, "VI-2 Interconexión baño alcobas"]] as const) H("valvula-ac", x, y, 2.5, {}, n);
   P("punto-afac", 0.95, 2.2, 0.6, 2, 2, "Bañera baño principal");
   P("punto-afac", 2.45, 0.3, 1.1, 1.5, 1.5, "Ducha doble baño principal");
   P("punto-afac", 1.7, 2.85, 0.55, 0.75, 0.75, "Lavamanos 1 baño principal");
@@ -418,7 +415,7 @@ function hidraulica(b: ProjectBuilder): void {
   P("punto-afac", 11.85, 4.25, 0.5, 1.5, 1.5, "Lavaplatos");
   P("punto-af", 11.85, 3.55, 0.4, 1.5, 0, "Lavavajillas");
   P("punto-af", 9.75, 2.9, 0.3, 0.5, 0, "Nevecón (dispensador)");
-  P("punto-af", 13.3, 2.6, 1.0, 2, 0, "Lavadora");
+  P("punto-afac", 13.3, 2.6, 1.0, 2, 2, "Lavadora");
   P("punto-afac", 14.2, 2.6, 1.0, 2, 2, "Lavadero (fregadero y tanque)");
   P("punto-af", 3.0, 13.0, 0.3, 2, 0, "Llenado jacuzzi");
   H("llave-jardin", -0.2, 3.0, 0.5, { uc_af: 2 }, "Llave de jardín zona verde occidental");
@@ -433,13 +430,15 @@ function hidraulica(b: ProjectBuilder): void {
   R("AF", "T-2 Ø40", [[15.3, 3.15], [12.5, 3.15], [12.5, 2.88], [11.6, 2.88]], t("T-2 Registro general → cocina", 35.75, 33, "Multicapa 40"));
   R("AF", "Ø20", [[13.3, 3.15], [13.3, 2.6]]);
   R("AF", "Ø20", [[14.2, 3.15], [14.2, 2.6]]);
+  R("AF", "Ø25", [[14.5, 3.15], [14.5, 2.6], [14.37, 2.6]]);
+  R("AF", "Ø25", [[13.8, 3.15], [13.8, 2.6], [13.7, 2.6]]);
   R("AF", "T-3 Ø25", [[13.75, 3.15], [13.75, 4.4], [13.95, 4.4]], t("T-3 Ramal baño social", 3.75, 20, "Multicapa 25"));
   R("AF", "Ø16", [[13.95, 4.4], [14.65, 4.4]]);
-  R("AF", "T-4 Ø20", [[11.6, 2.88], [11.6, 3.55], [11.85, 3.55], [11.85, 4.85]], t("T-4 Ramal cocina", 3, 16, "Multicapa 20"));
-  R("AF", "T-5 Ø40", [[11.6, 2.88], [5.2, 2.88]], t("T-5 Troncal a la suite", 28, 33, "Multicapa 40"));
+  R("AF", "T-4 Ø20", [[11.6, 2.88], [11.6, 3.55], [11.85, 3.55], [11.85, 4.25]], t("T-4 Ramal cocina", 3, 16, "Multicapa 20"));
+  R("AF", "T-5 Ø40", [[11.6, 2.88], [5.2, 2.88]], t("T-5 Troncal a la suite", 25, 33, "Multicapa 40"));
   R("AF", "T-6 Ø25", [[8.3, 2.88], [8.3, 2.25], [8.15, 2.25], [8.15, 0.6]], t("T-6 Ramal baño de servicio", 5.25, 20, "Multicapa 25"));
-  R("AF", "T-7 Ø32", [[5.2, 2.88], [2.95, 2.88], [2.95, 2.8]], t("T-7 Suite → calentador", 10, 26, "Multicapa 32"));
-  R("AF", "Ø20", [[2.95, 2.88], [0.95, 2.88], [0.95, 2.2]]);
+  R("AF", "T-7 Ø32", [[5.2, 2.88], [2.15, 2.88], [2.15, 2.8]], t("T-7 Suite → calentador", 10, 26, "Multicapa 32"));
+  R("AF", "Ø20", [[2.15, 2.88], [0.95, 2.88], [0.95, 2.2]]);
   R("AF", "Ø16", [[4.55, 2.88], [4.55, 1.05], [3.5, 1.05], [3.5, 0.95]]);
   R("AF", "Ø20", [[3.15, 2.88], [3.15, 0.3], [2.45, 0.3]]);
   R("AF", "Ø20", [[0.95, 2.88], [-0.2, 2.88], [-0.2, 3.0]]);
@@ -447,17 +446,26 @@ function hidraulica(b: ProjectBuilder): void {
   R("AF", "Ø20", [[4.6, 11.4], [4.6, 11.65], [3.0, 11.65], [3.0, 13.0]]);
   R("AF", "Ø20", [[3.0, 12.2], [8.1, 12.2]]);
   R("AF", "Ø20", [[15.3, 5.1], [15.2, 5.1]]);
-  R("AC", "Ø20", [[2.95, 2.8], [2.95, 2.7], [1.1, 2.7], [1.1, 2.2], [0.95, 2.2]], t("AC-1 Calentador baño principal → bañera y lavamanos", 3.5, 16, "Multicapa 20 aislada"));
-  R("AC", "Ø20", [[2.95, 2.7], [2.95, 0.45], [2.45, 0.45], [2.45, 0.3]]);
+  R("AC", "Ø20", [[2.15, 2.8], [2.15, 2.7], [1.1, 2.7], [1.1, 2.2], [0.95, 2.2]], t("AC-1 Calentador baño principal → bañera y lavamanos", 3.5, 16, "Multicapa 20 aislada"));
+  R("AC", "Ø20", [[2.15, 2.7], [2.95, 2.7], [2.95, 0.45], [2.45, 0.45], [2.45, 0.3]]);
   R("AC", "Ø16", [[1.7, 2.7], [1.7, 2.85]]);
   R("AC", "Ø16", [[2.6, 2.7], [2.6, 2.85]]);
-  R("AC", "Ø16", [[4.6, 10.2], [4.5, 10.2], [4.5, 11.4], [4.6, 11.4]], t("AC-2 Calentador baño alcobas", 2.25, 12, "Multicapa 16 aislada"));
-  R("AC", "Ø16", [[4.5, 10.2], [4.5, 9.7], [4.6, 9.7]]);
-  R("AC", "Ø16", [[8.15, 1.9], [8.25, 1.9], [8.25, 0.6], [8.15, 0.6]], t("AC-3 Calentador baño de servicio", 2.25, 12, "Multicapa 16 aislada"));
+  R("AC", "Ø16", [[4.6, 9.95], [4.5, 9.95], [4.5, 11.4], [4.6, 11.4]], t("AC-2 Calentador baño alcobas", 2.25, 12, "Multicapa 16 aislada"));
+  R("AC", "Ø16", [[4.5, 9.95], [4.5, 9.7], [4.6, 9.7]]);
+  // Red interconectada (decisión de Adolfo, 28-12-2026): el calentador a gas alimenta la troncal, ropas, cocina, servicio y
+  // baño social; el baño principal y el de alcobas tienen calentador eléctrico propio y se unen con VI-1 y VI-2.
+  R("AC", "Ø16", [[14.37, 2.75], [14.2, 2.75], [14.2, 2.6]]);
+  R("AC", "AC-3 Ø32", [[14.37, 2.6], [14.37, 2.75], [14.37, 3.0], [13.6, 3.0]], t("AC-3 Calentador a gas → troncal", 15.75, 26, "Multicapa 32 aislada"));
+  R("AC", "Ø25", [[13.7, 3.0], [13.7, 2.6]]);
+  R("AC", "Ø16", [[13.2, 3.0], [13.2, 2.6], [13.3, 2.6]]);
+  R("AC", "AC-4 Ø32", [[13.6, 3.0], [12.35, 3.0], [12.35, 2.7], [11.75, 2.7]], t("AC-4 Troncal ropas → cocina", 13, 26, "Multicapa 32 aislada"));
+  R("AC", "AC-5 Ø32", [[11.75, 2.7], [8.6, 2.7], [5.35, 2.7]], t("AC-5 Troncal cocina → suite", 9.5, 26, "Multicapa 32 aislada"));
+  R("AC", "AC-6 Ø16", [[8.6, 2.7], [8.6, 1.9], [8.25, 1.9], [8.25, 0.6], [8.15, 0.6]], t("AC-6 Ramal baño de servicio", 2.25, 12, "Multicapa 16 aislada"));
   R("AC", "Ø16", [[8.25, 1.9], [8.25, 2.15], [8.15, 2.15], [8.15, 2.25]]);
-  R("AC", "Ø16", [[13.65, 4.45], [13.65, 4.55], [13.95, 4.55], [13.95, 4.4]], t("AC-4 Calentador baño social", 0.75, 12, "Multicapa 16 aislada"));
-  R("AC", "Ø16", [[11.85, 4.85], [11.75, 4.85], [11.75, 4.25], [11.85, 4.25]], t("AC-5 Calentador cocina", 1.5, 12, "Multicapa 16 aislada"));
-  R("AC", "Ø16", [[14.37, 2.6], [14.37, 2.75], [14.2, 2.75], [14.2, 2.6]], t("AC-6 Calentador a gas → lavadero", 2, 12, "Multicapa 16 aislada"));
+  R("AC", "AC-7 Ø16", [[13.6, 3.0], [13.6, 4.55], [13.95, 4.55], [13.95, 4.4]], t("AC-7 Ramal baño social", 0.75, 12, "Multicapa 16 aislada"));
+  R("AC", "AC-8 Ø16", [[11.75, 2.7], [11.75, 4.25], [11.85, 4.25]], t("AC-8 Ramal cocina", 1.5, 12, "Multicapa 16 aislada"));
+  R("AC", "AC-9 Ø20", [[5.35, 2.7], [2.95, 2.7]], t("AC-9 Interconexión baño principal (VI-1)", 5, 16, "Multicapa 20 aislada"));
+  R("AC", "AC-10 Ø16", [[5.35, 2.7], [5.35, 7.15], [4.5, 7.15], [4.5, 9.7]], t("AC-10 Interconexión baño alcobas (VI-2)", 2.25, 12, "Multicapa 16 aislada"));
 }
 
 // ─── SANITARIA Y LLUVIAS ───────────────────────────────────────
@@ -568,13 +576,14 @@ function gas(b: ProjectBuilder): void {
   const gp = (x: number, y: number, name: string) => b.device("GAS", "punto-gas", v(x, y), 0.5, { ocultar_rotulo: true }, { name });
   gp(10.7, 6.0, "Salida estufa (bajo piso en camisa)");
   gp(14.65, 3.0, "Salida calentador");
+  gp(13.7, 2.75, "Salida taponada para un segundo calentador de agua a gas (26 kW)");
   gp(13.6, 11.75, "Salida chimenea");
   gp(11.3, 13.3, "Salida asador");
   gp(-3.4, 14.3, "Salida fogata (válvula de corte en caja de piso)");
   const R = (tag: string, pts: [number, number][], tramo: string, kw: number, di_mm: number, diametro: string, ruta = false, vertical_m = 0) =>
     b.run_("GAS", "GAS", pts.map(([x, y]) => v(x, y)), { tramo, kw, di_mm, diametro, ...(ruta ? { ruta_critica: true } : {}), ...(vertical_m ? { vertical_m } : {}) }, tag);
-  R("G-1 PE 40", [[22.6, 9.6], [21.8, 9.6], [21.8, 8.1], [15.6, 8.1]], "G-1 Medidor → fachada 1", 70, 32.6, "PE 40 mm SDR 11", true, 0.6);
-  R("G-2 Ø25", [[15.6, 8.1], [15.6, 3.16], [14.65, 3.16], [14.65, 3.0], [14.37, 2.75]], "G-2 Ramal ropas (calentador)", 26, 26, "PE-AL-PE 2532", false, 1.6);
+  R("G-1 PE 40", [[22.6, 9.6], [21.8, 9.6], [21.8, 8.1], [15.6, 8.1]], "G-1 Medidor → fachada 1", 96, 32.6, "PE 40 mm SDR 11", true, 0.6);
+  R("G-2 Ø25", [[15.6, 8.1], [15.6, 3.16], [14.65, 3.16], [14.65, 3.0], [14.37, 2.75], [13.7, 2.75]], "G-2 Ramal ropas (calentadores, actual y previsto)", 52, 26, "PE-AL-PE 2532", false, 1.6);
   R("G-3 Ø20", [[15.6, 6.25], [10.7, 6.25], [10.7, 6.0]], "G-3 → estufa (bajo piso en camisa)", 11, 20, "PE-AL-PE 2025");
   R("G-4 Ø25", [[15.6, 8.1], [15.6, 12.3], [13.6, 12.3]], "G-4 Fachada 1 → fachada 2 (enterrado)", 33, 26, "PE-AL-PE 2532", true);
   R("G-4a Ø16", [[13.6, 12.3], [13.6, 11.75]], "G-4a → chimenea", 8, 16, "PE-AL-PE 1620");
@@ -602,7 +611,7 @@ function solar(b: ProjectBuilder, level: Id, roof: Id): void {
   b.levelId = level;
 }
 /** Cadenas de 8 módulos: nombre, x0, y0, columnas, filas. Libres de lucernarios, chimenea y remates. */
-export const PANELES: readonly [string, number, number, number, number][] = [["S1", 0.15, 1.2, 2, 4], ["S2", 0.15, 8.2, 4, 2], ["S3", 12.12, 1.0, 1, 8]];
+export const PANELES: readonly [string, number, number, number, number][] = [["S1", 0.15, 1.2, 2, 4], ["S2", 0.15, 8.2, 4, 2], ["S3", 12.17, 1.0, 1, 8]];
 
 // ─── PLANOS ────────────────────────────────────────────────────
 function planos(b: ProjectBuilder, level: Id, roof: Id): void {
@@ -680,7 +689,7 @@ const N = {
   ELE: [
     "Diseño según RETIE y NTC 2050. Sistema monofásico trifilar 120/240 V.",
     "Tablero TG, inversor, combinadora y rack en el cuarto técnico, con 0.90 m libres frente al tablero.",
-    "Calentadores eléctricos de paso en cada baño y en la cocina, en circuitos de 240 V. Un relé de prioridad limita calentadores y jacuzzi a 19 kW simultáneos: dos baños a la vez, y el jacuzzi pausa su calefactor.",
+    "Calentadores eléctricos de paso en el baño principal y en el de alcobas, en circuitos de 240 V. Un relé de prioridad limita calentadores y jacuzzi a 19 kW simultáneos: los dos baños a la vez, y el jacuzzi pausa su calefactor.",
     "Tomas generales a 0.30 m y de mesón a 1.10 m. GFCI en cocina, baños, ropas y exteriores.",
     "Cargadores EV de 7.7 kW sobre el muro de la fachada 1; entre ambos no superan 40 A.",
     "Jacuzzi: 2P-50 A con diferencial 30 mA en caja IP66.",
@@ -713,7 +722,9 @@ const N = {
   HID: [
     "Diseño según NTC 1500, caudales por el método de Hunter.",
     "Red de la parcelación a tanque de 2 000 L y equipo de presión de 1 HP.",
-    "Agua caliente con calentador eléctrico de paso en cada baño y en la cocina; el calentador a gas atiende el lavadero.",
+    "Agua caliente: una sola red interconectada. El calentador a gas sobre el lavadero alimenta ropas, cocina, baño de servicio y baño social; el baño principal y el de alcobas tienen calentador eléctrico propio.",
+    "Uso normal: VI-1 y VI-2 cerradas, cada calentador sirve su zona. Toda la casa a gas: se cierran los registros de los calentadores eléctricos y se abren VI-1 y VI-2. Cada calentador lleva registro a la entrada y a la salida, y válvula antirretorno a la salida.",
+    "El calentador a gas de ropas puede dar agua a todos los puntos. El de 16 L/min atiende unos dos a la vez; para toda la casa queda espacio, agua y gas para un segundo en paralelo (CAL 2) o uno solo de hasta 52 kW.",
     "Multicapa PEX-AL-PEX por cielo; agua caliente aislada.",
     "Presión mínima 10 m.c.a.; velocidad máxima 2.0 m/s. Prueba a 150 psi durante 2 h.",
   ],
@@ -727,6 +738,7 @@ const N = {
     "Diseño según NTC 2505 y NTC 3631. Gas natural a 20 mbar.",
     "Calentador de agua a gas (26 kW, 16 L/min) sobre el lavadero de la zona de ropas, en la ubicación indicada por el propietario: tiro forzado, cámara estanca y ducto concéntrico por la cubierta. Lo valida un instalador certificado.",
     "Ropas no tiene ventana: el calentador no toma aire del recinto ni saca gases en él. La zona tiene extractor a cubierta, entrada de aire por la holgura de la puerta a la galería y detectores de gas y CO que cierran la electroválvula.",
+    "El calentador a gas alimenta la red de agua caliente, interconectada en toda la casa (H-01). Queda una salida taponada y el paso del ducto para un segundo calentador de 26 kW; la red y el medidor G6 se calculan con él (96 kW).",
     "Demás artefactos: estufa de la barra, chimenea de la sala, asador y fogata exterior.",
     "Tubería enterrada en PE a 0.60 m con cinta de señalización; interior en PE-AL-PE. Tramo a la estufa bajo piso en camisa.",
     "Válvula de corte en cada artefacto y electroválvula general comandada por los detectores.",
