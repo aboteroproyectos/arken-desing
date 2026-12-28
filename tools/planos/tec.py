@@ -581,7 +581,7 @@ def fv01(D):
             h.text(v.X((b[0] + b[2]) / 2), v.Y((b[1] + b[3]) / 2) - .9, e.get("tag") or t, 2.5, b=True, a="c", c=c, bg="#ffffff")
     vt = [(e["position"]["x"], e["position"]["y"]) for e in D.dev if e["symbol"] == "ventilacion"]
     for a, b in vt: h.circ(v.X(a), v.Y(b), 1.2, "#ffffff", "#7a4a1e", .35)
-    tapa = [(a, b_) for a, b_ in vt if any(box(*q).distance(Point(a, b_)) < .14 for _, q in PP)]
+    tapa = [(a, b_) for a, b_ in vt if any(round(box(*q).distance(Point(a, b_)), 3) < .15 for _, q in PP)]
     if tapa: h.avisos.append(f"ventilación bajo módulo: {tapa}")
     if vt: a, b = max(vt, key=lambda q: q[1]); h.llamado(v.X(a), v.Y(b), v.X(a) + 4, v.Y(b) + 5, "Ventilación sanitaria", 2.3)
     for r in D.run:
