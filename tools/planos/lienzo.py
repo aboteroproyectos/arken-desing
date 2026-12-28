@@ -453,6 +453,8 @@ class Hoja:
             elif t == "T":
                 _, _, x, y, s, h, b, cl, dx, rot, bg = q
                 ms.add_text(s, height=h * .716 * k, rotation=math.degrees(rot), dxfattribs={**at, "style": "SINCO_B" if b else "SINCO", "true_color": rgb(cl), "insert": ((x + dx * math.cos(rot)) * k, (y + dx * math.sin(rot)) * k)})
+            elif t == "I" and q[1] == "IMAGENES":
+                _, _, x, y, w, hh, _ = q; ms.add_text("Imagen en el PDF de esta lámina", height=2.2 * k, dxfattribs={**at, "style": "SINCO", "insert": ((x + 3) * k, (y + hh - 6) * k)})
         d.saveas(ruta)
 
 

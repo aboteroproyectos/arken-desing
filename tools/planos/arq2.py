@@ -65,32 +65,104 @@ def a01(D):
 
 
 # ---------- A-02 ----------
+REF = "/mnt/project-files/referencias/"
+ORO, NEGRO = "#e8b52a", "#141414"
+
+
+def foto(nombre, caja, factor=3):
+    """Recorte de una imagen de referencia, ampliado con suavizado, como data URI."""
+    import base64, io
+    from PIL import Image
+    im = Image.open(REF + nombre).convert("RGB").crop(caja); im = im.resize((im.width * factor, im.height * factor), Image.LANCZOS); b = io.BytesIO(); im.save(b, "JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+
+
+def placa(h, x, y, w, l1, l2, a=8.4):
+    h.rect(x, y, w, a if not l2 else a + 4.6, NEGRO, ORO, .5); h.text(x + w / 2, y + (a if not l2 else a + 4.6) - 6, l1, 5, b=True, c=ORO, a="c", box_=False)
+    if l2: h.text(x + w / 2, y + 2.8, l2, 2.9, c="#ffffff", a="c", box_=False)
+
+
+def norte_foto(h, x, y): h.circ(x, y + .8, 7.2, "#ffffff", None, 0); h.norte(x, y - .6, 4)
+
+
+# Trazos del plano de lotes de la parcelación, en px de una ampliación x7 con origen (440, 260)
+LOTE01 = [(462, 470), (478, 454), (762, 449), (782, 462), (790, 485), (796, 632), (461, 638), (452, 600)]
+LOTES = {"02": [(461, 638), (796, 632), (799, 814), (463, 821)], "03": [(463, 821), (799, 814), (802, 996), (466, 1004)], "04": [(466, 1004), (802, 996), (804, 1180), (468, 1186)],
+         "32": [(437, 0), (775, 0), (776, 150), (756, 172), (470, 184), (443, 170)], "36": [(900, 0), (1290, 0), (1268, 166), (918, 130), (902, 110)], "31": [(935, 705), (990, 738), (1400, 890), (1400, 1055), (940, 1078)]}
+
+
+def satelital(h, x, y, w):
+    """Entorno: imagen de Google Maps con la vía, el colegio y el punto de referencia."""
+    cj = (0, 40, 1269, 788); k = w / 1269; a = (cj[3] - cj[1]) * k; P = lambda px, py: (x + px * k, y + a - (py - cj[1]) * k)
+    h.capa = "IMAGENES"; h.imagen(x, y, w, a, foto("bosque-de-agua-satelital-2026-12-28.png", cj, 2)); h.rect(x, y, w, a, None, "#000000", .4)
+    h.capa = "LOCALIZACION"; h.line([P(588, 235), P(592, 380), P(612, 520), P(622, 620), P(634, 700), P(640, 762)], 1.1, ORO); q = P(640, 780); h.poly([q, (q[0] - 2.2, q[1] + 4.4), (q[0] + 2.2, q[1] + 4.4)], ORO)
+    c = P(709, 665); h.circ(*c, 3.2, None, "#ffffff", .5); h.circ(*c, 2.6, None, ORO, .7); h.circ(*c, .9, ORO, None, 0)
+    t = lambda px, py, s, f=3.0, b=True, al="l", bg="#ffffff": h.text(*P(px, py), s, f, b=b, a=al, bg=bg)
+    t(300, 176, "VARIANTE LAS PALMAS", 3.0); t(575, 330, "VÍA DE ACCESO A LA PARCELACIÓN", 2.7, al="r")
+    x1, y1 = P(800, 610); h.line([c, (x1, y1), (x1 + 2, y1)], .35, "#ffffff"); h.rect(x1 + 2, y1 - 8, 62, 13.4, NEGRO, ORO, .4)
+    for i, (s, f, b, cl) in enumerate((("PUNTO DE REFERENCIA *", 3.0, True, ORO), ("6,166891° N   75,485110° O", 2.9, False, "#ffffff"), ("WGS84, suministrado para el proyecto", 2.5, False, "#ffffff"))): h.text(x1 + 4, y1 + 1.4 - i * 3.9, s, f, b=b, c=cl, box_=False)
+    t(668, 772, "HACIA LA PORTERÍA Y EL LOTE 01 (vista 2)", 2.8)
+    norte_foto(h, x + w - 10, y + a - 10); return a
+
+
+def lotes(h, x, y, w):
+    """Plano de lotes de la parcelación con el lote 01 señalado."""
+    cj = (112, 152, 994, 605); k = w / (cj[2] - cj[0]); a = (cj[3] - cj[1]) * k; P = lambda px, py: (x + (px - cj[0]) * k, y + a - (py - cj[1]) * k)
+    h.capa = "IMAGENES"; h.imagen(x, y, w, a, foto("bosque-de-agua-plano-lotes-lote01.jpeg", cj)); L = [P(440 + p / 7, 260 + q / 7) for p, q in LOTE01]
+    h.poly([(x, y), (x + w, y), (x + w, y + a), (x, y + a)], "#000000", None, 0, holes=[L], a=.1); h.rect(x, y, w, a, None, "#000000", .4)
+    h.capa = "LOCALIZACION"; h.poly(L, ORO); h.poly(L, None, "#ffffff", 1.3); h.poly(L, None, ORO, .8)
+    xs = [p[0] for p in L]; ys = [p[1] for p in L]; cy = (min(ys) + max(ys)) / 2; xm = min(xs); h.text(sum(xs) / len(xs), cy - 1.3, "01", 3.8, b=True, c=NEGRO, a="c", box_=False)
+    h.line([(xm - .4, cy), (x + 66, cy)], .6, ORO); placa(h, x + 6, cy - 6.5, 60, "LOTE 01", "CASA BOSQUE DE AGUA")
+    norte_foto(h, x + w - 10, y + a - 10); return a
+
+
+def detalle_lote(h, x, y, a):
+    """Vecinos del lote 01, redibujados sobre el plano de lotes."""
+    vx = (268, 1100); vy = (40, 1000); k = a / (vy[1] - vy[0]); w = (vx[1] - vx[0]) * k; P = lambda p: (x + (p[0] - vx[0]) * k, y + a - (p[1] - vy[0]) * k); m = box(x, y, x + w, y + a)
+    G = lambda pts: Polygon([P(p) for p in pts]).intersection(m); h.capa = "LOCALIZACION"; h.rect(x, y, w, a, "#dfe8d8", None, 0)
+    for v in ([(300, 0), (432, 0), (432, 610), (420, 680), (300, 680)], [(432, 184), (797, 184), (797, 442), (432, 442)], [(776, 0), (900, 0), (925, 1200), (806, 1200), (795, 450)], [(890, 128), (1290, 165), (1255, 292), (890, 250)]): h.geom(G(v), "#d2d3d6")
+    h.geom(G([(538, 196), (616, 196), (616, 440), (538, 440)]), "#5b5b60", "#000000", .2)
+    for n, p in LOTES.items():
+        g = G(p); h.geom(g, "#c3d8b1", "#6c8a55", .25)
+        if n not in ("36", "04"): c = g.centroid; h.text(c.x, c.y - 1.4, n, 3.8, b=True, a="c", c="#3f5a2c", box_=False)
+    for pts in ([(362, 40), (362, 670)], [(845, 40), (862, 1000)]): h.line([P(p) for p in pts], .2, "#ffffff", [4, 3])
+    g = G(LOTE01); h.geom(g, ORO, None, 0); h.geom(g, None, "#8a6508", .9); c = g.centroid; h.text(c.x, c.y - 1.2, "LOTE 01", 4.6, b=True, a="c", c=NEGRO, box_=False)
+    h.rect(x, y, w, a, None, "#000000", .4)
+    q = P((362, 560)); h.llamado(*q, x - 5, y + a * .62, "Occidente: vía de\nacceso a la\nparcelación", 2.9)
+    for p, ty, s in (((835, 560), .60, "Oriente: vía interna.\nPor aquí entran las personas\ny los vehículos"), ((700, 300), .82, "Norte: portería y acceso\nvehicular de la parcelación"), ((760, 740), .34, "Sur: lote 02")): h.llamado(*P(p), x + w + 5, y + a * ty, s, 2.9)
+    return w
+
+
 def a02(D):
-    h = Hoja("A-02", "Localización e implantación", escala="1:75"); v = V(126, 222, 75, 0, 0); k = 1000 / 75; T = D.t
+    h = Hoja("A-02", "Localización e implantación", escala="1:100"); v = V(106.9, 268, 100, 0, 0); k = 10; T = D.t
+    a = satelital(h, 378, 374, 188); h.titulo_vista(378, 367, "LOCALIZACIÓN GEOGRÁFICA", "Sin escala.  Imagen: Google Maps, suministrada para el proyecto.  El asterisco (*) indica un dato por confirmar con topografía.")
+    a = lotes(h, 378, 256, 188); h.titulo_vista(378, 249, "LOTE 01 EN LA PARCELACIÓN", "Sin escala.  Imagen: plano de lotes de la Parcelación Bosque de Agua, suministrado para el proyecto.")
     lote = (-6.49, 0, 23, 19); h.capa = "TERRENO"; g = v.G(box(*lote)); h.geom(g, "#edf3e6")
     h.grava(v.G(box(21, 1.5, 23, 6)), "#e6e6e4")
-    h.rect(v.X(23), v.Y(-1.5), 2.6 * k, 21.3 * k, "#e8e8e8", None, 0); h.line([(v.X(23) + 1.3 * k, v.Y(-1.5)), (v.X(23) + 1.3 * k, v.Y(19.8))], .25, "#ffffff", [6, 4])
+    h.rect(v.X(23), v.Y(-1.2), 2.6 * k, 20.6 * k, "#e8e8e8", None, 0); h.line([(v.X(23) + 1.3 * k, v.Y(-1.2)), (v.X(23) + 1.3 * k, v.Y(19.4))], .25, "#ffffff", [6, 4])
     for x, y, r, i in ((-5.2, 1.6, 1.0, 3), (-5.0, 6.2, 1.1, 9), (-4.6, 10.6, .9, 5), (17.6, 17.4, 1.1, 7), (21.0, 16.8, .9, 2), (17.8, 13.6, .9, 8)): copa(h, v, x, y, r, i)
     rell_ext(D, h, v); h.geom(v.G(box(15, 0, 21, 6)), "#f0f0ee"); D.exteriores_planta(h, v, xmax=23, lamas=False, proy=False); h.geom(v.G(box(-1.2, 0, 16.2, 13.2)), None, "#555555", .18, [2.5, 1.2])
-    pisos(D, h, v); D.muebles_planta(h, v, gris="#9a9a9a", txt=False, recorte=box(-6.4, 0, 23, 19), wfac=.5); D.muros_planta(h, v, "lleno" if 0 else "corte"); D.vanos_planta(h, v, gris="#444444", codigos=False)
+    pisos(D, h, v); D.muebles_planta(h, v, gris="#9a9a9a", txt=False, recorte=box(-6.4, 0, 23, 19), wfac=.5); D.muros_planta(h, v, "corte"); D.vanos_planta(h, v, gris="#444444", codigos=False)
     for e in D.dev:
         if e["discipline"] in ("SAN", "HID", "ELE", "GAS") and e["symbol"] in ("septico", "tanque", "medidor", "medidor-agua", "medidor-gas"): D.prims(h, v, e["prims"], None, txt=False)
     m = murete(D); h.rect(v.X(m[0]), v.Y(m[1]), (m[2] - m[0]) * k, (m[3] - m[1]) * k, None, "#000000", .3)
     h.geom(g, None, "#b3261e", .6, [10, 2, 1.5, 2]); h.capa = "TEXTOS"
-    for x, y, s in ((7.5, 7.0 if T["id"] != "da" else 7.45, "CASA  180,00 m²"), (18, 3, "PARQUEADERO\n36,00 m²"), (8.6, 12.75, "TERRAZA BAJO PÉRGOLA  60,00 m²"), (-3.4, 12.2, "SALA EXTERIOR CON FOGATA"), (-4.1, 8.4, "ZONA VERDE"), (8, 17.6, "ZONA VERDE")):
-        for i, l in enumerate(s.split("\n")): h.text(v.X(x), v.Y(y) - i * 4, l, 3.0, b=True, a="c", bg="#ffffff")
-    for x, y, tx, ty, s in T["impl"] + T2.SERV: h.llamado(v.X(x), v.Y(y), v.X(tx), v.Y(ty), s, 2.5)
-    h.text(v.X(24.2), v.Y(10), "VÍA INTERNA DE LA PARCELACIÓN", 3.0, b=True, rot=math.pi / 2, a="c"); h.text(v.X(8), v.Y(0) - 4.4, "LINDERO SUR *   LOTE VECINO", 2.6, a="c", b=True, c="#b3261e", bg="#ffffff"); h.text(v.X(8), v.Y(19) + 1.8, "LINDERO NORTE *   POR CONFIRMAR CON TOPOGRAFÍA", 2.6, a="c", b=True, c="#b3261e", bg="#ffffff")
-    h.text(v.X(-6.49) - 1.8, v.Y(9.5), "LINDERO OCCIDENTAL *", 2.6, a="c", b=True, c="#b3261e", rot=math.pi / 2, bg="#ffffff")
-    e = 2; h.cadena(v, [-6.49, 0, 15, 21, 23], v.Y(0) - 11, "h", e); h.cadena(v, [-6.49, 23], v.Y(0) - 18, "h", e); h.cadena(v, [0, 12, 16, 19], v.X(-6.49) - 8, "v", e); h.cadena(v, [0, 19], v.X(-6.49) - 15, "v", e)
-    for (x, y), s in (((16.0, 9.0) if T["id"] != "da" else (16.0, 12.4), "N −0,20 *"), ((10.4, 9.6), "N ±0,00"), ((13.0, 13.4) if T["id"] != "da" else (10.6, 14.8), "N −0,05"), ((19.4, 1.4), "N −0,15")): h.nivel_planta(v.X(x), v.Y(y), s, 2.5)
-    h.norte(536, 462, 11)
-    h.titulo_vista(20, 189, "IMPLANTACIÓN EN EL LOTE", "Escala 1:75.  Linderos y niveles con asterisco sujetos al levantamiento topográfico.")
-    y0 = h.tabla(20, 180, [26, 58, 36, 62], "LINDEROS (dibujo preliminar, por verificar)", ["Costado", "Colinda con", "Longitud dibujada (m)", "Qué queda en ese costado"], T["lind"], 2.9, ["l", "l", "c", "l"], maxh=70, ts=3.6)
-    h.tabla(20, y0 - 6, [44, 138], "LOCALIZACIÓN", None, T["loc"], 2.9, ["l", "l"], maxh=60, ts=3.6)
-    y0 = h.tabla(212, 180, [92, 44, 34], "INDICADORES DE LA IMPLANTACIÓN", ["Concepto", "Valor", "Estado"], T["indic"], 2.9, ["l", "r", "c"], maxh=100, ts=3.6)
-    h.notas(396, 180, 170, "Notas de implantación", T["notas"]["a02"], 3.1, 90); h.notas(396, 100, 170, "Alcance de este juego de planos", T["alcance"], 3.1, 60, num=False)
-    pie(h, 75, 455, 18, 2.0); return h
+    for x, y, s in ((7.5, 7.0 if T["id"] != "da" else 7.45, "CASA  180,00 m²"), (18, 3, "PARQUEADERO\n36,00 m²"), (8.6, 12.75, "TERRAZA BAJO PÉRGOLA  60,00 m²"), (-3.4, 12.0, "SALA EXTERIOR CON FOGATA"), (-4.1, 8.4, "ZONA VERDE"), (8, 17.6, "ZONA VERDE")):
+        for i, l in enumerate(s.split("\n")): h.text(v.X(x), v.Y(y) - i * 3.6, l, 2.7, b=True, a="c", bg="#ffffff")
+    for x, y, tx, ty, s in T["impl"] + T2.SERV: h.llamado(v.X(x), v.Y(y), v.X(tx), v.Y(ty), s, 2.4)
+    h.text(v.X(24.05), v.Y(10), "VÍA INTERNA DE LA PARCELACIÓN", 3.0, b=True, rot=math.pi / 2, a="c"); h.text(v.X(8), v.Y(0) - 4.2, "LINDERO SUR *   LOTE 02", 2.6, a="c", b=True, c="#b3261e", bg="#ffffff"); h.text(v.X(8), v.Y(19) + 1.8, "LINDERO NORTE *   PORTERÍA Y ACCESO VEHICULAR DE LA PARCELACIÓN", 2.6, a="c", b=True, c="#b3261e", bg="#ffffff")
+    h.text(v.X(-6.49) - 1.8, v.Y(9.5), "LINDERO OCCIDENTAL *   VÍA DE ACCESO A LA PARCELACIÓN", 2.6, a="c", b=True, c="#b3261e", rot=math.pi / 2, bg="#ffffff")
+    e = 2; h.cadena(v, [-6.49, 0, 15, 21, 23], v.Y(0) - 10, "h", e); h.cadena(v, [-6.49, 23], v.Y(0) - 16.5, "h", e); h.cadena(v, [0, 12, 16, 19], v.X(-6.49) - 8, "v", e); h.cadena(v, [0, 19], v.X(-6.49) - 15, "v", e)
+    for (x, y), s in (((16.4, 9.0) if T["id"] != "da" else (16.4, 13.2), "N −0,20 *"), ((10.4, 9.6), "N ±0,00"), ((13.0, 13.4) if T["id"] != "da" else (10.6, 14.8), "N −0,05"), ((19.2, 1.4), "N −0,15")): h.nivel_planta(v.X(x), v.Y(y), s, 2.4)
+    h.norte(30, 473, 7)
+    h.titulo_vista(20, 241, "IMPLANTACIÓN EN EL LOTE", "Escala 1:100.  Linderos, medidas del lote y niveles con asterisco sujetos al levantamiento topográfico."); h.escala_grafica(300, 241, 100, 1.0, 4)
+    y0 = h.tabla(20, 229, [24, 56, 32, 62], "LINDEROS (dibujo preliminar, por verificar)", ["Costado", "Colinda con", "Longitud dibujada (m)", "Qué queda en ese costado"], T["lind"], 3.3, ["l", "l", "c", "l"], maxh=70, ts=3.9)
+    h.tabla(20, y0 - 7, [44, 130], "LOCALIZACIÓN GEOGRÁFICA", None, T["loc"], 3.3, ["l", "l"], maxh=90, ts=3.9)
+    y0 = h.tabla(204, 229, [88, 40, 32], "INDICADORES DE LA IMPLANTACIÓN", ["Concepto", "Valor", "Estado"], T["indic"], 3.3, ["l", "r", "c"], maxh=100, ts=3.9)
+    y0 = h.tabla(204, y0 - 7, [100, 60], "DATOS QUE FALTAN PARA RADICAR ESTE PLANO", ["Dato", "Quién lo entrega"], T["falta02"], 3.3, ["l", "l"], maxh=80, ts=3.9)
+    h.capa = "TEXTOS"; detalle_lote(h, 424, 128, 104); h.titulo_vista(378, 121, "VECINOS DEL LOTE 01", "Sin escala.  Redibujado sobre el plano de lotes de la parcelación.")
+    h.notas(378, 110, 188, "Notas de localización e implantación", T["notas"]["a02"], 3.4, 95)
+    return h
 
 
 def copa(h, v, x, y, r, sem):
