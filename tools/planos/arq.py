@@ -42,9 +42,11 @@ def cotas_interiores(D, h, v, evitar=(), saltar=()):
                     m = (r[0] + r[1]) / 2; w = 4.2
                     b = (v.X(m) - w, v.Y(py) - .3, v.X(m) + w, v.Y(py) + 3.2) if eje == "h" else (v.X(px) - 3.2, v.Y(m) - w, v.X(px) + .3, v.Y(m) + w)
                     ln = box(v.X(r[0]), v.Y(py) - .6, v.X(r[1]), v.Y(py) + .6) if eje == "h" else box(v.X(px) - .6, v.Y(r[0]), v.X(px) + .6, v.Y(r[1]))
-                    c = libre(h, b) * 8 + sum(libre(h, ln.bounds, 0) for _ in (0,)) * 4 + sum(ln.intersection(g).area for g in ev) * 1.5 + abs(f - .12 if f < .5 else f - .88) * 3 + (0 if j == .5 else .4)
+                    c = libre(h, b) * 40 + sum(libre(h, ln.bounds, 0) for _ in (0,)) * 4 + sum(ln.intersection(g).area for g in ev) * 1.5 + abs(f - .12 if f < .5 else f - .88) * 3 + (0 if j == .5 else .4)
                     if best is None or c < best[0]: best = (c, eje, r, px, py)
-            if best:
+            if best:   # si no hay sitio libre para el número, la cota se omite aquí y queda en A-13
+                _, _, r, px, py = best; m = (r[0] + r[1]) / 2
+                if libre(h, (v.X(m) - 3.4, v.Y(py), v.X(m) + 3.4, v.Y(py) + 2.6) if eje == "h" else (v.X(px) - 2.6, v.Y(m) - 3.4, v.X(px), v.Y(m) + 3.4), 0) > 1: continue
                 _, _, r, px, py = best; t = f2(r[1] - r[0])
                 key = (eje, round(r[0], 1), round(r[1], 1))
                 if r[1] - r[0] < .35 or key in ya: continue
@@ -151,7 +153,7 @@ def a04(D):
         for q in e: bb = q["bb"]; cod_mueble(D, h, v, bb, c)
     D.etiquetas(h, v, fs=2.6, area=False, ext=False); et_ext(D, h, v); marco_planta(D, h, v, cotas=False)
     X_, Y_ = NE(D, v); filas = [[c, n, m, str(len(e))] for c, e, n, m in cods]
-    w = 566 - X_; h.tabla(X_, 484, [w * .12, w * .53, w * .25, w * .10], "CUADRO DE MOBILIARIO", ["Cód.", "Mueble o equipo", "Medida (m)", "Un."], filas, 2.4, ["c", "l", "c", "c"], maxh=484 - Y_ - 2, ts=3.2)
+    w = 566 - X_; h.tabla(X_, 484, [w * .12, w * .53, w * .25, w * .10], "CUADRO DE MOBILIARIO", ["Cód.", "Mueble o equipo", "Medida (m)", "Un."], filas, 2.4, ["c", "l", "c", "c"], maxh=484 - Y_ - 2, ts=3.2, aire=.6)
     h.titulo_vista(20, 76, "PLANTA AMOBLADA", "Escala 1:50.  La sala exterior con fogata se muestra en A-02 y A-15.")
     h.notas(20, 68, 420, "Notas de la planta amoblada", D.t["notas"]["a04"], 3.1, 54); pie(h, norte=True, xn=555, x=455); return h
 

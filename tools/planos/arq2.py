@@ -83,7 +83,7 @@ def a02(D):
     h.text(v.X(24.2), v.Y(10), "VÍA INTERNA DE LA PARCELACIÓN", 3.0, b=True, rot=math.pi / 2, a="c"); h.text(v.X(8), v.Y(0) - 4.4, "LINDERO SUR *   LOTE VECINO", 2.6, a="c", b=True, c="#b3261e", bg="#ffffff"); h.text(v.X(8), v.Y(19) + 1.8, "LINDERO NORTE *   POR CONFIRMAR CON TOPOGRAFÍA", 2.6, a="c", b=True, c="#b3261e", bg="#ffffff")
     h.text(v.X(-6.49) - 1.8, v.Y(9.5), "LINDERO OCCIDENTAL *", 2.6, a="c", b=True, c="#b3261e", rot=math.pi / 2, bg="#ffffff")
     e = 2; h.cadena(v, [-6.49, 0, 15, 21, 23], v.Y(0) - 11, "h", e); h.cadena(v, [-6.49, 23], v.Y(0) - 18, "h", e); h.cadena(v, [0, 12, 16, 19], v.X(-6.49) - 8, "v", e); h.cadena(v, [0, 19], v.X(-6.49) - 15, "v", e)
-    for (x, y), s in (((16.0, 9.0), "N −0,20 *"), ((10.4, 9.6), "N ±0,00"), ((13.0, 13.4) if T["id"] != "da" else (10.6, 14.8), "N −0,05"), ((19.4, 1.4), "N −0,15")): h.nivel_planta(v.X(x), v.Y(y), s, 2.5)
+    for (x, y), s in (((16.0, 9.0) if T["id"] != "da" else (16.0, 12.4), "N −0,20 *"), ((10.4, 9.6), "N ±0,00"), ((13.0, 13.4) if T["id"] != "da" else (10.6, 14.8), "N −0,05"), ((19.4, 1.4), "N −0,15")): h.nivel_planta(v.X(x), v.Y(y), s, 2.5)
     h.norte(536, 462, 11)
     h.titulo_vista(20, 189, "IMPLANTACIÓN EN EL LOTE", "Escala 1:75.  Linderos y niveles con asterisco sujetos al levantamiento topográfico.")
     y0 = h.tabla(20, 180, [26, 58, 36, 62], "LINDEROS (dibujo preliminar, por verificar)", ["Costado", "Colinda con", "Longitud dibujada (m)", "Qué queda en ese costado"], T["lind"], 2.9, ["l", "l", "c", "l"], maxh=70, ts=3.6)
@@ -324,10 +324,10 @@ def a16(D):
     b0, b1 = j[1], j[3]; h.concreto(unary_union([box(X(b0), Z(-1.05), X(b1), Z(-.9)), box(X(b0), Z(-1.05), X(b0 + .15), Z(-.05)), box(X(b1 - .15), Z(-1.05), X(b1), Z(-.05))]), borde=.4); h.rect(X(b0 + .15), Z(-.9), (b1 - b0 - .3) * K, .75 * K, "#cfe6f2", "#2a6fa8", .18); [h.rect(X(q), Z(-.9), .45 * K, .45 * K, "#dcdcdc", "#000000", .25) for q in (b0 + .15, b1 - .6)]
     if b1 < 15.95: h.grava(box(X(b1), Z(-.27), X(16), Z(-.17))); h.rect(X(b1), Z(-.09), (16 - b1) * K, .04 * K, T["deck"], "#000000", .18)
     h.rect(X(12.0), Z(-.09), (b0 - 12.0) * K, .04 * K, T["deck"], "#000000", .18); [h.rect(X(q), Z(-.05), .28 * K, .03 * K, T["mat"]["piedra"]["f"], "#000000", .18) for q in (b0 - .06, b1 - .22)]
-    D_ = [6, 1.2, 1, 1.2]; g = box(X(11.85), Z(-.02), X(12), Z(3.55)); h.geom(g, T["muro_corte"]); h.rayas(g, 1.8, 45, .07, "#8c7a5c"); h.geom(g, None, "#000000", .5); h.rect(X(15.84), Z(-.6), .12 * K, 3.25 * K, "#383838", "#000000", .25); h.concreto(box(X(15.7), Z(-.6), X(16.1), Z(-.2)) if b1 < 15.7 else box(X(15.84), Z(-.6), X(15.96), Z(-.55)), borde=.25)
+    D_ = [6, 1.2, 1, 1.2]; g = box(X(11.85), Z(-.02), X(12), Z(3.55)); h.geom(g, T["muro_corte"]); h.rayas(g, 1.8, 45, .07, "#8c7a5c"); h.geom(g, None, "#000000", .5); zc0 = -.6 if b1 < 15.7 else -.02; h.rect(X(15.84), Z(zc0), .12 * K, (2.65 - zc0) * K, "#383838", "#000000", .25); b1 < 15.7 and h.concreto(box(X(15.7), Z(-.6), X(16.1), Z(-.2)), borde=.25)
     h.rect(X(12), Z(2.65), 3.84 * K, .2 * K, T["pergola_viga"], "#000000", .25); h.rect(X(15.85), Z(2.65), .1 * K, .2 * K, T["pergola_viga"], "#000000", .35); h.rect(X(max(12.05, T["lamas_y0"])), Z(2.85), (16 - max(12.05, T["lamas_y0"])) * K, .15 * K, T["pergola_madera"], "#000000", .18)
     D.persona(h, X(12.75), Z(-.05), K); h.cota(X(14.9 if b0 < 13.4 else 13.35), Z(-.05), X(14.9 if b0 < 13.4 else 13.35), Z(2.65), "2,70", 2.4, 1.2, fondo=True); h.cota(X(12), Z(3.25), X(16), Z(3.25), "4,00", 2.4, 1.5); h.cota(X(b0 + .75), Z(-.9), X(b0 + .75), Z(-.05), "0,85", 2.4, 1.2); h.cota(X(b0), Z(-1.2), X(b1), Z(-1.2), f2(b1 - b0), 2.4, 1.5)
-    h.nivel(X(16.2), Z(3.0), "N +3,00", 2.4); h.nivel(X(16.2), Z(-.05), "N −0,05", 2.4); rotulos(h, [((X(15.4), Z(2.92)), "Listones de " + ("teca 50 × 150 mm" if T["id"] != "d2" else "nogal oscuro 50 × 150 mm")), ((X(15.0), Z(2.75)), "Vigas HSS 200 × 100 × 5 mm"), ((X(15.9), Z(1.6)), "Columna HSS 120 × 120 × 5 mm"), ((X(b1 - .1), Z(-.035)), "Borde en piedra, al nivel del deck"), ((X(b1 - .4), Z(-.5)), "Casco en concreto impermeabilizado"), ((X(b1 - .08), Z(-.98)), "Desagüe de fondo de 3\"")], X(17.0) + 4 if 0 else 254, Z(2.75), Z(-1.0))
+    h.nivel(X(16.2), Z(3.0), "N +3,00", 2.4); h.nivel(X(16.2), Z(-.05), "N −0,05", 2.4); rotulos(h, [((X(15.4), Z(2.92)), "Listones de " + ("teca 50 × 150 mm" if T["id"] != "d2" else "nogal oscuro 50 × 150 mm")), ((X(15.0), Z(2.75)), "Vigas HSS 200 × 100 × 5 mm"), ((X(15.9), Z(1.6)), "Columna HSS 120 × 120 × 5 mm"), ((X(b1 + .04), Z(-.035)), "Borde en piedra, al nivel del deck"), ((X(b1 - .4), Z(-.5)), "Casco en concreto impermeabilizado"), ((X(b1 - .08), Z(-.98)), "Desagüe de fondo de 3\"")], X(17.0) + 4 if 0 else 254, Z(2.75), Z(-1.0))
     h.titulo_vista(20, 104, "CORTE POR LA PÉRGOLA Y EL JACUZZI", "Escala 1:25.")
     # fogata 1:20
     ox, oy, K = 392, 236, 50; X = lambda q: ox + q * K; Z = lambda z: oy + z * K
@@ -368,7 +368,7 @@ def mob(D, num, tit, vistas, notas_, cuadro):
                 alz.append((b - a, zz)); c = next((c for c, es, *_ in cods for m in es if m is e), None); cx, cy = (X(a) + X(b)) / 2, Z(max(.28, min(zz[-1] - .15, .55 if zz[-1] < 1 else 1.0)))
                 while any(math.dist((cx, cy), z) < 7 for z in ya): cy += 7
                 if c: h.codigo(cx, cy, c, 2.3); ya.append((cx, cy))
-                if (b - a) < .93 * (u[1] - u[0]) and e["symbol"] != "cama" and zz[-1] > .5 and not any(abs(X(a) - z[0]) + abs(Z(zz[-1]) - z[1]) < 5 for z in yc): yc.append((X(a), Z(zz[-1]))); h.cota(X(a), Z(zz[-1]) + 2, X(b), Z(zz[-1]) + 2, f2(b - a), 2.2, 1, fondo=True)
+                if (b - a) < .93 * (u[1] - u[0]) and e["symbol"] != "cama" and zz[-1] > .5 and not any(abs(X(a) - z[0]) + abs(Z(zz[-1]) - z[1]) < 5 for z in yc) and not any(math.dist((cx, Z(zz[-1]) + 3.5), z) < 6 for z in ya): yc.append((X(a), Z(zz[-1]))); h.cota(X(a), Z(zz[-1]) + 2, X(b), Z(zz[-1]) + 2, f2(b - a), 2.2, 1, fondo=True); ya.append((cx, Z(zz[-1]) + 4))
             if alz:
                 zz = max(alz)[1]
                 for a, b in zip(zz, zz[1:]): h.cota(X(u[1]) + 4, Z(a), X(u[1]) + 4, Z(b), f2(b - a), 2.2, 1.2, lado=-1 if 0 else 1)

@@ -257,13 +257,13 @@ class Hoja:
             self.text(x + i * tramo * k, y + 2.3, t, 2.2, a="c")
 
     # cuadros y notas
-    def tabla(self, x, y, cols, titulo, cab, filas, fs=3.3, al=None, neg=(), maxh=None, pad=1.0, ts=None, gris=()):
+    def tabla(self, x, y, cols, titulo, cab, filas, fs=3.3, al=None, neg=(), maxh=None, pad=1.0, ts=None, gris=(), aire=.75):
         W_ = sum(cols); al = al or ["l"] * len(cols)
         while True:
             lh = fs * 1.18; rows = []
             for r in ([cab] if cab else []) + list(filas):
                 n = [partir(coma_cel(c), cols[k] - 2 * pad, fs, (cab is not None and r is cab) or False) for k, c in enumerate(r)]
-                rows.append((n, max(len(q) for q in n) * lh + fs * .75))
+                rows.append((n, max(len(q) for q in n) * lh + fs * aire))
             th = (fs * 1.18 + 4) if titulo else 0
             tot = th + sum(r[1] for r in rows)
             if maxh is None or tot <= maxh or fs <= 2.1: break

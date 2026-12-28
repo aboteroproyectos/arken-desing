@@ -4,12 +4,12 @@ from textos import TEMAS
 d1, d2, da = TEMAS["d1"], TEMAS["d2"], TEMAS["da"]; TODOS = (d1, d2, da); MISMA = (d1, d2)
 esp = lambda s: re.sub(r"(?<=\d)\.(?=\d)", ",", s).replace(" → ", " a ").replace("N+", "N +").replace("c/0,45", "cada 0,45 m")
 
-INDICE = [("A-01", "Índice, áreas y notas generales", "Sin escala"), ("A-02", "Localización e implantación", "1:75"), ("A-03", "Planta arquitectónica acotada", "1:50"), ("A-04", "Planta amoblada", "1:50"), ("A-05", "Planta de pisos y niveles", "1:50"), ("A-06", "Planta de cubierta", "1:50"),
-          ("A-07", "Fachadas 1 y 2", "1:50"), ("A-08", "Fachadas 3 y 4", "1:50"), ("A-09", "Corte longitudinal", "1:50"), ("A-10", "Corte transversal", "1:50"), ("A-11", "Detalles constructivos de fachada, cubierta y piso", "1:10"), ("A-12", "Cuadros de puertas y ventanas", "1:50"),
+INDICE = [("A-01", "Índice, áreas y notas generales", "Sin escala"), ("A-02", "Localización e implantación", "1:75"), ("A-03", "Planta arquitectónica acotada", "1:50"), ("A-04", "Planta amoblada", "1:50"), ("A-05", "Planta de pisos, niveles y pendientes", "1:50"), ("A-06", "Planta de cubiertas", "1:50"),
+          ("A-07", "Alzados: fachada 1 (oriente) y fachada 2 (norte)", "1:50"), ("A-08", "Alzados: fachada 3 (occidente) y fachada 4 (sur)", "1:50"), ("A-09", "Cortes longitudinales", "1:50"), ("A-10", "Cortes transversales", "1:50"), ("A-11", "Detalles constructivos de fachada, cubierta y piso", "1:10"), ("A-12", "Cuadros de puertas y ventanas", "1:50"),
           ("A-13", "Baños, cocina y ropas ampliados", "1:25"), ("A-14", "Acabados por espacio", "Sin escala"), ("A-15", "Materiales por elemento", "Sin escala"), ("A-16", "Terraza, pérgola, jacuzzi y sala exterior", "1:50"),
           ("M-01", "Carpintería: cocina, zona social y oficina", "1:25"), ("M-02", "Carpintería: vestier, clósets y baño principal", "1:25"),
           ("ES-01", "Cimentación y columnas", "1:50"), ("ES-02", "Estructura de cubierta", "1:50"), ("ES-03", "Detalles y cuadro de la estructura", "1:10"),
-          ("E-01", "Iluminación", "1:50"), ("E-02", "Tomacorrientes y fuerza", "1:50"), ("E-03", "Diagrama unifilar y cuadro de cargas", "Sin escala"), ("E-04", "Luminarias y cálculo eléctrico", "Sin escala"),
+          ("E-01", "Iluminación", "1:50"), ("E-02", "Tomacorrientes y fuerza", "1:50"), ("E-03", "Diagrama unifilar y cuadro de cargas", "Sin escala"), ("E-04", "Luminarias y cálculo eléctrico", "Indicada"),
           ("D-01", "Domótica, sonido, datos y seguridad", "1:50"), ("D-02", "Equipos y arquitectura de domótica", "Sin escala"), ("H-01", "Agua fría y agua caliente", "1:75"), ("H-02", "Esquema y cálculo hidráulico", "Sin escala"),
           ("S-01", "Aguas negras y aguas lluvias", "1:75"), ("S-02", "Detalles y cálculo sanitario", "Indicada"), ("G-01", "Red de gas", "1:75"), ("FV-01", "Generador solar", "1:50")]
 for t in TODOS: t["indice"] = INDICE
@@ -34,8 +34,8 @@ d1["definir"] = _def + ["Correas de la zona social, de 6,00 m de luz: su flecha 
 d2["definir"] = _def + ["Correas de la zona social, de 6,00 m de luz: su flecha está por verificar (ES-02).", "Referencias de piedra volcánica, nogal, travertino y bronce, con muestras físicas."]
 da["definir"] = _def + ["Conexión de la viga del eje D con la viga del eje 3 (ES-02).", "Referencias de piedra volcánica, madera y grifería, con muestras físicas."]
 
-for t in MISMA: t["impl"] = [(17, 10.9, 16.2, 12.6, "Sendero de acceso"), (22, 3.75, 16.4, 7.4, "Entrada de vehículos y pozo séptico\nenterrado, con tapa para tráfico"), (22.6, 8.3, 19.9, 9.4, "Murete de medidores"), (10, 15.9, 12.6, 18.3, "Borde de la pérgola")]
-da["impl"] = [(17, 7.2, 16.2, 9.0, "Sendero de acceso"), (22, 3.75, 16.4, 10.4, "Entrada de vehículos y pozo séptico\nenterrado, con tapa para tráfico"), (22.6, 9.6, 19.4, 12.1, "Murete de medidores"), (10, 15.9, 12.6, 18.3, "Borde de la pérgola")]
+for t in MISMA: t["impl"] = [(18.3, 10.9, 18.0, 12.6, "Sendero de acceso"), (22, 3.75, 20.2, 7.4, "Entrada de vehículos y pozo séptico\nenterrado, con tapa para tráfico"), (22.6, 8.3, 19.9, 9.4, "Murete de medidores"), (10, 15.9, 12.6, 18.3, "Borde de la pérgola")]
+da["impl"] = [(18.5, 7.2, 18.2, 9.2, "Sendero de acceso"), (22, 3.75, 20.2, 10.8, "Entrada de vehículos y pozo séptico\nenterrado, con tapa para tráfico"), (22.6, 9.6, 19.4, 12.1, "Murete de medidores"), (10, 15.9, 12.6, 18.3, "Borde de la pérgola")]
 SERV = [(-4, 1.5, -2.6, 3.4, "Tanque de aguas\nlluvias, 2 m³"), (21.6, 14.5, 18.9, 15.3, "Tanque de reserva\nde agua, 2 m³")]
 _n02 = ["El lote dibujado es una referencia de trabajo. Su forma, área y linderos se ajustan con el levantamiento topográfico.", "La casa se apoya en el lindero sur, por eso esa fachada es cerrada y su cimentación no pasa al lote vecino.", "El acceso de personas y vehículos llega por el oriente.", "La sala exterior con fogata queda en la esquina noroccidental, junto a la pérgola y el jacuzzi.", "Cajas, tanques y medidores quedan dentro del lote, lejos del lindero sur.", "El terreno se dibuja a N −0,20 como supuesto. Se confirma con las curvas de nivel.", "Antes de radicar se revisan los retiros que exige la parcelación."]
 for t in TODOS:

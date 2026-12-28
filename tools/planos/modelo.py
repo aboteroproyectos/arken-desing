@@ -83,6 +83,14 @@ class Diseno:
         """Dos ajustes al modelo: la electroválvula de agua va sobre la acometida y las bateas respetan el 2 %."""
         L = lambda r: LineString([(p["x"], p["y"]) for p in r["points"]])
         T0 = next(r for r in s.run if str(r.get("tag")).startswith("T-0"))
+        tv = [e["position"] for e in s.dev if e["symbol"] == "tv"]
+        for e in s.dev:   # el motor de cortina que cae sobre una salida de TV se dibuja al lado
+            q = e["position"]
+            if e["symbol"] == "cortina" and any(abs(q["x"] - t["x"]) < .3 and abs(q["y"] - t["y"]) < .3 for t in tv):
+                e["position"] = dict(q, x=q["x"] + .4)
+                for p in e["prims"]:
+                    if "at" in p: p["at"] = [p["at"][0] + .4, *p["at"][1:]]
+                    if "pts" in p: p["pts"] = [[z[0] + .4, *z[1:]] for z in p["pts"]]
         for e in s.dev:
             if e["symbol"] == "valvula-motorizada" and "agua" in (e.get("name") or ""):
                 p = Point(e["position"]["x"], e["position"]["y"])
@@ -104,7 +112,7 @@ class Diseno:
         for _ in range(8):
             for a, b, l in tr:
                 z = (s.batea.get(a, -.30) if a else -.30) - .02 * l
-                if b in s.batea and z < s.batea[b] - .006: s.batea[b] = -math.ceil(-z * 100 - .5) / 100
+                if b in s.batea and z < s.batea[b] - .0005: s.batea[b] = -math.ceil(-z * 100 - .02) / 100
 
     def espacio(s, n): return next(e for e in s.esp if e["n"] == n)
     def alturas(s, e):

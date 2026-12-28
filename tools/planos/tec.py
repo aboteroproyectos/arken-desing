@@ -53,7 +53,11 @@ def aparato(D, h, v, e, c, fac=1.0, recorte=None, txt=True, fs=2.1, saca=(), mod
             ya.add(p["s"])
             if e["symbol"] == "artefacto-gas" and p["s"] == e.get("tag"): X_, Y_ = v.P((x, y)); h.text(X_, Y_ + 2.6, esp(p["s"]), 2.3, b=True, c=c, a="c", bg="#ffffff"); continue
             dentro = b[0] <= p["at"][0] <= b[2] and b[1] <= p["at"][1] <= b[3]
-            hh = max(p["h"] * 20 * f, 1.9 if dentro else fs); h.text(*A(p["at"]), esp(p["s"]), hh, b=True, c=c, a={"center": "c", "left": "l", "right": "r"}.get(p["al"], "l"), rot=p["rot"], bg=None if dentro else "#ffffff"); continue
+            hh = max(p["h"] * 20 * f, 1.9 if dentro else fs); at = A(p["at"]); al = {"center": "c", "left": "l", "right": "r"}.get(p["al"], "l")
+            if not dentro and al in "lr" and not p["rot"]:
+                w = ancho(esp(p["s"]), hh, True); cx = v.P((x, y))[0]; ch = lambda X_, a_: sum(max(0, min((X_ + w if a_ == "l" else X_), q[3]) - max((X_ if a_ == "l" else X_ - w), q[1])) * max(0, min(at[1] + hh * .8, q[4]) - max(at[1] - .2, q[2])) for q in h.bloques if q[0] == "t")
+                if ch(at[0], al) > .4 and ch(2 * cx - at[0], "r" if al == "l" else "l") < .4: at = (2 * cx - at[0], at[1]); al = "r" if al == "l" else "l"
+            h.text(*at, esp(p["s"]), hh, b=True, c=c, a=al, rot=p["rot"], bg=None if dentro else "#ffffff"); continue
         if p["t"] == "image" or "g" not in modo: continue
         P = [A(q) for q in p["pts"]]; fl = p.get("f")
         if p["t"] == "poly": h.poly(P, "#ffffff" if fl == "#ffffff" else (c if fl else None), c, max(.18, p["w"] * .8), p.get("d"), a=p.get("fo", 1) or 1)
@@ -156,7 +160,7 @@ CASA50 = box(-1.45, -.5, 23.1, 16.3)
 
 def hoja50(D, num, tit, capa, runs, devs, col_r, col_d, lab, notas_, ley, sub, saca=(), wr=None, rx=None, colsley=2, wl=216, bajo=False):
     """Planta general a 1:50, sala exterior aparte, convenciones y notas."""
-    h = Hoja(num, tit, esp_(num), "1:50", prof_(num)); h.dev = devs; v = V(70, 118 if bajo else 156, 50); vs = V(566 + .35 * 20, 350 if bajo else 14, 50, 0, 12.72); SALA = box(-6.5, 12.72, -.35, 18.95) if bajo else globals()["SALA"]; C50 = box(-2.0, -.5, 23.1, 11.7).union(box(-2.0, 11.6, 16.6, 17.95)) if bajo else CASA50; yl = 97 if bajo else 134
+    h = Hoja(num, tit, esp_(num), "1:50", prof_(num)); h.dev = devs; v = V(70, 118 if bajo else 156, 50); vs = V(566 + .35 * 20, 356 if bajo else 14, 50, 0, 12.72); SALA = box(-6.5, 12.72, -.35, 18.95) if bajo else globals()["SALA"]; C50 = box(-2.3, -.5, 23.1, 11.85).union(box(-2.3, 11.6, 16.6, 17.95)) if bajo else CASA50; yl = 97 if bajo else 134
     for vv, cl in ((v, C50), (vs, SALA)):
         if vv is vs: h.capa = "TEXTOS"; b = SALA.bounds; h.rect(vs.X(b[0]), vs.Y(b[1]), (b[2] - b[0]) * 20, (b[3] - b[1]) * 20, "#ffffff", None, 0)
         base_gris(D, h, vv, CASA50 if vv is v else cl, ext=vv is v)
@@ -401,7 +405,7 @@ def h02(D):
             elif s == "llave-jardin": h.circ(*p, .9, "#ffffff", AFC, .3); h.text(p[0] + 1.6, p[1] - .8, "Llave", 2.1, c=AFC, b=True)
             elif s == "tanque": h.circ(p[0], p[1], 7, "#e8f0fa", PRC, .35); h.text(p[0], p[1] - .8, "2 m³", 2.6, b=True, c=PRC, a="c"); h.text(p[0], p[1] + 8.5, "Tanque de reserva", 2.5, b=True, a="c")
             elif s == "bomba": h.circ(*p, 2.4, "#ffffff", PRC, .35); h.text(p[0], p[1] - .9, "B", 2.6, b=True, a="c", c=PRC); h.text(p[0] - 3.4, p[1] - .8, "Bomba 1 HP y filtro", 2.4, b=True, a="r", bg="#ffffff")
-            elif s == "medidor-agua": h.rect(p[0] - 2.4, p[1] - 1.6, 4.8, 3.2, "#ffffff", PRC, .35); h.text(p[0] - 3.4, p[1] - .8, "Medidor", 2.4, b=True, a="r")
+            elif s == "medidor-agua": h.rect(p[0] - 2.4, p[1] - 1.6, 4.8, 3.2, "#ffffff", PRC, .35); h.text(p[0] + 1.0, p[1] - 8.6, "Medidor", 2.4, b=True, a="l")
         return z, dib
     I = iso(D, h, 38, 292, 16.4, R, lambda r: -.3 if r["system"] == "PRI" else 2.5, lambda r: C[r["system"]], S, zd, lambda r: esp(r["tag"]).split(" Ø")[0].split(" PVC")[0] if r["tag"].startswith("T-") else "")
     t1 = next(r for r in R if r["tag"].startswith("T-1 "))["points"][-1]; t2 = next(r for r in R if r["tag"].startswith("T-2"))["points"][0]; h.line([I(t1["x"], t1["y"], -.3), I(t1["x"], t1["y"], 2.5), I(t2["x"], t2["y"], 2.5)], .7, PRC); q = I(t1["x"], t1["y"], 1.0); h.circ(*q, 1.6, "#ffffff", PRC, .35); h.text(q[0] + 3, q[1] - .8, "Registro general", 2.3, b=True, c=PRC, bg="#ffffff")
@@ -659,7 +663,7 @@ def es01(D):
     for q in D.va:
         L_ = LineString(q); hz = abs(q[0][1] - q[1][1]) < .01; t = next((t for t in (.5, .4, .6, .3, .7, .2) if not zz.buffer(.25).contains(L_.interpolate(t, normalized=True)) and not zz.buffer(.35).intersects(L_.interpolate(t, normalized=True)) and not va_cruza(D, q, L_.interpolate(t, normalized=True))), .5); m = v.P(L_.interpolate(t, normalized=True).coords[0]); h.text(m[0] - (0 if hz else -.8), m[1] - .8 if hz else m[1], "VA-1", 2.1, b=True, a="c", rot=0 if hz else math.pi / 2, c="#44505c", bg="#ffffff")
     h.capa = "TERRENO"; h.line([v.P((-2.4, 0)), v.P((21.9, 0))], .4, ROJ, [8, 1.6, 1.4, 1.6]); h.text(v.X(17.4), v.Y(0) - 3.6, "LINDERO SUR *", 2.4, b=True, c=ROJ, bg="#ffffff")
-    h.titulo_vista(20, 484, "PLANTA DE CIMENTACIÓN Y COLUMNAS", "Escala 1:50.  Zapatas, pedestales, vigas de amarre y arranque de columnas."); h.norte(556, 128, 8); pie(h, 50, 478, 118)
+    h.titulo_vista(20, 484, "PLANTA DE CIMENTACIÓN Y COLUMNAS", "Escala 1:50.  Zapatas, pedestales, vigas de amarre y arranque de columnas."); h.norte(552, 172, 8); pie(h, 50, 484, 16)
     cc = Counter(tipo_col(D, *q) for q in D.cols); x = 402; w = 164
     zt_ = [["Z-1", "1,00 × 1,00 × 0,40", "#4 c/0,15 en dos sentidos", str(hay["Z-1"])]] + ([["Z-2", "1,00 × 1,00 × 0,40", "#4 c/0,15 en dos sentidos", str(hay["Z-2"])]] if hay["Z-2"] else [])
     yb = h.tabla(x, 484, [16, 48, 78, 22], "ZAPATAS, CONCRETO DE 28 MPa", ["Tipo", "Medida (m)", "Refuerzo", "Cantidad"], zt_, 2.8, ["c", "l", "l", "c"], ts=3.4)
@@ -757,7 +761,7 @@ def es02(D):
         m = {"C160": "CO-1", "C200": "CO-2", "C220": "CO-3"}[p]; x = min(max(x, -1.17), 16.17); lado = -1 if x < 5 else 1; h.llamado(v.X(x), v.Y(y), v.X(x) + lado * 5, v.Y(y) + 6, m, 2.6)
     co = D.t["correas"]; sep = max(b - a for a, b in zip(co, co[1:])); h.text(v.X(4.4), v.Y(13.2) - 4.6, f"Correas de sur a norte, cada {f2(sep)} m en planta" if not d else "Correas de sur a norte, cada 0,85 a 1,10 m", 2.5, b=True, c="#5b4a2a", bg="#ffffff"); h.llamado(v.X(18), v.Y(.075 + (yb - .075) * .6), v.X(18.4), v.Y(4.3), "COP-1", 2.6)
     verde = "#0f8a5f"; Y_ = v.Y(12.55); h.line([(v.X(11.6), Y_), (v.X(9.9), Y_)], .4, verde); h.poly([(v.X(9.9), Y_), (v.X(9.9) + 3.5, Y_ + 1.1), (v.X(9.9) + 3.5, Y_ - 1.1)], verde); h.text(v.X(10.8), Y_ + 1.3, "Pendiente 10 %", 2.5, b=True, c=verde, a="c", bg="#ffffff")
-    h.titulo_vista(20, 484, "PLANTA DE VIGAS Y CORREAS", "Escala 1:50.  Perfiles por marca. Las columnas son las de ES-01."); h.norte(556, 128, 8); pie(h, 50, 478, 118)
+    h.titulo_vista(20, 484, "PLANTA DE VIGAS Y CORREAS", "Escala 1:50.  Perfiles por marca. Las columnas son las de ES-01."); h.norte(552, 172, 8); pie(h, 50, 484, 16)
     x = 402; ip = "IPE 200" if d else "IPE 220"
     F = [["V-1", ip, "Vigas de cubierta, por los ejes"]] + ([] if d else [["V-2", "HSS 150 × 100 × 4", "Vigas de amarre, ejes 1 a 4"]]) + [["VB-1", "HSS 200 × 100 × 6", "Borde sobre el ventanal, fachada 1"], ["CO-1", "C 160 × 60 × 20 × 2,0", "Correas" + (" del costado sur" if d else ", 15 líneas")]] + ([["CO-2", "C 200 × 60 × 20 × 2,0", "Correas de alcobas"], ["CO-3", "C 220 × 80 × 20 × 2,5", "Correas de la zona social"]] if d else []) + [["VP-1", "IPE 220", f"Parqueadero, eje {ej}, nudos rígidos"], ["VP-2", "IPE 200", "Parqueadero, de la casa a la esquina"], ["COP-1", "C 160 × 60 × 20 × 2,0", "Correas del parqueadero"], ["VPG-1", "HSS 200 × 100 × 5", "Pérgola, viga de borde"], ["VPG-2", "HSS 200 × 100 × 5", "Pérgola, vigas hacia la casa"]] + ([["BR", "Igual a la correa", "Brochales de lucernarios"]] if d else [])
     yb1 = h.tabla(x, 484, [18, 58, 88], "PERFILES DE CUBIERTA", ["Marca", "Perfil (mm)", "Uso"], F, 2.7, ["c", "l", "l"], ts=3.4, maxh=110)
