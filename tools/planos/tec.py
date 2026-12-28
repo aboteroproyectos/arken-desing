@@ -33,7 +33,7 @@ NOM = {"tablero": "Tablero general TG", "medidor": "Medidor bidireccional", "spt
        "aplique": "Aplique de muro exterior", "baliza": "Baliza de jardín IP65", "rack": "Rack de comunicaciones y domótica", "pulsador": "Pulsador de escenas KNX, a 1,20 m", "sensor-presencia": "Sensor de presencia en cielo", "termostato": "Sensor de temperatura y humedad", "cortina": "Motor de cortina", "fuga-agua": "Sensor de fuga de agua", "detector-gas": "Detector de gas", "detector-co": "Detector de monóxido",
        "magnetico": "Contacto magnético de apertura", "valvula-motorizada": "Electroválvula de corte", "cerradura": "Cerradura inteligente", "humo": "Detector de humo", "camara": "Cámara IP", "ap-wifi": "Punto de acceso WiFi", "tv": "Salida de TV y datos, a 1,50 m", "datos": "Salida de datos Cat 6A", "videoportero": "Videoportero", "pantalla-control": "Pantalla táctil de 7 pulgadas, a 1,40 m", "parlante": "Parlante de cielo", "control-audio": "Teclado de audio, a 1,20 m",
        "parlante-ext": "Parlante exterior IP66", "parlante-jardin": "Parlante de jardín IP67", "subwoofer": "Subwoofer de jardín", "medidor-agua": "Medidor de agua con registro", "tanque": "Tanque de 2 m³", "bomba": "Equipo de presión 1 HP", "filtro": "Filtro de sedimentos y carbón", "calentador": "Calentador de paso", "punto-afac": "Salida de agua fría y caliente", "punto-af": "Salida de agua fría", "llave-jardin": "Llave de jardín",
-       "valvula": "Registro de corte", "salida-sanitario": "Salida de sanitario, 4 pulgadas", "sifon": "Desagüe de aparato con sifón", "rejilla": "Rejilla de piso con sifón", "ventilacion": "Ventilación de 2 pulgadas a cubierta", "caja": "Caja o registro de inspección", "trampa-grasas": "Trampa de grasas de 60 L", "septico": "Pozo séptico integrado, 2.000 L", "bajante": "Bajante o sumidero de aguas lluvias", "medidor-gas": "Medidor y regulador de gas", "valvula-gas": "Válvula general de gas",
+       "valvula": "Registro de corte", "valvula-ac": "Válvula de interconexión de agua caliente, VI", "calentador-previsto": "Espacio previsto para otro calentador a gas", "salida-sanitario": "Salida de sanitario, 4 pulgadas", "sifon": "Desagüe de aparato con sifón", "rejilla": "Rejilla de piso con sifón", "ventilacion": "Ventilación de 2 pulgadas a cubierta", "caja": "Caja o registro de inspección", "trampa-grasas": "Trampa de grasas de 60 L", "septico": "Pozo séptico integrado, 2.000 L", "bajante": "Bajante o sumidero de aguas lluvias", "medidor-gas": "Medidor y regulador de gas", "valvula-gas": "Válvula general de gas",
        "artefacto-gas": "Artefacto a gas, con su potencia", "punto-gas": "Salida de gas con válvula", "inversor": "Inversor híbrido de 12 kW", "combinadora": "Caja combinadora DC", "panel": "Módulo solar de 580 Wp"}
 
 
@@ -257,13 +257,14 @@ def hoja75(D, num, tit, capa, runs, devs, col_r, col_d, lab, sub, fac=1.45, saca
 
 def h01(D):
     R = [r for r in D.run if r["discipline"] == "HID"]; S = [e for e in D.dev if e["discipline"] == "HID" or (e["symbol"] == "valvula-motorizada" and "agua" in (e.get("name") or ""))]; S = sorted(S, key=lambda e: e["discipline"] != "HID"); C = {"PRI": (PRC, .7, None), "AF": (AFC, .5, None), "AC": (ACC, .5, [3, 1.2])}
-    cd = lambda e: {"calentador": ACC, "valvula-motorizada": "#000000", "medidor-agua": PRC, "bomba": PRC, "tanque": PRC, "filtro": PRC}.get(e["symbol"], AFC)
-    h, v = hoja75(D, "H-01", "Agua fría y agua caliente", "HIDRAULICA", R, S, lambda r: C[r["system"]], cd, lambda r: esp(r["tag"]) if r["tag"].startswith("T-") else "", "Escala 1:75.  Red desde el medidor hasta cada aparato.")
+    cd = lambda e: {"calentador": ACC, "calentador-previsto": ACC, "valvula-ac": ACC, "valvula-motorizada": "#000000", "medidor-agua": PRC, "bomba": PRC, "tanque": PRC, "filtro": PRC}.get(e["symbol"], AFC)
+    h, v = hoja75(D, "H-01", "Agua fría y agua caliente", "HIDRAULICA", R, S, lambda r: C[r["system"]], cd, lambda r: esp(r["tag"]) if r["tag"].startswith(("T-", "AC-")) else "", "Escala 1:75.  Red desde el medidor hasta cada aparato.")
+    for e in S:
+        if e["symbol"] == "valvula-ac": q = v.P((e["position"]["x"], e["position"]["y"])); h.text(q[0] + 1.6, q[1] + (-4.2 if D.t["id"] == "da" else 1.5), e["name"].split()[0], 2.1, b=True, c=ACC, bg="#ffffff")
     ley = [("s", s, cd(dict(symbol=s)), None) for s in OrderedDict((e["symbol"], 1) for e in S)] + [("l", PRC, .7, None, "Suministro y bombeo, PVC a presión"), ("l", AFC, .5, None, "Agua fría, multicapa PEX-AL-PEX"), ("l", ACC, .5, [3, 1.2], "Agua caliente, multicapa aislada")]
     n = nota_modelo(D, "H-01") + ["Los ramales sin rótulo son de 16 mm en lavamanos, sanitarios y puntos sencillos, y de 20 mm en duchas, bañera y ropas.", "Cada baño, la cocina y ropas tienen registro de corte propio."]
     x = 446; yb = h.tabla(x, 484, [50, 14, 26, 30], "TRAMOS PRINCIPALES", ["Tramo", "Q L/s", "Diámetro", "v m/s / largo"], [[c[0], c[3], c[4], f"{c[6]} / {c[7]} m"] for c in filas(D, "agua")], 2.35, ["l", "c", "l", "c"], ts=3.2, maxh=200)
-    cal = [[esp(e["name"]).replace("Calentador eléctrico de paso ", "").replace("Calentador de agua a gas ", "Gas, "), "Gas" if e["properties"].get("tipo") == "gas" else "240 V"] for e in D.dev if e["symbol"] == "calentador"]
-    if D.t["id"] != "da": cal.append(["26 kW a gas, 16 L/min, zona de ropas", "Gas"])
+    cal = [[esp(e["name"]).replace("Calentador eléctrico de paso ", "").replace("Calentador de agua a gas ", "26 kW, "), "Gas" if e["properties"].get("tipo") == "gas" else "240 V"] for e in D.dev if e["symbol"] == "calentador"]
     h.tabla(x, yb - 6, [96, 24], "CALENTADORES DE PASO", ["Potencia y lugar", "Energía"], cal, 2.4, ["l", "c"], ts=3.2, maxh=yb - 6 - 214)
     leyenda(D, h, 20, 204, 230, ley, 2, 2.6, paso=7); h.notas(262, 204, 304, "Notas de la red hidráulica", n, 3.1, 60); alturas_agua(D, h, 20, 28); pie(h, 75, 455, 18, 2.0); return h
 
@@ -314,7 +315,7 @@ def alturas_agua(D, h, x, y):
     def ds(a, z, d): h.line([(X(a), Z(z)), (X(a), Z(-.14))], .7, ANC); h.circ(X(a), Z(z), 1.1, "#ffffff", ANC, .35); h.text(X(a) + 1.6, Z(z) - 3.4, d, 2.1, c=ANC, b=True, bg="#ffffff")
     for a, z, ag, d, zd, da_, s in ((.7, .55, "AC", '2"', .5, .95, "LAVAMANOS"), (2.25, .25, "A", '4"', .22, 2.6, "SANITARIO SUSPENDIDO"), (4.05, 1.1, "AC", '2"', 0, 4.6, "DUCHA"), (6.6, .55, "AC", '2"', .45, 7.0, "LAVAPLATOS"), (9.0, 1.2, "AC", '2"', .8, 9.85, "LAVADORA"), (11.0, 1.1, "AC", '2"', .45, 11.25, "LAVADERO")):
         af(a, z, "AC" if ag == "AC" else "A"); ds(da_, zd, d); h.text(X((a + da_) / 2), Z(-.18) - 3.6, s, 2.4, b=True, a="c"); q = X(a) - 4.5; h.cota(q, Z(0), q, Z(z), f2(z), 2.2, 1.2)
-    af(13.2, 1.95, "AC"); h.text(X(13.25), Z(1.7) - .8, "CAL", 2.3, b=True, a="c", c=ACC); h.text(X(13.25), Z(-.18) - 3.6, "CALENTADOR DE PASO", 2.4, b=True, a="c"); q = X(13.0) - 3; h.cota(q, Z(0), q, Z(1.45), "1,45", 2.2, 1.2)
+    af(13.2, 1.95, "AC"); h.text(X(13.25), Z(1.7) - .8, "CAL", 2.3, b=True, a="c", c=ACC); h.text(X(13.25), Z(-.18) - 3.6, "CALENTADOR A GAS", 2.4, b=True, a="c"); q = X(13.0) - 3; h.cota(q, Z(0), q, Z(1.45), "1,45", 2.2, 1.2)
     h.titulo_vista(x, y + 90, "ALTURAS DE SALIDAS DE AGUA Y DESAGÜE", "Escala 1:40.  Alturas sobre piso terminado. Se ajustan a la grifería comprada.")
 
 
@@ -399,6 +400,7 @@ def h02(D):
     esp_n = lambda e: next((q["nom"] for q in D.esp if q["g"].buffer(.12).contains(Point(e["position"]["x"], e["position"]["y"]))), "")
     def zd(e):
         s = e["symbol"]; z = {"calentador": 1.45, "punto-afac": .6, "punto-af": .5, "llave-jardin": .5, "tanque": 0, "bomba": 0, "medidor-agua": 0}.get(s)
+        if s == "calentador" and e.get("mountingHeight", 2) < 1: z = .85
         def dib(p):
             if s == "calentador": h.rect(p[0] - 2, p[1] - 1.6, 4, 5, "#ffffff", ACC, .35); h.text(p[0], p[1] + .2, "C", 2.4, b=True, a="c", c=ACC)
             elif s in ("punto-afac", "punto-af"): h.circ(*p, .9, AFC, AFC)
@@ -417,11 +419,10 @@ def h02(D):
     yb = h.tabla(x, 224, [66, w - 66], "MATERIALES Y EQUIPOS", ["Elemento", "Especificación"], eq, 3.2, ["l", "l"], ts=3.6, maxh=80)
     ca = []
     for e in D.dev:
-        if e["symbol"] == "calentador": nmb = esp(e["name"]); g = e["properties"].get("tipo") == "gas"; ca.append([esp_n(e) or "—", "Gas" if g else "Eléctrico 240 V", "26 kW" if g else re.search(r"[\d,]+ kW", nmb).group(0), "Lavadero. Ver G-01" if g else "Aparatos del mismo espacio"])
-    if D.t["id"] != "da": ca.append(["Zona de ropas", "Gas", "26 kW", "Lavadero. Ver G-01"])
+        if e["symbol"] == "calentador": nmb = esp(e["name"]); g = e["properties"].get("tipo") == "gas"; ca.append(["Nicho del nevecón" if "nevecón" in nmb else esp_n(e) or "—", "Gas" if g else "Eléctrico 240 V", "26 kW" if g else re.search(r"[\d,]+ kW", nmb).group(0), "Ropas, cocina, baño de servicio y baño social" if g else "Baño de alcobas, desde el nicho detrás del nevecón" if "nevecón" in nmb else "Aparatos del mismo espacio"])
     yb = h.tabla(x, yb - 6, [66, 50, 34, w - 150], "CALENTADORES DE PASO", ["Lugar", "Tipo", "Potencia", "Sirve a"], ca, 3.2, ["l", "l", "c", "l"], ts=3.6, maxh=60)
-    lim = "Un relé de prioridad limita calentadores y jacuzzi a 19 kW a la vez: dos baños calentando." if D.t["id"] == "da" else "La domótica deja funcionar un calentador eléctrico a la vez, para no pasar de 200 A."
-    h.notas(x, yb - 6, w, "Pruebas y operación", ["Prueba hidrostática a 150 psi durante 2 horas, antes de tapar muros y cielos.", lim, "El tanque se lava y desinfecta cada seis meses.", "La electroválvula de corte cierra el agua si un sensor de fuga se activa (D-01).", PRED], 2.9, yb - 6 - 14); return h
+    lim = "Un relé de prioridad limita calentadores y jacuzzi a 19 kW a la vez: los dos baños calentando." if D.t["id"] == "da" else "La domótica deja funcionar un calentador eléctrico a la vez, para no pasar de 200 A."
+    h.notas(x, yb - 6, w, "Pruebas y operación", ["Prueba hidrostática a 150 psi durante 2 horas, antes de tapar muros y cielos.", "Calentadores independientes: VI-1 y VI-2 cerradas.", "Un solo calentador a gas para toda la casa: se cierran los registros de los calentadores eléctricos y se abren VI-1 y VI-2.", lim, "El tanque se lava y desinfecta cada seis meses.", "La electroválvula de corte cierra el agua si un sensor de fuga se activa (D-01).", PRED], 2.9, yb - 6 - 14); return h
 
 
 # ---------- sanitario: detalles ----------

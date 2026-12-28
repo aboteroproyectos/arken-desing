@@ -83,8 +83,10 @@ describe("Acometida de la casa Bosque de Agua", () => {
     const m = structuredClone(buildBosqueAgua()) as any;
     const pr = m.entities.find ? m.entities.find((e: any) => e.kind === "Project") : Object.values(m.entities).find((e: any) => e.kind === "Project");
     delete pr.properties.calentadores_simultaneos;
+    // Con dos calentadores eléctricos y sin deslastre la demanda queda por debajo de 200 A, pero sin el 10 % de reserva.
     const d = calc.serviceDemand(new BimStore(m));
-    expect(d.currentA).toBeGreaterThan(200);
+    expect(d.currentA).toBeGreaterThan(calc.serviceDemand(store).currentA);
+    expect(d.currentA * 1.1).toBeGreaterThan(200);
     expect(d.mainBreakerA).toBeGreaterThan(200);
   });
 });

@@ -55,7 +55,7 @@ export function buildBosqueNueva2(): BimModel {
       persiana: ["Persiana en aluminio negro, igual a la perfilería, con panel interior hermético", "#16181a"],
       "persiana-ventilada": ["Persiana en aluminio negro, igual a la perfilería, ventilada y con malla", "#16181a"],
     }),
-    convenciones_nombres: JSON.stringify({ calentador: "Calentador de paso: eléctrico en baños y cocina; a gas 16 L/min, cámara estanca, en ropas", inversor: "Inversor híbrido 12 kW 120/240 V con 3 MPPT, sin baterías" }),
+    convenciones_nombres: JSON.stringify({ calentador: "Calentador de paso: eléctrico en el baño principal y el de alcobas; a gas 16 L/min, cámara estanca, en ropas", inversor: "Inversor híbrido 12 kW 120/240 V con 3 MPPT, sin baterías" }),
     estilo_nombre: "Contemporáneo piedra volcánica negra, madera oscura y vidrio",
     estilo_muro_color: "#393b3f",
     estilo_base_color: "#393b3f",

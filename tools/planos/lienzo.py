@@ -344,7 +344,7 @@ class Hoja:
         for r in range(5): self.line([(575, T(205 + 5 * r)), (687, T(205 + 5 * r))], .1)
         for x in (575, 585, 609, 687): self.line([(x, T(205)), (x, T(225))], .1)
         for x, s, c in ((580, "N.º", 1), (597, "Fecha", 1), (610.2, "Descripción", 0)): self.text(x, T(208.4), s, 2.35, b=True, a="c" if c else "l")
-        for r, (a, b_, c) in enumerate(R["revisiones"][:3]):
+        for r, (a, b_, c) in enumerate(R["revisiones"][-3:]):
             t = 213.4 + 5 * r; self.text(580, T(t), a, 2.35, a="c"); self.text(597, T(t), b_, 2.35, a="c"); h = 2.35
             while ancho(c, h) > 75: h -= .05
             self.text(610.2, T(t), c, h)
