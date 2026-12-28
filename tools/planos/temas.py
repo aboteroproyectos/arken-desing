@@ -11,8 +11,8 @@ base = dict(
 
 d1 = copy.deepcopy(base)
 d1.update(id="d1", carpeta="1 PRIMER DISEÑO", nombre="PRIMER DISEÑO", archivo="BA_D1", sendero=(10.4, 11.4), lamas_y0=12, json="d1",
-          correas=[-1.2 + 1.2429 * k for k in range(15)], correa_h=.16,
-          vigas_x=[(.075, .22, (-.0, 15)), (6.0, .22, (-1.2, 16.2)), (11.925, .22, (-1.2, 16.2))], vigas_y=[(5.0, .15), (9.0, .15), (14.925, .20), (.075, .15)],
+          correas=[-1.2 + 1.2429 * k for k in range(15)], correa_h=.22,
+          vigas_x=[(.075, .22, (-1.2, 16.2)), (6.0, .22, (-1.2, 16.2)), (11.925, .22, (-1.2, 16.2))], vigas_y=[(5.0, .15), (9.0, .15), (14.925, .20), (.075, .15)],
           corte_x=(11.2, 2.9), corte_y=(9.5, 3.8), paneles=[], piso_madera="roble tono miel", cod_pos={}, lab_pos={})
 
 d2 = copy.deepcopy(d1)

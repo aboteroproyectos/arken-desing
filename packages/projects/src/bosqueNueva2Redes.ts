@@ -602,7 +602,7 @@ function solar(b: ProjectBuilder, level: Id, roof: Id): void {
   b.levelId = level;
 }
 /** Cadenas de 8 módulos: nombre, x0, y0, columnas, filas. Libres de lucernarios, chimenea y remates. */
-export const PANELES: readonly [string, number, number, number, number][] = [["S1", 0.15, 1.2, 2, 4], ["S2", 0.15, 8.2, 4, 2], ["S3", 12.12, 1.0, 1, 8]];
+export const PANELES: readonly [string, number, number, number, number][] = [["S1", 0.15, 1.2, 2, 4], ["S2", 0.15, 8.2, 4, 2], ["S3", 12.17, 1.0, 1, 8]];
 
 // ─── PLANOS ────────────────────────────────────────────────────
 function planos(b: ProjectBuilder, level: Id, roof: Id): void {

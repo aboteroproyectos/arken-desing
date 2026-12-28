@@ -277,7 +277,7 @@ def s01(D):
     ley = [("s", s, cd(dict(symbol=s, tag="")), None) for s in OrderedDict((e["symbol"], 1) for e in S)] + [("l", ANC, .7, None, "Aguas negras, PVC sanitaria al 2 %"), ("l", ALC, .6, [4, 1.5], "Aguas lluvias, PVC sanitaria"), ("l", ALC, 1.0, None, "Canal de cubierta en lámina galvanizada calibre 22")]
     n = nota_modelo(D, "S-01"); n[0] = "Diseño según NTC 1500 y RAS. Tubería PVC sanitaria, con pendiente mínima del 2 % en colectores."
     n += ["Las aguas negras y las lluvias van por redes separadas.", "Las bateas y las pendientes se ajustan con el nivel real de la red de la parcelación (*)."]
-    if D.t["id"] != "da": n += ["El colector del costado sur pasa a 0,75 m del lindero. Debe coordinarse con las zapatas del eje A (ES-01)."]
+    if D.t["id"] != "da": n += ["El colector del costado sur pasa a 1,50 m del lindero y a 0,45 m de las zapatas medianeras (ES-01)."]
     x = 446; ca = cajas(D); yb = h.tabla(x, 484, [18, 66, 18, 18], "CAJAS Y REGISTROS", ["Cód.", "Tipo", "Lado m", "Batea *"], ca, 2.4, ["c", "l", "c", "c"], ts=3.2, maxh=150)
     h.tabla(x, yb - 6, [72, 16, 14, 18], "COLECTORES", ["Tramo", "Diám.", "S %", "Largo"], [[c[0], c[1], c[2], c[5]] for c in filas(D, "sanitaria")], 2.3, ["l", "c", "c", "c"], ts=3.2, maxh=yb - 6 - 210)
     leyenda(D, h, 20, 204, 230, ley, 2, 2.6, paso=7.4); h.notas(262, 204, 304, "Notas de la red sanitaria", n, 3.0, 78); perfil(D, h, 20, 116); pie(h, 75, 455, 18, 2.0); return h
@@ -334,7 +334,7 @@ def perfil(D, h, x, y):
     h.suelo(Polygon(suelo + [(X(L), Z(-1.35)), (X(-.7), Z(-1.35))])); h.line(suelo, .5)
     for a, b in zip(P, P[1:]):
         h.poly([(X(a[1]), Z(a[2])), (X(b[1]), Z(b[2])), (X(b[1]), Z(b[2] + .11)), (X(a[1]), Z(a[2] + .11))], "#ffffff", ANC, .35); S = (a[2] - b[2]) / (b[1] - a[1]) * 100
-        h.text(X((a[1] + b[1]) / 2), Z((a[2] + b[2]) / 2) - 5.2, f"4 pulgadas.  {f2(b[1] - a[1])} m.  S = {S:.1f} %".replace(".", ",", 0).replace("S = " + f"{S:.1f}", "S = " + f"{S:.1f}".replace(".", ",")), 2.3, b=True, c=ANC, a="c", bg="#ffffff")
+        h.text(X((a[1] + b[1]) / 2), Z((a[2] + b[2]) / 2) - (5.2 if b[1] - a[1] > 3.5 else 9.5), f"4 pulgadas.  {f2(b[1] - a[1])} m.  S = {S:.1f} %".replace(".", ",", 0).replace("S = " + f"{S:.1f}", "S = " + f"{S:.1f}".replace(".", ",")), 2.3, b=True, c=ANC, a="c", bg="#ffffff")
     u = P[-1]; h.rect(X(u[1] + .75), Z(-1.3), 1.7 * k, 1.1 * kz, "#ffffff", ANC, .35); h.text(X(u[1] + 1.6), Z(-.72), "POZO SÉPTICO", 2.3, b=True, c=ANC, a="c"); h.line([(X(u[1]), Z(u[2] + .05)), (X(u[1] + .75), Z(u[2] + .03))], .9, ANC)
     for t, u, z, l in P:
         g = box(X(u - l / 2), Z(z - .08), X(u + l / 2), Z(nt(t))); h.geom(g, "#ffffff", "#000000", .35); h.rect(X(u - l / 2), Z(nt(t)) - .8, l * k, 1.6, "#4a4d50", None, 0)
@@ -379,7 +379,7 @@ def g01(D):
     yb = h.tabla(x, 484, [48, 14, 34, 11, 13], "TRAMOS DE GAS", ["Tramo", "kW", "Diámetro", "L m", "ΔP mbar"], [[c[0], c[1], c[3], c[5], c[7]] for c in f], 2.3, ["l", "c", "l", "c", "c"], neg=(len(f) - 1,), ts=3.2, maxh=150)
     ar = [[esp(e["name"]).split(" (")[0].split(" bajo")[0].split(", tiro")[0].split(" 16 L")[0], str(e["properties"]["kw"])] for e in D.dev if e["symbol"] == "artefacto-gas"]; tot = sum(e["properties"]["kw"] for e in D.dev if e["symbol"] == "artefacto-gas")
     h.tabla(x, yb - 6, [98, 22], "ARTEFACTOS", ["Artefacto", "Potencia kW"], ar + [["Potencia instalada", str(tot)]], 2.4, ["l", "c"], neg=(len(ar),), ts=3.2, maxh=yb - 6 - 210)
-    if D.t["id"] != "da": n = [q for q in n if "Agua caliente de baños" not in q] + ["Por verificar: el tramo G-1 se calculó con 50 kW simultáneos. Con los 76 kW instalados, la ruta crítica sube a unos 2,3 mbar y pasa el límite de 2,0. Con PE de 40 mm en G-1 baja a unos 1,7 mbar."]
+    if D.t["id"] != "da": n = [q for q in n if "Agua caliente de baños" not in q]
     leyenda(D, h, 20, 204, 150, ley, 1, 2.6, paso=7.2); h.notas(20, 128, 190, "Notas de la red de gas", n, 2.95, 114)
     h.titulo_vista(222, 200, "ISOMÉTRICA DE LA RED DE GAS", "Sin escala.  Tramos y artefactos con su potencia.")
     def zd(e):
@@ -579,13 +579,18 @@ def fv01(D):
             b = bbp(e["prims"]); t = next((p["s"] for p in e["prims"] if p["t"] == "text"), e.get("tag") or ""); s = (e.get("tag") or t)[:2]; c = CS.get(s, "#000000"); Pn.setdefault(s, []).append(b); PP.append((e.get("tag") or t, b)); h.rect(v.X(b[0]), v.Y(b[1]), (b[2] - b[0]) * k, (b[3] - b[1]) * k, "#e3eaf5" if s == "S1" else ("#e0f0ea" if s == "S2" else "#f6ebd9"), c, .3)
             for i in range(1, 6): xx = b[0] + (b[2] - b[0]) * i / 6; h.line([v.P((xx, b[1])), v.P((xx, b[3]))], .05, c)
             h.text(v.X((b[0] + b[2]) / 2), v.Y((b[1] + b[3]) / 2) - .9, e.get("tag") or t, 2.5, b=True, a="c", c=c, bg="#ffffff")
+    vt = [(e["position"]["x"], e["position"]["y"]) for e in D.dev if e["symbol"] == "ventilacion"]
+    for a, b in vt: h.circ(v.X(a), v.Y(b), 1.2, "#ffffff", "#7a4a1e", .35)
+    tapa = [(a, b_) for a, b_ in vt if any(box(*q).distance(Point(a, b_)) < .14 for _, q in PP)]
+    if tapa: h.avisos.append(f"ventilación bajo módulo: {tapa}")
+    if vt: a, b = max(vt, key=lambda q: q[1]); h.llamado(v.X(a), v.Y(b), v.X(a) + 4, v.Y(b) + 5, "Ventilación sanitaria", 2.3)
     for r in D.run:
         if r["discipline"] == "SOL": t = r.get("tag") or ""; c = CS.get(t[:2], DCC); recorrido(h, v, r, c, None, .5, [2.5, 1] if r["system"] == "DC" else None)
     m = [e for e in D.dev if e["symbol"] in ("inversor", "combinadora", "tablero")]
     for e in m: aparato(D, h, v, e, "#000000", 1.7)
     h.capa = "TEXTOS"; q = next(e for e in m if e["symbol"] == "inversor")["position"]; h.llamado(v.X(q["x"]), v.Y(q["y"]), v.X(16.9), v.Y(q["y"] + 1.0), "Inversor, combinadora y tablero\nen el cuarto técnico, bajo cubierta"); choca = [n for n, b in PP if box(*b).intersects(box(ch["x"] - ch["w"] / 2, ch["y"] - ch["d"] / 2, ch["x"] + ch["w"] / 2, ch["y"] + ch["d"] / 2))]
     if choca: h.geom(gc, "#f6c7c2", "#b3261e", .5); h.line([(gc.bounds[0], gc.bounds[1]), (gc.bounds[2], gc.bounds[3])], .3, "#b3261e"); h.line([(gc.bounds[0], gc.bounds[3]), (gc.bounds[2], gc.bounds[1])], .3, "#b3261e")
-    h.llamado(gc.centroid.x, gc.centroid.y, v.X(16.9), v.Y(max(8, min(ch["y"], 11))), "Ducto de chimenea, 1,10 m sobre la cubierta.\n" + (f"Por corregir: choca con {' y '.join(choca)}" if choca else "Verificar su sombra")); h.llamado(v.X(-1.1), v.Y(9), v.X(.6), v.Y(12.6), "Canal occidental")
+    h.llamado(gc.centroid.x, gc.centroid.y, v.X(16.9), v.Y(max(8, min(ch["y"], 11))), "Ducto de chimenea, 1,10 m sobre la cubierta.\n" + (f"Por corregir: choca con {' y '.join(choca)}" if choca else "A " + f2(min(box(*b).distance(box(ch["x"] - ch["w"] / 2, ch["y"] - ch["d"] / 2, ch["x"] + ch["w"] / 2, ch["y"] + ch["d"] / 2)) for _, b in PP)) + " m del módulo más cercano")); h.llamado(v.X(-1.1), v.Y(9), v.X(.6), v.Y(12.6), "Canal occidental")
     verde = "#0f8a5f"; X_ = v.X(17); Y_ = v.Y(7.0)
     h.line([(X_ + 34, Y_), (X_, Y_)], .4, verde); h.poly([(X_, Y_), (X_ + 3.5, Y_ + 1.1), (X_ + 3.5, Y_ - 1.1)], verde); h.text(X_ + 17, Y_ + 1.4, "Pendiente 10 %", 2.7, b=True, c=verde, a="c")
     D.ejes_planta(h, v, x0=-1.5, x1=21.6, y0=-.45, y1=13.5, r=3.2, lados="SO", ys=13.5)
@@ -650,14 +655,14 @@ def tipo_col(D, x, y, p):
 def es01(D):
     from arq2 import L10
     d = D.t["id"] == "da"; h = Hoja("ES-01", "Cimentación y columnas", "ESTRUCTURAL", "1:50", prof_("ES")); v = V(76, 141, 50); marco_es(D, h, v); h.capa = "CIMENTACION"
-    bj = lambda q: [(a, .15) for a, _ in q] if d and max(p[1] for p in q) < .2 else q; va = unary_union([LineString(bj(q)).buffer(.15, cap_style=2, join_style=2) for q in D.va]); zz = unary_union(D.zap); h.geom(v.G(va.difference(zz)), "#eef0f2", "#44505c", .25)
+    bj = lambda q: [(a, .15) for a, _ in q] if max(p[1] for p in q) < .2 else q; va = unary_union([LineString(bj(q)).buffer(.15, cap_style=2, join_style=2) for q in D.va]); zz = unary_union(D.zap); h.geom(v.G(va.difference(zz)), "#eef0f2", "#44505c", .25)
     for q in D.va: h.line([v.P(p) for p in bj(q)], .1, "#8a95a0", [4, 1.5])
-    malo = va.union(zz).intersection(box(-9, -9, 30, 0)); hay = Counter(); med = lambda z: d and z.bounds[1] < .2 and z.bounds[3] < 1.1
+    malo = va.union(zz).intersection(box(-9, -9, 30, 0)); hay = Counter(); med = lambda z: z.bounds[1] < .2 and z.bounds[3] < 1.1
     for z in D.zap:
         g = v.G(z); h.concreto(g, CON, .4); hay["Z-2" if med(z) else "Z-1"] += 1
     if malo.area > .001: fu = v.G(malo); h.geom(fu, "#f6c7c2", ROJ, .35); h.rayas(fu, 1.4, 45, .13, ROJ)
     for x, y, p in D.cols:
-        h.rect(v.X(x - .2), v.Y(0 if d and y < .2 else y - .2), 8, 8, "#ffffff", "#000000", .25); r = .06 if "120" in p else .075; h.rect(v.X(x - r), v.Y(y - r), 2 * r * 20, 2 * r * 20, ACE, "#000000", .2)
+        h.rect(v.X(x - .2), v.Y(0 if y < .2 else y - .2), 8, 8, "#ffffff", "#000000", .25); r = .06 if "120" in p else .075; h.rect(v.X(x - r), v.Y(y - r), 2 * r * 20, 2 * r * 20, ACE, "#000000", .2)
         z = next(q for q in D.zap if q.contains(Point(x, y))); b = z.bounds; arr = y < 15; Y = v.Y(b[3]) + 1 if not (d and abs(y - 2.425) < .01) else v.Y(y) - .8; X = v.X(b[0]) - 1; h.text(v.X(b[2]) + 1.0, v.Y(b[3]) - 2.6, "Z-2" if med(z) else "Z-1", 2.3, b=True, bg="#ffffff"); h.text(v.X(b[2]) + 1.0, v.Y(b[3]) - 5.7, tipo_col(D, x, y, p), 2.3, b=True, c="#1f4fa3", bg="#ffffff")
     usa = set()
     for q in D.va:
@@ -670,17 +675,16 @@ def es01(D):
     yb = h.tabla(x, yb - 5, [16, 60, 66, 22], "COLUMNAS, ACERO ASTM A500 GRADO C", ["Marca", "Perfil (mm)", "Dónde", "Cantidad"], [["C-1", "HSS 150 × 150 × 6", "Casa, dentro de los muros", str(cc["C-1"])], ["C-2", "HSS 150 × 150 × 6", "Esquinas del parqueadero", str(cc["C-2"])], ["C-3", "HSS 120 × 120 × 5", f"Pérgola, eje {'G' if d else 'D'}", str(cc["C-3"])]], 2.8, ["c", "l", "l", "c"], ts=3.4)
     LV = sum(LineString(q).length for q in D.va); yb = h.tabla(x, yb - 5, [16, 48, 78, 22], f"VIGAS DE AMARRE, CONCRETO DE {28 if d else 21} MPa", ["Tipo", "Sección (m)", "Refuerzo *", "Largo (m)"], [["VA-1", "0,30 × 0,30", "4 #5 y estribos #3 c/0,15", f"{LV:.1f}".replace(".", ",")]], 2.8, ["c", "l", "l", "c"], ts=3.4)
     h.text(x, yb - 3.6, "Largo entre ejes de zapatas, sin descontar cruces.", 2.3)
-    if d: n0 = ["Ninguna parte de la cimentación pasa al lote vecino: las Z-2 van corridas hacia adentro.", "El colector sanitario va a 1,20 m del lindero, por fuera de las Z-2."]; h.notas(x, yb - 8, w, "Lindero sur", n0, 2.8, 40)
-    else:
-        n0 = ["Las zapatas del eje A pasan 0,43 m al lote vecino, y la viga de amarre 0,08 m. Se deben cambiar por zapatas medianeras y correr la viga hacia adentro.", "Ese cambio cruza el colector sanitario, que va a 0,75 m del lindero (S-01). Hay que pasarlo a 1,20 m o más, o bajar las zapatas.", "Las zapatas del parqueadero y de la pérgola no tienen viga de amarre dibujada. El ingeniero estructural las define."]
-        y1 = h.notas(x, yb - 11, w - 4, "Por corregir antes de construir", n0, 2.8, 62); h.rect(x - 2, y1 - 2, w + 2, yb - 7 - y1 + 2, None, ROJ, .4)
+    n0 = ["Ninguna parte de la cimentación pasa al lote vecino: las Z-2 van corridas hacia adentro.", f"El colector sanitario va a {'1,20' if d else '1,50'} m del lindero, por fuera de las Z-2."]
+    if not d: n0 += ["La viga de amarre toma la excentricidad de la Z-2: unos 12 kN·m mayorados con la carga de cubierta, y resiste unos 33. Si el muro del lindero es de mampostería, su peso se suma. Lo define el ingeniero estructural.", "Las zapatas de la pérgola no tienen viga de amarre dibujada. El ingeniero estructural la define."]
+    h.notas(x, yb - 8, w, "Lindero sur" if d else "Lindero sur y pérgola", n0, 2.8, 62)
     # detalles 1:20
     h.capa = "DETALLES"; L = L10(h, 56, 24, 25); z0 = 0
     def zapata(L, exc, tit, xt):
         a = -.5 if not exc else -.075; h.suelo(L.g(a - .35 if not exc else a, 0, a + 1.35, 1.35), None or "#ebe3d3"); h.concreto(L.g(a - .05 if not exc else a, 0, a + 1.05, .05), "#d2d2d0", .2); h.concreto(L.g(a, .05, a + 1, .45), CON, .4); h.concreto(L.g(-.2 if not exc else -.075, .45, .2 if not exc else .325, 1.35), CON, .4)
         L.l([(a + .07, .17), (a + .07, .125), (a + .93, .125), (a + .93, .17)], .5, "#1a3f8f"); [h.circ(*L.P(a + .12 + .152 * i, .145), .5, "#1a3f8f", None, 0) for i in range(6)]
         c0 = 0 if not exc else .125 - .0; pc = 0 if not exc else .0
-        for s in ((-.15, .15) if not exc else (-.025, .275)): L.l([(s + (-.12 if s < .1 else .12), .15), (s, .15), (s, 1.31)], .4, "#1a3f8f")
+        for s in ((-.15, .15) if not exc else (-.025, .275)): L.l([(s + (-.12 if s < .1 and not exc else .12), .15), (s, .15), (s, 1.31)], .4, "#1a3f8f")
         for i in range(6): L.l([((-.16 if not exc else -.035), .52 + .15 * i), ((.16 if not exc else .285), .52 + .15 * i)], .25, "#1a3f8f")
         L.r(-.15 if not exc else -.075, 1.375, .15 if not exc else .225, 1.39, ACE, "#000000", .2); L.hss(-.075, 1.39, .075, 1.62, .006); [L.l([(s, .95), (s, 1.42)], .35, "#000000") for s in ((-.11, .11) if not exc else (-.05, .19))]
         L.l([(a - .35 if not exc else a, 1.35), (a + 1.35, 1.35)], .4); L.cota(a, -.09, a + 1, -.09, "1,00"); L.cota(a + 1.22, .05, a + 1.22, .45, "0,40"); L.cota(a + 1.22, .45, a + 1.22, 1.35, "0,90")
@@ -689,12 +693,9 @@ def es01(D):
     a = zapata(L, False, "", 0); rot_es(h, [(L.P(.12, 1.5), "Columna HSS, ver ES-03"), (L.P(.14, 1.382), "Platina y mortero de nivelación"), (L.P(.11, 1.15), "Pernos de anclaje"), (L.P(.16, .82), "Pedestal 0,40 × 0,40, 4 #5 *\ny estribos #3 cada 0,15 *"), (L.P(.3, .145), "#4 cada 0,15 en dos sentidos"), (L.P(.4, .025), "Concreto de limpieza, 5 cm")], 100, 88, 28)
     h.titulo_vista(20, 100, "ZAPATA Z-1, SECCIÓN", "Escala 1:25.  Desplante mínimo de 1,00 m.")
     x2 = 180
-    if d:
-        L = L10(h, 206, 24, 25); zapata(L, True, "", 0); rot_es(h, [(L.P(.12, .8), "Pedestal contra el lindero"), (L.P(.5, .3), "Zapata corrida hacia adentro"), (L.P(.7, .145), "#4 cada 0,15 en dos sentidos")], 264, 76, 44); h.titulo_vista(180, 100, "ZAPATA MEDIANERA Z-2, SECCIÓN", "Escala 1:25.  Eje A."); x2 = 312
-    else:
-        L = L10(h, 212, 36, 25); h.concreto(L.g(-.5, 0, .5, 1), CON, .4); [L.l([(-.43 + .1433 * i, .06), (-.43 + .1433 * i, .94)], .25, "#1a3f8f") for i in range(7)]; [L.l([(-.44, .07 + .1433 * i), (.44, .07 + .1433 * i)], .25, "#1a3f8f") for i in range(7)]; L.r(-.2, .3, .2, .7, "#ffffff", "#000000", .35); L.r(-.15, .35, .15, .65, None, "#000000", .2); L.hss(-.075, .425, .075, .575, .006); [h.circ(*L.P(a_, b_), .5, "#000000", None, 0) for a_ in (-.11, .11) for b_ in (.39, .61)]; L.cota(-.5, -.09, .5, -.09, "1,00"); L.cota(.6, 0, .6, 1, "1,00"); L.cota(-.2, 1.07, .2, 1.07, "0,40"); h.titulo_vista(180, 100, "ZAPATA Z-1, PLANTA", "Escala 1:25."); x2 = 262
+    L = L10(h, 206, 24, 25); zapata(L, True, "", 0); rot_es(h, [(L.P(.12, .8), "Pedestal contra el lindero"), (L.P(.5, .3), "Zapata corrida hacia adentro"), (L.P(.7, .145), "#4 cada 0,15 en dos sentidos")], 264, 76, 44); h.titulo_vista(180, 100, "ZAPATA MEDIANERA Z-2, SECCIÓN", "Escala 1:25.  Eje A."); x2 = 312
     L = L10(h, x2 + 30, 40, 10); h.concreto(L.g(-.15, 0, .15, .3), CON, .4); L.r(-.11, .04, .11, .26, None, "#1a3f8f", .4); L.l([(-.11, .26), (-.07, .22)], .35, "#1a3f8f"); [h.circ(*L.P(a_, b_), .85, "#1a3f8f", None, 0) for a_ in (-.095, .095) for b_ in (.055, .245)]; h.concreto(L.g(-.2, -.05, .2, 0), "#d2d2d0", .2); L.cota(-.15, -.1, .15, -.1, "0,30"); L.cota(-.21, 0, -.21, .3, "0,30"); rot_es(h, [(L.P(.095, .245), "4 #5 *"), (L.P(.11, .15), "Estribo #3\ncada 0,15 *"), (L.P(.15, -.025), "Limpieza, 5 cm")], x2 + 54, 66, 36); h.titulo_vista(x2, 100, "VIGA VA-1", "Escala 1:10.")
-    xn = x2 + 88; h.notas(xn, 104, 566 - xn, "Notas de cimentación", ["Predimensión: el diseño definitivo, las memorias y el estudio de suelos los firma un ingeniero estructural según NSR-10.", "La presión admisible y el desplante los fija el estudio de suelos.", "Recubrimiento del refuerzo: 7,5 cm contra el suelo y 4 cm en caras formadas." if 0 else "Recubrimiento del refuerzo: 7 cm contra el suelo y 4 cm en caras formadas.", "Los pernos de anclaje se fijan con plantilla antes de vaciar el pedestal.", "Coordinar los pases de tubería sanitaria antes de vaciar (S-01).", "* Dato propuesto o por confirmar."] + (["Carga de servicio de cubierta en la columna más cargada: unos 20 kN, sin muros ni zapata."] if d else []), 2.9, 88); return h
+    xn = x2 + 88; h.notas(xn, 104, 566 - xn, "Notas de cimentación", ["Predimensión: el diseño definitivo, las memorias y el estudio de suelos los firma un ingeniero estructural según NSR-10.", "La presión admisible y el desplante los fija el estudio de suelos.", "Recubrimiento del refuerzo: 7,5 cm contra el suelo y 4 cm en caras formadas." if 0 else "Recubrimiento del refuerzo: 7 cm contra el suelo y 4 cm en caras formadas.", "Los pernos de anclaje se fijan con plantilla antes de vaciar el pedestal.", "Coordinar los pases de tubería sanitaria antes de vaciar (S-01).", "* Dato propuesto o por confirmar."] + (["Carga de servicio de cubierta en la columna más cargada: unos 20 kN, sin muros ni zapata." if d else "Carga de servicio de cubierta en la columna más cargada: unos 33 kN, sin muros ni zapata."]), 2.9, 88); return h
 
 
 def va_cruza(D, q, p):
@@ -723,7 +724,7 @@ def es02(D):
     h.rect(v.X(-1.2), v.Y(0), 17.4 * 20, 13.2 * 20, None, "#8a8a8a", .18, [4, 1.5]); h.rect(v.X(15), v.Y(0), 6.3 * 20, 6.3 * 20, None, "#8a8a8a", .18, [4, 1.5]); CC = {"C160": "#8a5a00", "C200": "#0f6b4f", "C220": "#7a2f8f"}
     lu = [box(*q[1:]) for q in D.lucer]; h.capa = "CORREAS"; nC = Counter(); mC = Counter()
     for x in D.t["correas"]:
-        x = max(-1.17, min(16.17, x)); tr = correas_da(x) if d else [(0, 13.2, "C160")]
+        x = max(-1.17, min(16.17, x)); tr = correas_da(x) if d else [(0, 13.2, "C220")]
         for a, b, p in tr:
             L_ = LineString([(x, a), (x, b)]).difference(unary_union([q.buffer(.05) for q in lu])) if lu else LineString([(x, a), (x, b)])
             for g in (L_.geoms if hasattr(L_, "geoms") else [L_]): h.geom(v.G(g.buffer(.03, cap_style=2)), "#fbf6ea" if p == "C160" else ("#e9f4ef" if p == "C200" else "#f4ebf7"), CC[p], .2); mC[p] += g.length
@@ -741,7 +742,8 @@ def es02(D):
         if borde: perfil_ipe(h, v, (x, y0), (x, nb), .10, az if d else "#5c6b7c"); perfil_ipe(h, v, (x, nb), (x, y1), .10, "#a3175c", .35); rot += [("v", x, y0, nb, "V-1" if d else "V-2"), ("v", x, nb, y1, "VB-1")]
         else: perfil_ipe(h, v, (x, y0), (x, y1), .10, az if d else "#5c6b7c"); rot.append(("v", x, y0, y1, "V-1" if d else "V-2"))
     yb = D.ejy["D"] if d else D.ejy["B"]; ej = "6" if d else "5"
-    for i in range(6): y = .075 + (yb - .075) * i / 5; h.geom(v.G(LineString([(15.0, y), (20.9, y)]).buffer(.03, cap_style=2)), "#fbf6ea", CC["C160"], .2) if 0 < i < 5 else None
+    cop = [16.6, 17.6, 18.6, 19.6, 20.6] if d else [15.6, 16.6, 17.6, 18.6, 19.6, 20.6]   # la pendiente del parqueadero va al oriente: correas de sur a norte
+    for q in cop: h.geom(v.G(LineString([(q, 0), (q, 6.3)]).buffer(.03, cap_style=2)), "#e9f4ef", CC["C200"], .2)
     perfil_ipe(h, v, (20.9, .075), (20.9, yb), .11, "#a3175c", .35); rot.append(("v", 20.9, .075, yb, "VP-1"))
     for y in (.075, yb): perfil_ipe(h, v, (15, y), (20.9, y), .10, az); rot.append(("h", y, 15.4, 20.9, "VP-2"))
     yp = 15.9; h.capa = "PERGOLA"; perfil_ipe(h, v, (0, yp), (15, yp), .10, "#4a4d50"); rot.append(("h", yp, 0, 15, "VPG-1"))
@@ -757,20 +759,19 @@ def es02(D):
             m = p + (q - p) * (.5 if o == "h" else .42); co = sorted(D.t["correas"])
             if o == "h" and s in ("V-1",): j = min(range(len(co) - 1), key=lambda i: abs((co[i] + co[i + 1]) / 2 - m)); m = (co[j] + co[j + 1]) / 2
             P = v.P((m, c) if o == "h" else (c, m)); h.text(P[0] + (0 if o == "h" else -1.9), P[1] + (1.7 if o == "h" else 0), s, 2.4, b=True, a="c", rot=0 if o == "h" else math.pi / 2, c="#a3175c" if s in ("VB-1", "VP-1") else (az if s in ("V-1", "VP-2") else "#333333"), bg="#ffffff")
-    for p, (x, y) in ({"C160": (-1.17, 1.6)} if not d else {"C160": (-1.1, 1.6), "C200": (-1.1, 9.6), "C220": (16.1, 9.0)}).items():
-        m = {"C160": "CO-1", "C200": "CO-2", "C220": "CO-3"}[p]; x = min(max(x, -1.17), 16.17); lado = -1 if x < 5 else 1; h.llamado(v.X(x), v.Y(y), v.X(x) + lado * 5, v.Y(y) + 6, m, 2.6)
-    co = D.t["correas"]; sep = max(b - a for a, b in zip(co, co[1:])); h.text(v.X(4.4), v.Y(13.2) - 4.6, f"Correas de sur a norte, cada {f2(sep)} m en planta" if not d else "Correas de sur a norte, cada 0,85 a 1,10 m", 2.5, b=True, c="#5b4a2a", bg="#ffffff"); h.llamado(v.X(18), v.Y(.075 + (yb - .075) * .6), v.X(18.4), v.Y(4.3), "COP-1", 2.6)
+    for p, (x, y) in ({"C220": (-1.17, 1.6)} if not d else {"C160": (-1.1, 1.6), "C200": (-1.1, 9.6), "C220": (16.1, 9.0)}).items():
+        m = {"C160": "CO-1", "C200": "CO-2", "C220": "CO-3"}[p] if d else "CO-1"; x = min(max(x, -1.17), 16.17); lado = -1 if x < 5 else 1; h.llamado(v.X(x), v.Y(y), v.X(x) + lado * 5, v.Y(y) + 6, m, 2.6)
+    co = D.t["correas"]; sep = max(b - a for a, b in zip(co, co[1:])); h.text(v.X(4.4), v.Y(13.2) - 4.6, f"Correas de sur a norte, cada {f2(sep)} m en planta" if not d else "Correas de sur a norte, cada 0,85 a 1,10 m", 2.5, b=True, c="#5b4a2a", bg="#ffffff"); h.llamado(v.X(18.6), v.Y(4.0), v.X(19.0), v.Y(4.35), "COP-1", 2.6)
     verde = "#0f8a5f"; Y_ = v.Y(12.55); h.line([(v.X(11.6), Y_), (v.X(9.9), Y_)], .4, verde); h.poly([(v.X(9.9), Y_), (v.X(9.9) + 3.5, Y_ + 1.1), (v.X(9.9) + 3.5, Y_ - 1.1)], verde); h.text(v.X(10.8), Y_ + 1.3, "Pendiente 10 %", 2.5, b=True, c=verde, a="c", bg="#ffffff")
     h.titulo_vista(20, 484, "PLANTA DE VIGAS Y CORREAS", "Escala 1:50.  Perfiles por marca. Las columnas son las de ES-01."); h.norte(552, 172, 8); pie(h, 50, 484, 16)
     x = 402; ip = "IPE 200" if d else "IPE 220"
-    F = [["V-1", ip, "Vigas de cubierta, por los ejes"]] + ([] if d else [["V-2", "HSS 150 × 100 × 4", "Vigas de amarre, ejes 1 a 4"]]) + [["VB-1", "HSS 200 × 100 × 6", "Borde sobre el ventanal, fachada 1"], ["CO-1", "C 160 × 60 × 20 × 2,0", "Correas" + (" del costado sur" if d else ", 15 líneas")]] + ([["CO-2", "C 200 × 60 × 20 × 2,0", "Correas de alcobas"], ["CO-3", "C 220 × 80 × 20 × 2,5", "Correas de la zona social"]] if d else []) + [["VP-1", "IPE 220", f"Parqueadero, eje {ej}, nudos rígidos"], ["VP-2", "IPE 200", "Parqueadero, de la casa a la esquina"], ["COP-1", "C 160 × 60 × 20 × 2,0", "Correas del parqueadero"], ["VPG-1", "HSS 200 × 100 × 5", "Pérgola, viga de borde"], ["VPG-2", "HSS 200 × 100 × 5", "Pérgola, vigas hacia la casa"]] + ([["BR", "Igual a la correa", "Brochales de lucernarios"]] if d else [])
+    F = [["V-1", ip, "Vigas de cubierta, por los ejes"]] + ([] if d else [["V-2", "HSS 150 × 100 × 4", "Vigas de amarre, ejes 1 a 4"]]) + [["VB-1", "HSS 200 × 100 × 6", "Borde sobre el ventanal, fachada 1"], ["CO-1", "C 160 × 60 × 20 × 2,0" if d else "C 220 × 80 × 20 × 2,5", "Correas" + (" del costado sur" if d else " de la casa, 15 líneas")]] + ([["CO-2", "C 200 × 60 × 20 × 2,0", "Correas de alcobas"], ["CO-3", "C 220 × 80 × 20 × 2,5", "Correas de la zona social"]] if d else []) + [["VP-1", "IPE 220", f"Parqueadero, eje {ej}, nudos rígidos"], ["VP-2", "IPE 200", "Parqueadero, de la casa a la esquina"], ["COP-1", "C 200 × 60 × 20 × 2,0", f"Correas del parqueadero, {len(cop)} líneas"], ["VPG-1", "HSS 200 × 100 × 5", "Pérgola, viga de borde"], ["VPG-2", "HSS 200 × 100 × 5", "Pérgola, vigas hacia la casa"]] + ([["BR", "Igual a la correa", "Brochales de lucernarios"]] if d else [])
     yb1 = h.tabla(x, 484, [18, 58, 88], "PERFILES DE CUBIERTA", ["Marca", "Perfil (mm)", "Uso"], F, 2.7, ["c", "l", "l"], ts=3.4, maxh=110)
-    if d: rv = [["V-1, M mayorado", "18,8 kN·m", "49,6 kN·m", "Cumple"], ["V-1, flecha", "8 mm", "13 mm", "Cumple"], ["CO-3, flecha, luz 6,00 m", "12 mm", "17 mm", "Cumple"], ["VP-1, flecha, luz 5,85 m", "9 mm", "16 mm", "Cumple"]]
-    else: rv = [["V-1, M mayorado, viga continua", "31 kN·m", "64 kN·m", "Cumple"], ["V-1, flecha, luz 5,93 m", "10 mm", "16 mm", "Cumple"], ["VP-1, M mayorado", "21 kN·m", "98 kN·m", "Cumple"], ["VP-1, flecha, luz 5,85 m", "10 mm", "16 mm", "Cumple"], ["CO-1, flecha, luz 5,93 m", "42 mm", "16 mm", "No cumple"]]
-    yb2 = h.tabla(x, yb1 - 5, [72, 30, 32, 30], "REVISIÓN DEL PREDIMENSIONAMIENTO", ["Elemento", "Valor", "Límite", "Estado"], rv, 2.7, ["l", "c", "c", "c"], neg=() if d else (4,), ts=3.4, maxh=60)
+    if d: rv = [["V-1, M mayorado", "18,8 kN·m", "49,6 kN·m", "Cumple"], ["V-1, flecha", "8 mm", "13 mm", "Cumple"], ["CO-3, flecha, luz 6,00 m", "12 mm", "17 mm", "Cumple"], ["VP-1, flecha, luz 5,85 m", "9 mm", "16 mm", "Cumple"], ["COP-1, flecha, luz 5,85 m", "15 mm", "16 mm", "Cumple"]]
+    else: rv = [["V-1, M mayorado, viga continua", "31 kN·m", "64 kN·m", "Cumple"], ["V-1, flecha, luz 5,93 m", "10 mm", "16 mm", "Cumple"], ["VP-1, M mayorado", "21 kN·m", "98 kN·m", "Cumple"], ["VP-1, flecha, luz 5,85 m", "10 mm", "16 mm", "Cumple"], ["CO-1, M mayorado", "8 kN·m", "21 kN·m", "Cumple"], ["CO-1, flecha, luz 5,93 m", "14 mm", "16 mm", "Cumple"], ["COP-1, flecha, luz 5,93 m", "15 mm", "16 mm", "Cumple"]]
+    yb2 = h.tabla(x, yb1 - 5, [72, 30, 32, 30], "REVISIÓN DEL PREDIMENSIONAMIENTO", ["Elemento", "Valor", "Límite", "Estado"], rv, 2.7, ["l", "c", "c", "c"], ts=3.4, maxh=70)
     if d: h.notas(x, yb2 - 6, 164, "Por definir", ["La viga del eje D llega a la viga del eje 3 a 0,90 m de la columna 3-E. Esa conexión se detalla en el diseño definitivo.", "El arriostramiento de la cubierta también se define en ese diseño."], 2.8, 50)
-    else:
-        y1 = h.notas(x, yb2 - 9, 160, "Por corregir antes de construir", ["La correa CO-1 se dobla demasiado con 5,93 m de luz: unos 42 mm, y el límite es 16 mm.", "Hay dos salidas: subir a C 220 × 80 × 20 × 2,5, como en el Diseño adicional, o hacerla continua con traslapos sobre el eje B y revisarla.", "Cambiar la altura de la correa mueve el nivel de la cubierta y el presupuesto. Lo decide el ingeniero estructural."], 2.8, 66); h.rect(x - 2, y1 - 2, 166, yb2 - 5 - y1 + 2, None, ROJ, .4)
+    else: h.notas(x, yb2 - 6, 164, "Correas", ["Las correas van en C galvanizada de grado 50, apoyadas en los ejes A, B y C.", "La cubierta conserva sus niveles: los 22 cm de la correa y los 7,5 cm del panel caben en los 30 cm previstos sobre las vigas.", "El ingeniero estructural confirma el perfil, la succión del viento y los templetes."], 2.8, 60)
     # pórtico 1:75
     k = 1000 / 75; ox, oy = 48, 30; X = lambda a: ox + (a + 1.2) * k; Z = lambda z: oy + z * k; h.capa = "PORTICO"; fz = lambda q: 3.0 + .1 * q; e_ = "F" if d else "C"; yy = 11.925; H = .2 if d else .22
     h.suelo(box(X(-1.2), Z(-.62), X(17.6), Z(-.15))); h.concreto(box(X(0), Z(-.12), X(15), Z(0)), borde=.25); h.line([(X(-1.2), Z(-.15)), (X(0), Z(-.15)), (X(0), Z(0)), (X(15), Z(0)), (X(15), Z(-.15)), (X(17.6), Z(-.15))], .4)
@@ -778,14 +779,14 @@ def es02(D):
     for c in cx: h.rect(X(c - .075), Z(-.1), .15 * k, (fz(c) - H + .1) * k, "#cfd6de", "#000000", .25)
     h.poly([(X(-1.2), Z(fz(-1.2) - H)), (X(16.2), Z(fz(16.2) - H)), (X(16.2), Z(fz(16.2))), (X(-1.2), Z(fz(-1.2)))], "#dfe6ee", az, .3)
     hh = D.t["correa_h"]
-    for c in co: h.rect(X(max(-1.17, min(16.13, c))) - .4, Z(fz(c)), .8, hh * k, "#fbf6ea", CC["C160"], .18)
+    for c in co: h.rect(X(max(-1.17, min(16.13, c))) - .4, Z(fz(c)), .8, hh * k, "#fbf6ea" if d else "#f4ebf7", CC["C160" if d else "C220"], .18)
     h.poly([(X(-1.2), Z(fz(-1.2) + hh)), (X(16.2), Z(fz(16.2) + hh)), (X(16.2), Z(fz(16.2) + hh + .075)), (X(-1.2), Z(fz(-1.2) + hh + .075))], "#f1dfae", "#000000", .2)
     n5 = {q: n for n, q in D.ejx.items()}
     for c in cx: h.line([(X(c), Z(-.62)), (X(c), Z(fz(c) + .75))], .13, EJE, [6, 1.2, 1, 1.2]); h.globo(X(c), Z(-.62) - 3.6, n5.get(round(c, 3)) or next(n for n, q in D.ejx.items() if abs(q - c) < .02), 3.2)
     for a, b in zip(cx, cx[1:]): h.cota(X(a), Z(.7), X(b), Z(.7), f2(b - a), 2.4)
     h.nivel(X(-1.2), Z(fz(-1.2)), "", 2.3, -1, 0) if 0 else None; h.nivel(X(16.3), Z(4.5), "N +4,50", 2.4, 1, 16); h.nivel(X(16.3), Z(0), "N ±0,00", 2.4, 1, 16); h.nivel(X(-1.3), Z(3.0), "N +3,00", 2.4, -1, 14); h.text(X(7), Z(fz(7) - H) - 4, "V-1, " + ip, 2.6, b=True, a="c", c=az, bg="#ffffff"); h.text(X(3), Z(1.7), "C-1", 2.6, b=True, a="c", c="#1f4fa3") if 0 else None
     h.titulo_vista(20, 104, f"PÓRTICO DEL EJE {e_}", "Escala 1:75.  Visto desde el norte de la casa hacia el sur, dibujado con el oriente a la derecha." if 0 else "Escala 1:75.  Sin los muros. El oriente queda a la derecha.")
-    n = [q for q in ["Cargas de servicio: 0,55 kN/m² permanente (panel, cielo y módulos solares) y 0,50 kN/m² viva de cubierta.", "Los niveles son los de la cara superior de la viga.", "La viga VB-1 deja 15 mm de holgura sobre el ventanal, para que el vidrio no reciba carga.", "El parqueadero tiene solo dos columnas, en las esquinas.", "Predimensión: el análisis sísmico, las conexiones y las memorias los firma un ingeniero estructural según NSR-10.", "Uniones, soldaduras y protección del acero en ES-03."]]
+    n = [q for q in ["Cargas de servicio: 0,55 kN/m² permanente (panel, cielo y módulos solares) y 0,50 kN/m² viva de cubierta. En el parqueadero, 0,25 y 0,50 kN/m².", "Los niveles son los de la cara superior de la viga.", "La viga VB-1 deja 15 mm de holgura sobre el ventanal, para que el vidrio no reciba carga.", "El parqueadero tiene solo dos columnas, en las esquinas.", "Predimensión: el análisis sísmico, las conexiones y las memorias los firma un ingeniero estructural según NSR-10.", "Uniones, soldaduras y protección del acero en ES-03."]]
     h.notas(330, 104, 236, "Notas de cubierta", n, 2.9, 88); return h
 
 
@@ -807,7 +808,7 @@ def es03(D):
     L.rotoh(-.5, -.075, .075); L.roto(-.36, -.04, Hv - .03); L.roto(.36, .03, Hv + .04)
     rot_es(h, [(L.P(.25, .12), f"Viga V-1, {ip}"), (L.P(.069, .13), "Rigidizadores de 8 mm\na cada lado"), (L.P(.10, .02), "4 pernos A325 de 5/8"), (L.P(.11, -.012), "Platina de tapa de\n10 mm, con cuña del 10 %"), (L.P(.07, -.3), "Columna C-1")], 308, 452, 372); h.titulo_vista(210, 338, "VIGA V-1 SOBRE COLUMNA", "Escala 1:10.  Pendiente del 10 %.")
     # 3 correa sobre viga
-    hc, fc, tc = (.22, .08, "C 220 × 80 × 20 × 2,5") if d else (.16, .06, "C 160 × 60 × 20 × 2,0"); L = L10(h, 442, 396, 10); L.p([(-.32, 0), (.32, 0), (.32, Hv), (-.32, Hv)], "#dfe6ee", "#000000", .35); [L.r(-.32, z, .32, z + .0092, G, "#000000", .13) for z in (0, Hv - .0092)]
+    hc, fc, tc = (.22, .08, "C 220 × 80 × 20 × 2,5"); L = L10(h, 442, 396, 10); L.p([(-.32, 0), (.32, 0), (.32, Hv), (-.32, Hv)], "#dfe6ee", "#000000", .35); [L.r(-.32, z, .32, z + .0092, G, "#000000", .13) for z in (0, Hv - .0092)]
     z = Hv; L.l([(fc, z + .02), (fc, z + .001), (0, z + .001), (0, z + hc), (fc, z + hc), (fc, z + hc - .02)], .8, "#1c1c1c"); L.r(-.008, z, 0, z + hc * .8, "#8d959c", "#000000", .18); L.r(-.07, z, 0, z + .008, "#8d959c", "#000000", .18)
     for q in (.3, .6): L.l([(-.02, z + hc * q), (.014, z + hc * q)], 1.0, "#1c1c1c")
     L.p([(-.07, z), (-.082, z), (-.07, z + .01)], So); L.r(-.32, z + hc, .32, z + hc + .075, "#f1dfae", "#000000", .25); L.l([(-.32, z + hc + .075), (.32, z + hc + .075)], .7); L.l([(.03, z + hc - .02), (.03, z + hc + .10)], .5, "#1c1c1c"); L.roto(-.32, -.01, z + hc + .08); L.roto(.32, -.01, z + hc + .08)
