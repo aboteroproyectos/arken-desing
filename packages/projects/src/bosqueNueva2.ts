@@ -44,8 +44,9 @@ export function buildBosqueNueva2(): BimModel {
   Object.assign(props, {
     materiales: JSON.stringify(MATERIALES_BOSQUE2),
     unifilar_notas: UNIFILAR_BOSQUE2,
-    acometida: "Acometida subterránea 2#2/0 + 1#2/0(N) + 1#6(T) Cu THWN-2 en PVC Ø 3\"",
+    acometida: "Acometida subterránea 2#3/0 + 1#3/0(N) + 1#4(T) Cu THWN-2 en PVC Ø 3\"",
     carga_gestionada_limite_VA: 19000,
+    totalizador_A: 200, // acometida de 200 A, dos baños calentando a la vez
     chapa_madera: "madera oscura",
     ventanas_por_codigo: true,
     puertas_especificacion: JSON.stringify({

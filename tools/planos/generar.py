@@ -21,7 +21,7 @@ def datos(t):
     uri = "data:image/jpeg;base64," + base64.b64encode(open(LOGO, "rb").read()).decode()
     return dict(logo=uri, logo_ar=w / h, proyecto=["CASA BOSQUE DE AGUA", t["nombre"]], propietario=PD, matricula=PD,
                 direccion="Parcelación Bosque de Agua, Lote 1. Envigado, Antioquia", uso="Vivienda unifamiliar campestre, un piso",
-                empresa="Soluciones Integrales para la Construcción", revisiones=[("0", "28/12/2026", "Emisión para revisión del propietario"), ("1", "28/12/2026", REV1[t["id"]])],
+                empresa="Soluciones Integrales para la Construcción", revisiones=[("0", "28/12/2026", "Emisión para revisión del propietario"), ("1", "28/12/2026", REV1[t["id"]]), ("2", "28/12/2026", "Cálculo de la acometida eléctrica de 200 A (E-03)")],
                 estado=["Para revisión. Sin firma profesional: no usar para construir ni para radicar.",
                         "Las medidas con asterisco (*) se confirman con topografía, estudio de suelos o proveedor."],
                 fecha="28/12/2026", archivo=t["archivo"], titulo_pdf=f"Casa Bosque de Agua. {t['nombre']}. Juego de planos")

@@ -330,7 +330,7 @@ function electrica(b: ProjectBuilder): void {
   I(c3, "C3", "baliza", [[-2.0, 1.0], [-2.0, 5.0], [-2.0, 9.0], [17.0, 8.2], [19.0, 8.2], [21.0, 8.2], [16.2, 12.5], [-6.0, 12.8], [-0.8, 12.8], [-6.0, 18.2], [-0.8, 18.2]], { w: 5, va: 5, lm: 300 }, 0.6);
   runs.push({ c: "C3", pts: c3, disc: "ILU", cond: k10 });
   for (const r of runs) b.run_(r.disc, "CIR", orthoPath([TG, ...chain(TG, r.pts)], "y"), { circuito: r.c, tablero: "TG", conductor: r.cond, rotulo_t: 0.5 }, `${r.c} · ${r.cond}`);
-  b.run_("ELE", "ACO", [v(22.6, 8.7), v(21.4, 8.7), v(21.4, 6.2), v(15.3, 6.2), v(15.3, 1.35), TG], { conductor: "2#2/0+1#2/0N+1#6T" }, "Acometida 2#2/0+1#2/0(N)+1#6(T) Cu · PVC 3\"");
+  b.run_("ELE", "ACO", [v(22.6, 8.7), v(21.4, 8.7), v(21.4, 6.2), v(15.3, 6.2), v(15.3, 1.35), TG], { conductor: "2#3/0+1#3/0N+1#4T" }, "Acometida 2#3/0+1#3/0(N)+1#4(T) Cu · PVC 3\"");
 }
 
 // ─── DOMÓTICA Y COMUNICACIONES ─────────────────────────────────
